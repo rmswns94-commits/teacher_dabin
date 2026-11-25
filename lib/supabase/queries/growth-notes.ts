@@ -283,6 +283,85 @@ export type AssessmentHistoryRow = {
 };
 
 const HISTORY_PAGE_SIZE = 1000;
+const ASSESSMENT_HISTORY_SELECT =
+  "id, student_id, daily_log_id, attendance, vocab_correct, vocab_retest, assessment_results, daily_logs!inner(class_date, status, created_at, vocab_total, assessment_totals)";
+
+type AssessmentHistoryRaw = {
+  id: string;
+  student_id: string;
+  daily_log_id: string;
+  attendance: AttendanceStatus;
+  vocab_correct: number | null;
+  vocab_retest: boolean | null;
+  assessment_results?: unknown;
+  daily_logs: unknown;
+};
+
+function toAssessmentHistoryRow(row: AssessmentHistoryRaw): AssessmentHistoryRow | null {
+  const log = pickOne<{ class_date: string; created_at: string | null; vocab_total: number | null; assessment_totals?: unknown }>(row.daily_logs);
+  if (!log) {
+    return null;
+  }
+  return {
+    student_id: row.student_id,
+    daily_log_id: row.daily_log_id,
+    attendance: row.attendance,
+    class_date: log.class_date,
+    log_created_at: log.created_at ?? null,
+    vocab_correct: row.vocab_correct ?? null,
+    vocab_retest: Boolean(row.vocab_retest),
+    vocab_total: log.vocab_total ?? null,
+    assessment_results: row.assessment_results ?? null,
+    assessment_totals: log.assessment_totals ?? null,
+  };
+}
+
+// 학생 1명의 확정 시험 이력 전체 (시험 성장 그래프) — getCompletedAssessmentHistory와 같은 select/filter
+// (현재 사용자 기록 + 확정 일지만, RLS가 학원 격리를 강제)이되:
+// - keyset page (id 오름차순, 마지막 id 다음부터) — offset page와 달리 조회 중 기록이 추가/삭제돼도 중복·건너뜀이 없다
+// - complete = false면 중간 page가 실패한 것 — 화면은 부분 데이터를 정상 통계로 보여주지 않는다
+export async function getStudentAssessmentHistory(studentId: string, endDate: string) {
+  const supabase = await createServerSupabaseClient();
+  const user = await getServerUser();
+
+  if (!supabase || !user) {
+    return { rows: [] as AssessmentHistoryRow[], complete: false };
+  }
+
+  const rows: AssessmentHistoryRow[] = [];
+  let afterId: string | null = null;
+  for (;;) {
+    let query = supabase
+      .from("student_lesson_logs")
+      .select(ASSESSMENT_HISTORY_SELECT)
+      .eq("user_id", user.id)
+      .eq("student_id", studentId)
+      .eq("daily_logs.status", "completed")
+      .lte("daily_logs.class_date", endDate)
+      .order("id", { ascending: true })
+      .limit(HISTORY_PAGE_SIZE);
+    if (afterId) {
+      query = query.gt("id", afterId);
+    }
+    const { data, error } = await query;
+    if (error) {
+      console.error("getStudentAssessmentHistory error", { code: error.code, message: error.message });
+      return { rows, complete: false };
+    }
+    const page = (data ?? []) as unknown as AssessmentHistoryRaw[];
+    for (const raw of page) {
+      const row = toAssessmentHistoryRow(raw);
+      if (row) {
+        rows.push(row);
+      }
+    }
+    if (page.length < HISTORY_PAGE_SIZE) {
+      break;
+    }
+    afterId = page[page.length - 1].id;
+  }
+  return { rows, complete: true };
+}
 
 export async function getCompletedAssessmentHistory(studentIds: readonly string[], endDate: string, startDate?: string) {
   const supabase = await createServerSupabaseClient();
@@ -296,9 +375,7 @@ export async function getCompletedAssessmentHistory(studentIds: readonly string[
   for (let from = 0; ; from += HISTORY_PAGE_SIZE) {
     let query = supabase
       .from("student_lesson_logs")
-      .select(
-        "id, student_id, daily_log_id, attendance, vocab_correct, vocab_retest, assessment_results, daily_logs!inner(class_date, status, created_at, vocab_total, assessment_totals)",
-      )
+      .select(ASSESSMENT_HISTORY_SELECT)
       .eq("user_id", user.id)
       .in("student_id", [...studentIds])
       .eq("daily_logs.status", "completed")
@@ -313,32 +390,11 @@ export async function getCompletedAssessmentHistory(studentIds: readonly string[
       console.error("getCompletedAssessmentHistory error", { code: error.code, message: error.message });
       return rows;
     }
-    type Raw = {
-      student_id: string;
-      daily_log_id: string;
-      attendance: AttendanceStatus;
-      vocab_correct: number | null;
-      vocab_retest: boolean | null;
-      assessment_results?: unknown;
-      daily_logs: unknown;
-    };
-    for (const row of (data ?? []) as unknown as Raw[]) {
-      const log = pickOne<{ class_date: string; created_at: string | null; vocab_total: number | null; assessment_totals?: unknown }>(row.daily_logs);
-      if (!log) {
-        continue;
+    for (const raw of (data ?? []) as unknown as AssessmentHistoryRaw[]) {
+      const row = toAssessmentHistoryRow(raw);
+      if (row) {
+        rows.push(row);
       }
-      rows.push({
-        student_id: row.student_id,
-        daily_log_id: row.daily_log_id,
-        attendance: row.attendance,
-        class_date: log.class_date,
-        log_created_at: log.created_at ?? null,
-        vocab_correct: row.vocab_correct ?? null,
-        vocab_retest: Boolean(row.vocab_retest),
-        vocab_total: log.vocab_total ?? null,
-        assessment_results: row.assessment_results ?? null,
-        assessment_totals: log.assessment_totals ?? null,
-      });
     }
     if ((data ?? []).length < HISTORY_PAGE_SIZE) {
       break;

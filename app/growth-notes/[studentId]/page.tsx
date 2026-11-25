@@ -3,17 +3,19 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { AssessmentGrowthPanel } from "@/components/assessment-growth-panel";
 import { addDaysStr, dayOfWeekOf } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
 import { assessmentPercentsByCategory } from "@/lib/assessments";
+import { buildAssessmentGrowthData } from "@/lib/assessment-growth";
 import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import { scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
 import { buildGrowthNoteViewModel, wordKingMonthFor } from "@/lib/growth-note";
 import {
-  getCompletedAssessmentHistory,
   getGrowthLessonRows,
   getGrowthMakeupRows,
   getGrowthPraiseRows,
+  getStudentAssessmentHistory,
 } from "@/lib/supabase/queries/growth-notes";
 import {
   getStudentByIdForCurrentUser,
@@ -48,19 +50,27 @@ export default async function GrowthNoteDetailPage({
 
   // 단어왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 전체 완료 기록으로
   const wordKingMonth = wordKingMonthFor("week", { start: weekStart, end: weekEnd });
-  const [student, studentGroups, lessonRows, praiseRows, makeupRows, monthHistory] = await Promise.all([
+  // 확정 시험 이력은 1회만 조회해 시험 성장 그래프(오늘까지 전체)와 단어왕(그 달)이 함께 쓴다.
+  // 단어왕은 이전과 같은 범위(그 달 1일~말일)를 메모리에서 잘라 쓰므로 결과가 같다.
+  const historyEnd = wordKingMonth && wordKingMonth.end > today ? wordKingMonth.end : today;
+  const [student, studentGroups, lessonRows, praiseRows, makeupRows, history] = await Promise.all([
     getStudentByIdForCurrentUser(studentId),
     getStudentGroupsForCurrentUser(studentId),
     getGrowthLessonRows(windowStart, weekEnd, [studentId]),
     getGrowthPraiseRows(weekStart, [studentId]),
     getGrowthMakeupRows(weekStart, weekEnd, [studentId]),
-    // 단어왕 — 이번 주 완료된 일지의 단어시험만
-    wordKingMonth ? getCompletedAssessmentHistory([studentId], wordKingMonth.end, wordKingMonth.start) : Promise.resolve([]),
+    getStudentAssessmentHistory(studentId, historyEnd),
   ]);
 
   if (!student) {
     notFound();
   }
+
+  const monthHistory = wordKingMonth
+    ? history.rows.filter((row) => row.class_date >= wordKingMonth.start && row.class_date <= wordKingMonth.end)
+    : [];
+  // 브라우저에는 그래프에 필요한 시험 필드만 (일지 전체 객체를 보내지 않는다)
+  const assessmentGrowth = buildAssessmentGrowthData(history.rows, studentId, today, history.complete);
 
   const weekRows = lessonRows.filter((row) => row.class_date >= weekStart);
   const logDateById = new Map(lessonRows.map((row) => [row.daily_log_id, row.class_date]));
@@ -228,21 +238,10 @@ export default async function GrowthNoteDetailPage({
               </section>
             ) : null}
 
-            {/* 5. 단어 성장 */}
-            {note.vocab ? (
-              <section className="rounded-3xl border border-[#e8e2f5] bg-[#fbfaff] p-5">
-                <h2 className="section-title text-[#54479c]">📝 단어 성장</h2>
-                <div className="mt-2 text-xl font-bold tabular-nums text-[#54479c]">
-                  {/* 하락일 때는 화살표 없이 중립 표시 — 부정 강조 금지 */}
-                  {note.vocab.rise !== null
-                    ? note.vocab.percents.join(" → ")
-                    : note.vocab.percents.join(" · ")}
-                </div>
-                {note.vocab.sentence ? (
-                  <p className="mt-1 text-sm leading-5 text-[#6d5fae]">{note.vocab.sentence}</p>
-                ) : null}
-              </section>
-            ) : null}
+            {/* 5. 시험 성장 그래프 — 이전 "📝 단어 성장"(최근 단어시험 % 나열)을 대신한다.
+                초기 기간 = 이 화면의 주. 그래프 안 기간 이동은 그래프 상태라 위아래 영역의 주는 바뀌지 않는다.
+                key로 화면의 주가 바뀌면 그래프 상태도 새로 시작한다. */}
+            <AssessmentGrowthPanel key={weekStart} data={assessmentGrowth} initialAnchor={weekStart} />
 
             {/* 6. 출석 */}
             {note.attendance ? (

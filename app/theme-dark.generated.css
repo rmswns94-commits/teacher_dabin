@@ -624,3 +624,18 @@
 @media (min-width: 40rem) { .dark .sm\:border-\[\#eee7f7\] { border-color: #271f33; } }
 @media (min-width: 80rem) { .dark .xl\:bg-\[\#fffdfb\] { background-color: #2d2115; } }
 @media (min-width: 80rem) { .dark .xl\:border-\[\#efe4dc\] { border-color: #362d25; } }
+/* 시험 성장 그래프 (components/growth-line-chart, assessment-growth-panel) */
+.dark .border-\[\#ebe5f5\] { border-color: #272033; }
+.dark .border-\[\#ece6f5\] { border-color: #282132; }
+.dark .divide-\[\#f0ebf8\] > :not(:last-child) { border-color: #251e31; }
+.dark .text-\[\#4a4060\] { color: #b0aabc; }
+.dark .text-\[\#5a5070\] { color: #a8a3b4; }
+.dark .text-\[\#7b68c4\] { color: #8574c9; }
+.dark .text-\[\#7d7397\] { color: #b0adb8; }
+.dark .text-\[\#8f7bc4\] { color: #8f7bc4; }
+.dark .text-\[\#9c92b8\] { color: #afaabb; }
+.dark .text-\[\#ab9be3\] { color: #ab9be3; }
+.dark .text-\[\#cdc5df\] { color: #353041; }
+.dark .text-\[\#ebe5f5\] { color: #272033; }
+.dark .text-\[\#f2edfb\] { color: #221a32; }
+.dark .text-\[\#fbfaff\] { color: #1a162d; }

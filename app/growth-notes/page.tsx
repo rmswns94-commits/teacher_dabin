@@ -549,6 +549,8 @@ async function GroupStudentList({
                             💜 {mode === "month" ? "이번 달" : "이번 주"} 칭찬 {summary.praiseCount}회
                           </span>
                         ) : null}
+                        {/* 안내만 (버튼 아님 — 카드 전체가 학생 성장노트 링크, 그 화면에 시험 성장 그래프) */}
+                        <span className="px-1 py-1 text-xs font-medium text-[#8f7bc4]">📈 시험 성장 그래프</span>
                       </div>
 
                       <ChevronRight
