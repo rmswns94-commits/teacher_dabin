@@ -51,13 +51,20 @@ export type AssessmentGrowthData = {
   today: string;
   tests: GrowthTest[];
   vocabularyTests: GrowthVocabularyTest[];
+  // 종류별로 그래프에서 뺀 비정상 기록 수 (맞은 개수/점수 > 총 문항/만점) — 있을 때만 화면에 안내
+  excluded: Partial<Record<AssessmentCategory, number>>;
 };
 
 // 완료된 수업일지 row들 → 한 학생의 시험 결과 (실제 본 순서: 수업일 → 일지 생성 순서 → 일지 id → 시험 목록 순서).
 // 결석·미입력 제외, 0점 포함. 맞은 개수/점수가 총 문항/만점보다 큰 비정상 기록은 비율을 만들 수 없어 제외한다
-// (저장값을 고치거나 잘라내지 않는다).
+// (저장값을 고치거나 잘라내지 않는다 — 110%를 100%로 보정하지 않음).
 export function growthTestsOf(rows: readonly VocabularyHistoryRow[], studentId: string): GrowthTest[] {
+  return collectGrowthTests(rows, studentId).tests;
+}
+
+function collectGrowthTests(rows: readonly VocabularyHistoryRow[], studentId: string) {
   const collected: { test: GrowthTest; date: string; logOrder: string; logId: string; index: number }[] = [];
+  const excluded: Partial<Record<AssessmentCategory, number>> = {};
   for (const row of rows) {
     if (row.student_id !== studentId || row.attendance === "absent") {
       continue;
@@ -66,7 +73,11 @@ export function growthTestsOf(rows: readonly VocabularyHistoryRow[], studentId: 
     const naming = assessmentOrdinals(assessments);
     assessments.forEach((assessment, index) => {
       const score = studentScoreFor(row, assessment);
-      if (!score || score.value > assessment.total) {
+      if (!score) {
+        return;
+      }
+      if (score.value > assessment.total) {
+        excluded[assessment.category] = (excluded[assessment.category] ?? 0) + 1;
         return;
       }
       collected.push({
@@ -90,7 +101,7 @@ export function growthTestsOf(rows: readonly VocabularyHistoryRow[], studentId: 
   }
   // 단어 연속 만점과 같은 순서 키 (수업일 → 일지 생성 순서 → 일지 id → 시험 목록 순서)
   collected.sort(compareVocabularyTests);
-  return collected.map((item) => item.test);
+  return { tests: collected.map((item) => item.test), excluded };
 }
 
 // 서버에서 1회 — 학생 1명의 확정 이력 row → 브라우저로 보낼 최소 데이터 (일지 전체 객체를 보내지 않는다).
@@ -102,15 +113,17 @@ export function buildAssessmentGrowthData(
   complete: boolean,
 ): AssessmentGrowthData {
   const upToToday = rows.filter((row) => row.class_date <= today);
+  const { tests, excluded } = collectGrowthTests(upToToday, studentId);
   return {
     complete,
     today,
-    tests: growthTestsOf(upToToday, studentId),
+    tests,
     vocabularyTests: (vocabularyTestsOf(upToToday).get(studentId) ?? []).map((test) => ({
       date: test.date,
       perfect: test.perfect,
       passed: test.passed,
     })),
+    excluded,
   };
 }
 
@@ -149,16 +162,34 @@ export function roundedDelta(delta: number) {
 }
 
 // ── 기간 ──
+// 주간/월간 = 성장노트 기간 helper(growthPeriodRange/shiftGrowthAnchor) 그대로.
+// 연간 = 이 그래프 전용 (월말평가) — KST 1월 1일~12월 31일. 기존 week/month helper 동작은 바꾸지 않는다.
+
+export type GrowthPeriodMode = GrowthViewMode | "year";
+
+// 월말평가는 매달 보는 시험이라 항상 연간. 다른 종류는 사용자가 고른 주간/월간 그대로.
+export function periodModeOf(category: AssessmentCategory, chosen: GrowthViewMode): GrowthPeriodMode {
+  return category === "month_end" ? "year" : chosen;
+}
 
 export type GrowthPeriod = {
-  mode: GrowthViewMode;
-  range: GrowthRange; // 달력상 기간 전체 (주 = 월~일, 월 = 1일~말일)
+  mode: GrowthPeriodMode;
+  range: GrowthRange; // 달력상 기간 전체 (주 = 월~일, 월 = 1일~말일, 연 = 1/1~12/31)
   isCurrent: boolean; // 오늘이 들어 있는 기간 — 아직 시험이 추가될 수 있다 ("현재까지")
   isFuture: boolean;
 };
 
-export function growthPeriodOf(anchor: string, mode: GrowthViewMode, today: string): GrowthPeriod {
-  const range = growthPeriodRange(anchor, mode);
+function yearRangeOf(anchor: string): GrowthRange {
+  const year = anchor.slice(0, 4);
+  return { start: `${year}-01-01`, end: `${year}-12-31` };
+}
+
+function periodRangeOf(anchor: string, mode: GrowthPeriodMode): GrowthRange {
+  return mode === "year" ? yearRangeOf(anchor) : growthPeriodRange(anchor, mode);
+}
+
+export function growthPeriodOf(anchor: string, mode: GrowthPeriodMode, today: string): GrowthPeriod {
+  const range = periodRangeOf(anchor, mode);
   return {
     mode,
     range,
@@ -167,43 +198,58 @@ export function growthPeriodOf(anchor: string, mode: GrowthViewMode, today: stri
   };
 }
 
-export { shiftGrowthAnchor };
+// 이전/다음 기간의 anchor — 연간은 항상 그 해 1월 1일 (2월 29일 등 날짜 rollover 없음)
+export function shiftPeriodAnchor(anchor: string, mode: GrowthPeriodMode, direction: 1 | -1): string {
+  if (mode === "year") {
+    return `${String(Number(anchor.slice(0, 4)) + direction).padStart(4, "0")}-01-01`;
+  }
+  return shiftGrowthAnchor(anchor, mode, direction);
+}
+
+// 그래프 칸(slot) — 월간 보기의 주차 / 연간 보기의 월. 기록이 없는 칸은 선을 끊는다.
+export type PeriodSlot = GrowthRange & { index: number; status: "past" | "current" | "future" };
+export type MonthWeek = PeriodSlot;
+
+const slotStatus = (start: string, end: string, today: string): PeriodSlot["status"] =>
+  start > today ? "future" : end < today ? "past" : "current";
 
 // 월간 주차 — 그 달에 걸치는 월~일 달력 주를 그 달 범위로 자른다 (4주 고정 아님, 5·6주 달 그대로).
 // 다른 달과 겹치는 첫/마지막 주도 이 달 날짜만 범위에 넣으므로 10/31 시험이 11월 1주차에 들어가지 않는다.
-export type MonthWeek = GrowthRange & { index: number; status: "past" | "current" | "future" };
-
-export function monthWeeksOf(anchor: string, today: string): MonthWeek[] {
+export function monthWeeksOf(anchor: string, today: string): PeriodSlot[] {
   const month = growthPeriodRange(anchor, "month");
-  const weeks: MonthWeek[] = [];
+  const weeks: PeriodSlot[] = [];
   let weekStart = addDaysStr(month.start, -((dayOfWeekOf(month.start) + 6) % 7));
   while (weekStart <= month.end) {
     const weekEnd = addDaysStr(weekStart, 6);
     const start = weekStart < month.start ? month.start : weekStart;
     const end = weekEnd > month.end ? month.end : weekEnd;
-    weeks.push({
-      index: weeks.length + 1,
-      start,
-      end,
-      status: start > today ? "future" : end < today ? "past" : "current",
-    });
+    weeks.push({ index: weeks.length + 1, start, end, status: slotStatus(start, end, today) });
     weekStart = addDaysStr(weekStart, 7);
   }
   return weeks;
+}
+
+// 연간 월 칸 — 1월~12월 (각 달 1일~말일, 윤년 2월 29일 포함)
+export function yearMonthsOf(anchor: string, today: string): PeriodSlot[] {
+  const year = anchor.slice(0, 4);
+  return Array.from({ length: 12 }, (_, index) => {
+    const range = growthPeriodRange(`${year}-${String(index + 1).padStart(2, "0")}-01`, "month");
+    return { index: index + 1, ...range, status: slotStatus(range.start, range.end, today) };
+  });
 }
 
 // 이전 기간 비교 범위
 // - 지난 기간: 이전 기간 전체와 비교
 // - 진행 중인 기간: 오늘까지(현재까지)와, 이전 기간의 같은 경과 시점까지를 비교
 //   주간 = 같은 요일까지 / 월간 = 같은 날짜까지 (이전 달에 그 날짜가 없으면 그 달 말일까지)
+//   연간 = 전년도 같은 월/일까지 (2월 29일 → 전년도에 없으면 2월 말일까지)
 export type GrowthComparisonRange = { current: GrowthRange; previous: GrowthRange; partial: boolean };
 
 export function comparisonRangesOf(period: GrowthPeriod, today: string): GrowthComparisonRange | null {
   if (period.isFuture) {
     return null;
   }
-  const previousAnchor = shiftGrowthAnchor(period.range.start, period.mode, -1);
-  const previousFull = growthPeriodRange(previousAnchor, period.mode);
+  const previousFull = periodRangeOf(shiftPeriodAnchor(period.range.start, period.mode, -1), period.mode);
   if (!period.isCurrent) {
     return { current: period.range, previous: previousFull, partial: false };
   }
@@ -211,9 +257,11 @@ export function comparisonRangesOf(period: GrowthPeriod, today: string): GrowthC
   if (period.mode === "week") {
     return { current, previous: { start: previousFull.start, end: addDaysStr(previousFull.start, dayOfWeekIndex(today)) }, partial: true };
   }
-  const dayOfMonth = Number(today.slice(8, 10));
-  const sameDay = `${previousFull.start.slice(0, 7)}-${String(dayOfMonth).padStart(2, "0")}`;
-  return { current, previous: { start: previousFull.start, end: sameDay > previousFull.end ? previousFull.end : sameDay }, partial: true };
+  // 이전 달(월간) 또는 전년도의 같은 달(연간)에서 같은 날짜 — 그 달에 없는 날짜면 그 달 말일
+  const previousMonth = period.mode === "year" ? `${previousFull.start.slice(0, 4)}-${today.slice(5, 7)}` : previousFull.start.slice(0, 7);
+  const previousMonthEnd = growthPeriodRange(`${previousMonth}-01`, "month").end;
+  const sameDay = `${previousMonth}-${today.slice(8, 10)}`;
+  return { current, previous: { start: previousFull.start, end: sameDay > previousMonthEnd ? previousMonthEnd : sameDay }, partial: true };
 }
 
 // 월요일 = 0 … 일요일 = 6
@@ -292,17 +340,20 @@ export function growthMessages(input: {
   if (input.recordsUpToEnd === 1) {
     return ["첫 시험 기록이 등록되었어요. 앞으로의 성장이 기대돼요!"];
   }
-  const unit = period.mode === "month" ? "달" : "주";
+  const periodWord =
+    period.mode === "year"
+      ? period.isCurrent ? "올해" : "이 해"
+      : `${period.isCurrent ? "이번" : "이"} ${period.mode === "month" ? "달" : "주"}`;
   const messages: string[] = [];
   if (summary.perfect >= 2) {
-    messages.push(`${period.isCurrent ? "이번" : "이"} ${unit}에는 만점을 ${summary.perfect}번이나 달성했어요!`);
+    messages.push(`${periodWord}에는 만점을 ${summary.perfect}번이나 달성했어요!`);
   } else if (summary.perfect === 1) {
-    messages.push(`${period.isCurrent ? "이번" : "이"} ${unit}에 만점을 받았어요!`);
+    messages.push(`${periodWord}에 만점을 받았어요!`);
   }
   const rateLabel = input.category === "month_end" ? "성취율" : "정답률";
   if (comparison && comparison.delta !== null && comparison.enoughSamples) {
     const delta = roundedDelta(comparison.delta);
-    const previousLabel = `${period.mode === "month" ? "지난달" : "지난주"}${comparison.ranges.partial ? " 같은 기간" : ""}`;
+    const previousLabel = `${previousPeriodWord(period.mode)}${comparison.ranges.partial ? " 같은 기간" : ""}`;
     if (delta > 0) {
       messages.push(`${previousLabel}보다 평균 ${rateLabel}이 ${formatPercent(delta)}%p 높아졌어요!`);
     } else if (delta === 0) {
@@ -314,6 +365,20 @@ export function growthMessages(input: {
     messages.push("꾸준하게 학습을 이어가고 있어요.");
   }
   return messages;
+}
+
+export function previousPeriodWord(mode: GrowthPeriodMode) {
+  return mode === "year" ? "지난해" : mode === "month" ? "지난달" : "지난주";
+}
+
+// 기간 안 첫 시험 → 마지막 시험 비율 변화(%p) — 시험이 2회 이상일 때만 (1회면 비교 대상 없음)
+export function firstToLatestChange(tests: readonly GrowthTest[]) {
+  if (tests.length < 2) {
+    return null;
+  }
+  const first = tests[0];
+  const latest = tests[tests.length - 1];
+  return { first, latest, delta: latest.percent - first.percent };
 }
 
 // 표시 라벨 — "11월 18일 (수)" / "11/18"

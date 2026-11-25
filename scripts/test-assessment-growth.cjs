@@ -339,7 +339,7 @@ const queries = load("lib/supabase/queries/growth-notes");
     });
     const crossYearWeek = growth.growthPeriodOf("2027-01-02", "week", "2027-03-01");
     assert.deepEqual(crossYearWeek.range, { start: "2026-12-28", end: "2027-01-03" });
-    assert.equal(growth.shiftGrowthAnchor("2026-12-28", "week", 1), "2027-01-04");
+    assert.equal(growth.shiftPeriodAnchor("2026-12-28", "week", 1), "2027-01-04");
     assert.equal(growth.comparisonRangesOf(growth.growthPeriodOf("2027-01-10", "month", "2026-12-01"), "2026-12-01"), null); // 미래 기간
   });
   check("previous-period delta & sample-size guard", () => {
@@ -430,11 +430,148 @@ const queries = load("lib/supabase/queries/growth-notes");
   check("panel renders: summary, vocab stats, chart hint, record list; empty & failure states", () => {
     const rows = [voc("2026-11-23", 16), voc("2026-11-25", 20)];
     const html = render(growth.buildAssessmentGrowthData(rows, "A", "2026-11-26", true));
-    for (const text of ["나의 시험 성장 그래프", "평균 정답률", "통과 2/2회", "그래프를 누르면", "현재까지", "기록 2개 보기"]) {
+    for (const text of ["나의 시험 성장 그래프", "평균 정답률", "통과 2/2회", "그래프를 누르거나", "현재까지", "기록 2개 보기"]) {
       assert.ok(html.includes(text), text);
     }
     assert.ok(render(growth.buildAssessmentGrowthData([], "A", "2026-11-26", true)).includes("아직 단어시험 기록이 없어요."));
     assert.ok(render(growth.buildAssessmentGrowthData(rows, "A", "2026-11-26", false)).includes("시험 기록을 모두 불러오지 못했어요"));
+  });
+
+  // ── L10 월말평가 연간 그래프 ──
+  const me = (date, list, results) => lesson(date, list, results);
+  const meCount = (id, total) => ({ id, category: "month_end", total });
+  const meScore = (id, total) => ({ id, category: "month_end", total, scoring: "score" });
+  check("annual: month-end category always uses the year view; other categories keep the chosen week/month", () => {
+    assert.equal(growth.periodModeOf("month_end", "week"), "year");
+    assert.equal(growth.periodModeOf("month_end", "month"), "year");
+    assert.equal(growth.periodModeOf("grammar", "month"), "month"); // 돌아오면 고른 보기 그대로
+    assert.equal(growth.periodModeOf("vocabulary", "week"), "week");
+  });
+  check("annual: 12 month slots (Jan~Dec), leap-year February, past/current/future status", () => {
+    const slots = growth.yearMonthsOf("2028-06-15", "2028-06-10");
+    assert.equal(slots.length, 12);
+    assert.deepEqual(slots.map((slot) => slot.index), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert.deepEqual({ start: slots[1].start, end: slots[1].end }, { start: "2028-02-01", end: "2028-02-29" });
+    assert.equal(growth.yearMonthsOf("2027-01-01", "2027-03-01")[1].end, "2027-02-28");
+    assert.deepEqual([slots[4].status, slots[5].status, slots[6].status], ["past", "current", "future"]);
+  });
+  check("annual: year navigation without date rollover (anchor always Jan 1), Dec/Jan boundary", () => {
+    assert.equal(growth.shiftPeriodAnchor("2028-02-29", "year", 1), "2029-01-01");
+    assert.equal(growth.shiftPeriodAnchor("2026-01-01", "year", -1), "2025-01-01");
+    const period = growth.growthPeriodOf("2026-01-01", "year", "2027-03-01");
+    assert.deepEqual(period.range, { start: "2026-01-01", end: "2026-12-31" });
+    const tests = growth.growthTestsOf([me("2025-12-30", [meCount("m", 20)], { m: { correct: 20 } }), me("2026-01-02", [meCount("m", 20)], { m: { correct: 18 } })], "A");
+    assert.deepEqual(percents(growth.inRange(tests, period.range)), [90]); // 다른 연도 시험 제외
+  });
+  const annualRows = [
+    me("2026-01-28", [meCount("m", 20)], { m: { correct: 18, retest: false } }), // 90 (개수)
+    me("2026-02-25", [meScore("m", 100)], { m: { score: 92.5 } }), // 92.5 (점수, 소수)
+    me("2026-03-30", [meCount("m", 50)], { m: { correct: 45, retest: false } }), // 90
+    me("2026-05-27", [meCount("m", 20)], { m: { correct: 0, retest: false } }), // 0점 포함
+    me("2026-06-24", [meCount("m", 20)], {}), // 미입력 제외
+    me("2026-11-10", [meCount("m", 20)], { m: { correct: 18, retest: false } }), // 90
+    me("2026-11-25", [meScore("m", 100)], { m: { score: 95 } }), // 95 — 같은 달 2회
+  ];
+  const annualTests = growth.growthTestsOf(annualRows, "A");
+  const annualSlots = growth.yearMonthsOf("2026-01-01", "2026-12-31");
+  const monthValue = (index) => growth.averagePercent(growth.inRange(annualTests, annualSlots[index - 1]));
+  check("annual: count/score mixed + decimals → per-month % (no intermediate rounding)", () => {
+    assert.deepEqual([monthValue(1), monthValue(2), monthValue(3)], [90, 92.5, 90]);
+    assert.equal(annualTests[1].value, 92.5);
+    assert.equal(growth.testResultText(annualTests[1]).fraction, "92.5/100점");
+    assert.equal(growth.testResultText(annualTests[2]).fraction, "45/50");
+  });
+  check("annual: two month-end tests in one month → month = mean of both, both kept (no overwrite/dedupe)", () => {
+    assert.equal(monthValue(11), 92.5);
+    assert.equal(growth.inRange(annualTests, annualSlots[10]).length, 2);
+  });
+  check("annual: 0 included, null excluded, missing months have no value (line breaks)", () => {
+    assert.equal(monthValue(5), 0);
+    assert.equal(monthValue(6), null);
+    assert.equal(monthValue(4), null);
+  });
+  check("annual: year average = mean of all tests (not of monthly means); best = best single test", () => {
+    const summary = growth.summarizeTests(annualTests);
+    near(summary.average, (90 + 92.5 + 90 + 0 + 90 + 95) / 6);
+    assert.notEqual(summary.average, (90 + 92.5 + 90 + 0 + 92.5) / 5);
+    assert.equal(summary.best, 95);
+  });
+  check("annual: first → latest change only with 2+ tests", () => {
+    const change = growth.firstToLatestChange(annualTests);
+    assert.equal(change.delta, 95 - 90);
+    assert.equal(growth.firstToLatestChange(annualTests.slice(0, 1)), null);
+  });
+  check("annual: previous-year comparison (finished year = whole year; current = same month/day; Feb 29 clamp; sample guard)", () => {
+    const finished = growth.growthPeriodOf("2026-01-01", "year", "2027-02-01");
+    assert.deepEqual(growth.comparisonRangesOf(finished, "2027-02-01").previous, { start: "2025-01-01", end: "2025-12-31" });
+    const leapToday = growth.growthPeriodOf("2028-01-01", "year", "2028-02-29");
+    assert.deepEqual(growth.comparisonRangesOf(leapToday, "2028-02-29"), {
+      current: { start: "2028-01-01", end: "2028-02-29" }, previous: { start: "2027-01-01", end: "2027-02-28" }, partial: true,
+    });
+    const lastYear = [me("2025-03-30", [meCount("m", 20)], { m: { correct: 16 } }), me("2025-04-28", [meCount("m", 20)], { m: { correct: 17 } })];
+    const tests = growth.growthTestsOf([...lastYear, ...annualRows], "A");
+    const comparison = growth.compareWithPrevious(tests, finished, "2027-02-01");
+    near(comparison.delta, (90 + 92.5 + 90 + 0 + 90 + 95) / 6 - (80 + 85) / 2);
+    assert.equal(comparison.enoughSamples, true);
+    const noPrev = growth.compareWithPrevious(annualTests, finished, "2027-02-01");
+    assert.equal(noPrev.delta, null); // 가짜 비교 없음
+    const oneEach = growth.compareWithPrevious(growth.growthTestsOf([lastYear[0], annualRows[0]], "A"), finished, "2027-02-01");
+    assert.equal(oneEach.enoughSamples, false);
+    assert.deepEqual(
+      growth.growthMessages({ category: "month_end", period: finished, summary: growth.summarizeTests([annualTests[0]]), comparison: oneEach, recordsUpToEnd: 2 }),
+      ["꾸준하게 학습을 이어가고 있어요."],
+    );
+  });
+  check("annual: no data access in the chart/panel modules (year/category moves never query)", () => {
+    for (const file of ["components/assessment-growth-panel.tsx", "components/growth-line-chart.tsx", "lib/assessment-growth.ts"]) {
+      const source = fs.readFileSync(path.join(root, file), "utf8");
+      assert.ok(!/supabase|fetch\(|server-only/.test(source), file);
+    }
+  });
+  check("annual: panel renders the year view for month-end (12 slots, 연간 label, multi-test month)", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(AssessmentGrowthPanel, { data: growth.buildAssessmentGrowthData(annualRows, "A", "2026-12-31", true), initialAnchor: "2026-11-23", initialCategory: "month_end" }),
+    );
+    for (const text of ["연간 · 월별 평균", "2026년", "평균 성취율", "첫 시험 → 최근 시험", "기록 6개 보기"]) {
+      assert.ok(html.includes(text), text);
+    }
+    assert.ok(!html.includes(">주간<") && !html.includes(">월간<"), "week/month toggle hidden in annual view");
+  });
+
+  // ── L5 이전/다음 선택 ──
+  const { stepSelection } = load("components/growth-line-chart");
+  check("selection steps: shared by keyboard and buttons — boundaries, none selected, single item", () => {
+    assert.equal(stepSelection(5, -1, "next"), 0);
+    assert.equal(stepSelection(5, -1, "prev"), 4);
+    assert.equal(stepSelection(5, 2, "next"), 3);
+    assert.equal(stepSelection(5, 4, "next"), 4); // 마지막에서 더 가지 않음 (버튼은 disabled)
+    assert.equal(stepSelection(5, 0, "prev"), 0);
+    assert.equal(stepSelection(5, 3, "first"), 0);
+    assert.equal(stepSelection(5, 1, "last"), 4);
+    assert.equal(stepSelection(1, -1, "next"), 0);
+    assert.equal(stepSelection(0, -1, "next"), null);
+    const chartSource = fs.readFileSync(path.join(root, "components/growth-line-chart.tsx"), "utf8");
+    assert.ok(/stepSelection\(count, selectedIndex, step\)/.test(chartSource), "keyboard uses stepSelection");
+  });
+  check("prev/next controls: shown with 2+ items (44px targets), hidden with a single test", () => {
+    const many = renderToStaticMarkup(React.createElement(AssessmentGrowthPanel, {
+      data: growth.buildAssessmentGrowthData([voc("2026-11-23", 16), voc("2026-11-24", 18), voc("2026-11-25", 20)], "A", "2026-11-26", true),
+      initialAnchor: "2026-11-23",
+    }));
+    assert.ok(many.includes("이전 시험") && many.includes("다음 시험") && many.includes("시험 3개"));
+    assert.ok(many.includes("min-h-11 min-w-11"));
+    const single = render(growth.buildAssessmentGrowthData([voc("2026-11-25", 20)], "A", "2026-11-26", true));
+    assert.ok(!single.includes("이전 시험") && !single.includes("다음 시험"));
+  });
+
+  // ── L4 비정상 기록 안내 (있을 때만) ──
+  check("invalid legacy records: counted per category, notice only when present, never clipped", () => {
+    const rows = [lesson("2026-11-24", null, null, { vocab_total: 20, vocab_correct: 22 }), voc("2026-11-25", 18)];
+    const data = growth.buildAssessmentGrowthData(rows, "A", "2026-11-26", true);
+    assert.deepEqual(data.excluded, { vocabulary: 1 });
+    assert.deepEqual(percents(data.tests), [90]);
+    assert.ok(render(data).includes("일부 성적 기록은 확인이 필요하여 그래프에서 제외되었어요."));
+    assert.ok(!render(growth.buildAssessmentGrowthData([voc("2026-11-25", 18)], "A", "2026-11-26", true)).includes("확인이 필요하여"));
   });
 
   console.log(`${checks} assessment growth checks passed`);

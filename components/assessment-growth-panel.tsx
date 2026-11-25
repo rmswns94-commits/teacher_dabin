@@ -3,27 +3,37 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { GrowthLineChart, type GrowthChartDatum } from "@/components/growth-line-chart";
+import {
+  GrowthLineChart,
+  stepSelection,
+  type GrowthChartDatum,
+  type SelectionStep,
+} from "@/components/growth-line-chart";
 import {
   averagePercent,
   categoryTestLabel,
   compareWithPrevious,
+  firstToLatestChange,
   formatPercent,
   growthMessages,
   growthPeriodOf,
   inRange,
   longDate,
   monthWeeksOf,
+  periodModeOf,
+  previousPeriodWord,
   rangeLabel,
   roundedDelta,
-  shiftGrowthAnchor,
+  shiftPeriodAnchor,
   shortDate,
   summarizeTests,
   testResultText,
   vocabularyGrowthStats,
+  yearMonthsOf,
   type AssessmentGrowthData,
+  type GrowthPeriodMode,
   type GrowthTest,
-  type MonthWeek,
+  type PeriodSlot,
 } from "@/lib/assessment-growth";
 import { ASSESSMENT_CATEGORIES, type AssessmentCategory } from "@/lib/assessments";
 import { growthMonthLabel, type GrowthViewMode } from "@/lib/growth-note";
@@ -31,8 +41,10 @@ import { cn } from "@/lib/utils";
 
 // 학생별 시험 성장 그래프 — 자기 이전 성적과의 비교만 (다른 학생 비교/순위 없음).
 // 데이터는 화면 진입 때 서버가 한 번 넘긴 확정 시험 결과(최소 필드)뿐이고,
-// 시험 종류/주간·월간/기간 이동/점 선택은 전부 메모리 계산 — 추가 조회가 없다.
+// 시험 종류/기간 단위/기간 이동/점 선택은 전부 메모리 계산 — 추가 조회가 없다.
 // 기간 이동은 이 그래프 안의 상태라 성장노트의 다른 영역(주 선택)은 바뀌지 않는다.
+// - 단어/문법/독해: 주간·월간 / 월말평가: 매달 보는 시험이라 연간(1~12월) 고정.
+//   월말평가에서 돌아오면 이전에 고른 주간/월간과 그 기간을 그대로 복원한다 (상태를 따로 둔다).
 
 type MonthView = "weeks" | "tests";
 
@@ -44,13 +56,29 @@ const toggleClass = (active: boolean) =>
       : "border-[#ebe5f5] bg-white text-[#7d7397] hover:bg-[#f8f5fd]",
   );
 
-export function AssessmentGrowthPanel({ data, initialAnchor }: { data: AssessmentGrowthData; initialAnchor: string }) {
-  const [category, setCategory] = useState<AssessmentCategory>("vocabulary");
-  const [mode, setMode] = useState<GrowthViewMode>("week");
-  const [anchor, setAnchor] = useState(initialAnchor);
+const navButtonClass =
+  "flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-xl px-2 text-sm font-medium text-[#6d5fae] transition hover:bg-[#f3eefc] disabled:text-[#d5cde6] disabled:hover:bg-transparent";
+
+export function AssessmentGrowthPanel({
+  data,
+  initialAnchor,
+  initialCategory = "vocabulary",
+}: {
+  data: AssessmentGrowthData;
+  initialAnchor: string;
+  initialCategory?: AssessmentCategory;
+}) {
+  const [category, setCategory] = useState<AssessmentCategory>(initialCategory);
+  const [mode, setMode] = useState<GrowthViewMode>("week"); // 단어/문법/독해
+  const [anchor, setAnchor] = useState(initialAnchor); // 주간/월간 기간
+  const [yearAnchor, setYearAnchor] = useState(`${initialAnchor.slice(0, 4)}-01-01`); // 월말평가 연간
   const [monthView, setMonthView] = useState<MonthView>("weeks");
+
+  const periodMode: GrowthPeriodMode = periodModeOf(category, mode);
+  const annual = periodMode === "year";
+  const periodAnchor = annual ? yearAnchor : anchor;
   // 선택은 (종류·보기·기간) 조합에 묶인다 — 조합이 바뀌면 이전 그래프의 선택이 남지 않는다
-  const scope = `${category}|${mode}|${anchor}|${monthView}`;
+  const scope = `${category}|${periodMode}|${periodAnchor}|${monthView}`;
   const [selection, setSelection] = useState<{ scope: string; key: string } | null>(null);
   const selectedKey = selection?.scope === scope ? selection.key : null;
   const select = (key: string) => setSelection({ scope, key });
@@ -62,10 +90,11 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
     () => data.tests.filter((test) => test.category === category),
     [data.tests, category],
   );
-  const period = growthPeriodOf(anchor, mode, today);
+  const period = growthPeriodOf(periodAnchor, periodMode, today);
   const periodTests = inRange(categoryTests, period.range);
   const summary = summarizeTests(periodTests);
   const comparison = compareWithPrevious(categoryTests, period, today);
+  const firstToLatest = annual ? firstToLatestChange(periodTests) : null;
   const messages = growthMessages({
     category,
     period,
@@ -74,22 +103,25 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
     recordsUpToEnd: categoryTests.filter((test) => test.date <= period.range.end).length,
   });
   const vocabulary = category === "vocabulary" ? vocabularyGrowthStats(data.vocabularyTests, period.range) : null;
-  const weeks = mode === "month" ? monthWeeksOf(anchor, today) : [];
-  const showWeeks = mode === "month" && monthView === "weeks";
+  const excludedCount = data.excluded[category] ?? 0;
 
-  const weekTests = (week: MonthWeek) => inRange(periodTests, week);
-  const chartData: GrowthChartDatum[] = showWeeks
-    ? weeks.map((week) => {
-        const tests = weekTests(week);
+  // 칸 보기: 월간 주차별 평균 / 연간 월별 평균 — 기록이 없는 칸은 값 없음(선 끊김)
+  const slotView = annual || (mode === "month" && monthView === "weeks");
+  const slots = annual ? yearMonthsOf(periodAnchor, today) : mode === "month" ? monthWeeksOf(periodAnchor, today) : [];
+  const slotUnit = annual ? "달" : "주차";
+  const chartData: GrowthChartDatum[] = slotView
+    ? slots.map((slot) => {
+        const tests = inRange(periodTests, slot);
         const average = averagePercent(tests);
+        const name = annual ? `${slot.index}월` : `${slot.index}주차`;
         return {
-          key: `week-${week.index}`,
-          label: `${week.index}주`,
+          key: `slot-${slot.index}`,
+          label: annual ? `${slot.index}월` : `${slot.index}주`,
           value: average,
-          muted: week.status === "future",
-          description: `${week.index}주차 ${rangeLabel(week)}: ${
-            week.status === "future"
-              ? "아직 오지 않은 주"
+          muted: slot.status === "future",
+          description: `${name} ${rangeLabel(slot)}: ${
+            slot.status === "future"
+              ? "아직 오지 않음"
               : average === null
                 ? "시험 기록 없음"
                 : `평균 ${rateLabel} ${formatPercent(average)}%, ${tests.length}회`
@@ -105,9 +137,29 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
           description: `${longDate(test.date)} ${test.name} ${result.fraction} ${result.rateLabel} ${result.percent}`,
         };
       });
+  const selectedIndex = selectedKey ? chartData.findIndex((item) => item.key === selectedKey) : -1;
+  const moveSelection = (step: SelectionStep) => {
+    const next = stepSelection(chartData.length, selectedIndex, step);
+    if (next !== null) {
+      select(chartData[next].key);
+    }
+  };
+  const stepLabel = slotView ? slotUnit : "시험";
 
-  const periodTitle = mode === "month" ? growthMonthLabel(period.range.start) : rangeLabel(period.range);
+  const periodTitle = annual
+    ? `${period.range.start.slice(0, 4)}년`
+    : mode === "month"
+      ? growthMonthLabel(period.range.start)
+      : rangeLabel(period.range);
   const canGoNext = !period.isCurrent && !period.isFuture;
+  const shiftPeriod = (direction: 1 | -1) => {
+    if (annual) {
+      setYearAnchor(shiftPeriodAnchor(yearAnchor, "year", direction));
+    } else {
+      setAnchor(shiftPeriodAnchor(period.range.start, mode, direction));
+    }
+  };
+  const periodNoun = annual ? "해" : mode === "month" ? "달" : "주";
 
   return (
     <section
@@ -136,20 +188,26 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <div className="flex gap-1.5" role="group" aria-label="기간 단위">
-          {(["week", "month"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-              className={toggleClass(mode === value)}
-            >
-              {value === "week" ? "주간" : "월간"}
-            </button>
-          ))}
-        </div>
-        {mode === "month" ? (
+        {annual ? (
+          <span className="flex min-h-10 items-center rounded-xl border border-[#d8cdf0] bg-[#f3eefc] px-3 text-sm font-semibold text-[#5d4ba5]">
+            연간 · 월별 평균
+          </span>
+        ) : (
+          <div className="flex gap-1.5" role="group" aria-label="기간 단위">
+            {(["week", "month"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
+                className={toggleClass(mode === value)}
+              >
+                {value === "week" ? "주간" : "월간"}
+              </button>
+            ))}
+          </div>
+        )}
+        {!annual && mode === "month" ? (
           <div className="flex gap-1.5" role="group" aria-label="월간 보기">
             {(["weeks", "tests"] as const).map((value) => (
               <button
@@ -169,9 +227,9 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
       <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#ece6f5] bg-white px-2 py-1.5">
         <button
           type="button"
-          onClick={() => setAnchor(shiftGrowthAnchor(period.range.start, mode, -1))}
+          onClick={() => shiftPeriod(-1)}
           className="flex min-h-10 min-w-10 items-center justify-center rounded-xl text-[#6d5fae] transition hover:bg-[#f3eefc]"
-          aria-label={mode === "month" ? "이전 달" : "이전 주"}
+          aria-label={annual ? "이전 연도" : mode === "month" ? "이전 달" : "이전 주"}
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </button>
@@ -183,14 +241,20 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
         </div>
         <button
           type="button"
-          onClick={() => setAnchor(shiftGrowthAnchor(period.range.start, mode, 1))}
+          onClick={() => shiftPeriod(1)}
           disabled={!canGoNext}
           className="flex min-h-10 min-w-10 items-center justify-center rounded-xl text-[#6d5fae] transition hover:bg-[#f3eefc] disabled:text-[#d5cde6] disabled:hover:bg-transparent"
-          aria-label={mode === "month" ? "다음 달" : "다음 주"}
+          aria-label={annual ? "다음 연도" : mode === "month" ? "다음 달" : "다음 주"}
         >
           <ChevronRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
+
+      {data.complete && excludedCount > 0 ? (
+        <p className="mt-2 text-xs leading-5 text-[#8a7fa8]">
+          일부 성적 기록은 확인이 필요하여 그래프에서 제외되었어요.
+        </p>
+      ) : null}
 
       {!data.complete ? (
         <p className="mt-4 rounded-2xl bg-[#fdf0ef] px-4 py-3 text-sm leading-5 text-[#8f625f]">
@@ -201,28 +265,34 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
       ) : periodTests.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#8a7fa8]">
           {period.isCurrent
-            ? `${mode === "month" ? "이번 달" : "이번 주"}에는 아직 ${testLabel} 기록이 없어요.`
-            : `이 ${mode === "month" ? "달" : "주"}에는 ${testLabel} 기록이 없어요.`}
+            ? `${annual ? "올해" : `이번 ${periodNoun}`}에는 아직 ${testLabel} 기록이 없어요.`
+            : `이 ${periodNoun}에는 ${testLabel} 기록이 없어요.`}
         </p>
       ) : (
         <>
-          <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className={cn("mt-4 grid grid-cols-2 gap-2", annual ? "sm:grid-cols-5" : "sm:grid-cols-4")}>
             <SummaryItem label={`평균 ${rateLabel}`} value={`${formatPercent(summary.average!)}%`} />
             <SummaryItem label={`최고 ${rateLabel}`} value={`${formatPercent(summary.best!)}%`} />
             <SummaryItem label="응시" value={`${summary.count}회`} />
             <SummaryItem
-              label={comparison && comparison.previous.count > 0 ? previousLabel(mode, comparison.ranges.partial) : "이전 기간 비교"}
-              value={
-                comparison && comparison.delta !== null
-                  ? `${roundedDelta(comparison.delta) > 0 ? "+" : ""}${formatPercent(roundedDelta(comparison.delta))}%p`
-                  : "—"
+              label={
+                comparison && comparison.previous.count > 0
+                  ? `${previousPeriodWord(periodMode)}${comparison.ranges.partial ? " 같은 기간" : ""} 대비`
+                  : "이전 기간 비교"
               }
+              value={comparison && comparison.delta !== null ? signedPoints(comparison.delta) : "—"}
             />
+            {firstToLatest ? (
+              <SummaryItem label="첫 시험 → 최근 시험" value={signedPoints(firstToLatest.delta)} />
+            ) : null}
           </dl>
           <p className="mt-1.5 text-xs leading-5 text-[#8a7fa8]">
             {comparison && comparison.previous.count > 0
-              ? `비교: ${rangeLabel(comparison.ranges.current)} ${comparison.current.count}회 · ${rangeLabel(comparison.ranges.previous)} ${comparison.previous.count}회 (각 시험 ${rateLabel}의 평균)`
+              ? `비교: ${comparisonRangeText(comparison.ranges.current, annual)} ${comparison.current.count}회 · ${comparisonRangeText(comparison.ranges.previous, annual)} ${comparison.previous.count}회 (각 시험 ${rateLabel}의 평균)`
               : "비교할 이전 기록이 없어요."}
+            {firstToLatest
+              ? ` · 첫 시험 ${shortDate(firstToLatest.first.date)} ${formatPercent(firstToLatest.first.percent)}% → 최근 ${shortDate(firstToLatest.latest.date)} ${formatPercent(firstToLatest.latest.percent)}%`
+              : ""}
           </p>
 
           {vocabulary ? (
@@ -248,22 +318,51 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
               data={chartData}
               selectedKey={selectedKey}
               onSelect={select}
-              label={`${testLabel} ${showWeeks ? "주차별 평균" : "시험별"} ${rateLabel} 그래프, ${periodTitle}`}
+              label={`${testLabel} ${slotView ? (annual ? "월별 평균" : "주차별 평균") : "시험별"} ${rateLabel} 그래프, ${periodTitle}`}
             />
           </div>
 
-          <div aria-live="polite" className="mt-2 rounded-2xl border border-[#ece6f5] bg-white px-4 py-3 text-sm leading-6 text-[#4a4060]">
-            {showWeeks ? (
-              <WeekDetail
-                week={weeks.find((week) => `week-${week.index}` === selectedKey) ?? null}
-                tests={periodTests}
-                rateLabel={rateLabel}
-                monthLabel={periodTitle}
-                showPass={category === "vocabulary"}
-              />
-            ) : (
-              <TestDetail test={periodTests.find((test) => test.key === selectedKey) ?? null} showPass={category === "vocabulary"} />
-            )}
+          <div className="mt-2 rounded-2xl border border-[#ece6f5] bg-white text-sm leading-6 text-[#4a4060]">
+            {chartData.length >= 2 ? (
+              <div className="flex items-center justify-between border-b border-[#f0ebf8] px-1 py-0.5">
+                <button
+                  type="button"
+                  onClick={() => moveSelection("prev")}
+                  disabled={selectedIndex === 0}
+                  className={navButtonClass}
+                  aria-label={`이전 ${stepLabel}`}
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden /> 이전
+                </button>
+                <span className="text-xs tabular-nums text-[#8a7fa8]">
+                  {selectedIndex >= 0 ? `${selectedIndex + 1} / ${chartData.length}` : `${stepLabel} ${chartData.length}개`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => moveSelection("next")}
+                  disabled={selectedIndex === chartData.length - 1}
+                  className={navButtonClass}
+                  aria-label={`다음 ${stepLabel}`}
+                >
+                  다음 <ChevronRight className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+            ) : null}
+            <div aria-live="polite" className="px-4 py-3">
+              {slotView ? (
+                <SlotDetail
+                  slot={slots.find((slot) => `slot-${slot.index}` === selectedKey) ?? null}
+                  kind={annual ? "month" : "week"}
+                  tests={periodTests}
+                  rateLabel={rateLabel}
+                  testLabel={testLabel}
+                  periodTitle={annual ? period.range.start.slice(0, 4) : periodTitle}
+                  showPass={category === "vocabulary"}
+                />
+              ) : (
+                <TestDetail test={periodTests.find((test) => test.key === selectedKey) ?? null} showPass={category === "vocabulary"} />
+              )}
+            </div>
           </div>
 
           {messages.length > 0 ? (
@@ -291,8 +390,15 @@ export function AssessmentGrowthPanel({ data, initialAnchor }: { data: Assessmen
   );
 }
 
-function previousLabel(mode: GrowthViewMode, partial: boolean) {
-  return `${mode === "month" ? "지난달" : "지난주"}${partial ? " 같은 기간" : ""} 대비`;
+// 비교 기간 문구 — 연간 비교는 양쪽 날짜가 같아 보이므로 연도를 붙인다 ("2026년 1/1~11/26")
+function comparisonRangeText(range: { start: string; end: string }, withYear: boolean) {
+  return withYear ? `${range.start.slice(0, 4)}년 ${rangeLabel(range)}` : rangeLabel(range);
+}
+
+// %p 변화 — 표시 정밀도(소수 첫째 자리) 기준 부호
+function signedPoints(delta: number) {
+  const rounded = roundedDelta(delta);
+  return `${rounded > 0 ? "+" : ""}${formatPercent(rounded)}%p`;
 }
 
 function SummaryItem({ label, value }: { label: string; value: string }) {
@@ -322,7 +428,7 @@ function TestRow({ test, showPass }: { test: GrowthTest; showPass: boolean }) {
 
 function TestDetail({ test, showPass }: { test: GrowthTest | null; showPass: boolean }) {
   if (!test) {
-    return <p className="text-[#8a7fa8]">그래프를 누르면 그 시험의 실제 결과를 볼 수 있어요.</p>;
+    return <p className="text-[#8a7fa8]">그래프를 누르거나 [이전]/[다음]으로 시험을 고르면 실제 결과를 볼 수 있어요.</p>;
   }
   return (
     <>
@@ -334,40 +440,61 @@ function TestDetail({ test, showPass }: { test: GrowthTest | null; showPass: boo
   );
 }
 
-function WeekDetail({
-  week,
+// 월간 주차 / 연간 월 칸 상세 — 평균과 그 칸의 실제 시험 결과 전부
+function SlotDetail({
+  slot,
+  kind,
   tests,
   rateLabel,
-  monthLabel,
+  testLabel,
+  periodTitle,
   showPass,
 }: {
-  week: MonthWeek | null;
+  slot: PeriodSlot | null;
+  kind: "week" | "month";
   tests: readonly GrowthTest[];
   rateLabel: string;
-  monthLabel: string;
+  testLabel: string;
+  periodTitle: string; // 주차: "2026년 11월" / 월: "2026"
   showPass: boolean;
 }) {
-  if (!week) {
-    return <p className="text-[#8a7fa8]">주차를 누르면 그 주의 실제 시험 결과를 볼 수 있어요.</p>;
+  if (!slot) {
+    return (
+      <p className="text-[#8a7fa8]">
+        {kind === "month" ? "달을" : "주차를"} 누르거나 [이전]/[다음]으로 고르면 그 {kind === "month" ? "달" : "주"}의 실제 시험 결과를 볼 수 있어요.
+      </p>
+    );
   }
-  const inWeek = inRange(tests, week);
-  const average = averagePercent(inWeek);
+  const inSlot = inRange(tests, slot);
+  const average = averagePercent(inSlot);
+  const title =
+    kind === "month"
+      ? `${periodTitle}년 ${slot.index}월 ${testLabel}`
+      : `${periodTitle} ${slot.index}주차 (${rangeLabel(slot)})`;
+  const emptyText =
+    kind === "month"
+      ? slot.status === "future"
+        ? "미도래 — 아직 오지 않은 달이에요."
+        : slot.status === "current"
+          ? "아직 평가 기록이 없어요."
+          : "시험 없음 — 이 달에는 기록이 없어요."
+      : slot.status === "future"
+        ? "아직 오지 않은 주예요."
+        : slot.status === "current"
+          ? "이번 주에는 아직 시험 기록이 없어요."
+          : "이 주에는 시험 기록이 없어요.";
   return (
     <>
-      <p className="font-semibold text-[#3a2f2c]">
-        {monthLabel} {week.index}주차 ({rangeLabel(week)})
-      </p>
-      {week.status === "future" ? (
-        <p className="text-[#8a7fa8]">아직 오지 않은 주예요.</p>
-      ) : average === null ? (
-        <p className="text-[#8a7fa8]">{week.status === "current" ? "이번 주에는 아직 시험 기록이 없어요." : "이 주에는 시험 기록이 없어요."}</p>
+      <p className="font-semibold text-[#3a2f2c]">{title}</p>
+      {average === null ? (
+        <p className="text-[#8a7fa8]">{emptyText}</p>
       ) : (
         <>
           <p className="tabular-nums">
-            평균 {rateLabel} {formatPercent(average)}% · 시험 {inWeek.length}회{week.status === "current" ? " (진행 중)" : ""}
+            평균 {rateLabel} {formatPercent(average)}% · 시험 {inSlot.length}회{slot.status === "current" ? " (진행 중)" : ""}
           </p>
           <ul className="mt-1 space-y-0.5 text-[#5a5070]">
-            {inWeek.map((test) => (
+            {inSlot.map((test) => (
               <li key={test.key} className="tabular-nums">
                 {shortDate(test.date)} {test.name} — {resultLine(test, showPass)}
               </li>

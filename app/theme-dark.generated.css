@@ -639,3 +639,5 @@
 .dark .text-\[\#ebe5f5\] { color: #272033; }
 .dark .text-\[\#f2edfb\] { color: #221a32; }
 .dark .text-\[\#fbfaff\] { color: #1a162d; }
+/* 시험 성장 그래프 (components/growth-line-chart, assessment-growth-panel) */
+.dark .border-\[\#f0ebf8\] { border-color: #251e31; }

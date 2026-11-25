@@ -20,6 +20,28 @@ export type GrowthChartDatum = {
   description: string; // 보조기기용 한 줄 설명
 };
 
+// 선택 이동 규칙 (키보드와 [이전]/[다음] 버튼이 같은 함수를 쓴다) — 모든 칸을 차례로 이동한다.
+// 기록이 없는 칸(시험 없는 주/달, 미도래)도 건너뛰지 않고 선택해 그 상태를 그대로 보여준다.
+// 아무것도 선택하지 않았을 때: 다음 → 첫 칸, 이전 → 마지막 칸.
+export type SelectionStep = "prev" | "next" | "first" | "last";
+
+export function stepSelection(count: number, current: number, step: SelectionStep): number | null {
+  if (count === 0) {
+    return null;
+  }
+  const last = count - 1;
+  switch (step) {
+    case "first":
+      return 0;
+    case "last":
+      return last;
+    case "next":
+      return current < 0 ? 0 : Math.min(last, current + 1);
+    case "prev":
+      return current < 0 ? last : Math.max(0, current - 1);
+  }
+}
+
 const HEIGHT = 216;
 const PAD = { top: 24, right: 12, bottom: 30, left: 40 };
 const GRID = [0, 25, 50, 75, 100];
@@ -60,17 +82,13 @@ export function GrowthLineChart({
   const selectedIndex = selectedKey ? data.findIndex((item) => item.key === selectedKey) : -1;
 
   const moveSelection = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (count === 0) {
-      return;
-    }
-    const last = count - 1;
-    const from = selectedIndex < 0 ? -1 : selectedIndex;
-    const next =
-      event.key === "ArrowRight" ? Math.min(last, from + 1)
-      : event.key === "ArrowLeft" ? (from < 0 ? last : Math.max(0, from - 1))
-      : event.key === "Home" ? 0
-      : event.key === "End" ? last
+    const step: SelectionStep | null =
+      event.key === "ArrowRight" ? "next"
+      : event.key === "ArrowLeft" ? "prev"
+      : event.key === "Home" ? "first"
+      : event.key === "End" ? "last"
       : null;
+    const next = step ? stepSelection(count, selectedIndex, step) : null;
     if (next === null) {
       return;
     }
