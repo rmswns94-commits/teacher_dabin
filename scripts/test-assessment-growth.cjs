@@ -1,19 +1,17 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS harness; no new application dependencies. */
 // 학생별 시험 성장 그래프 검증 — 순수 계산(lib/assessment-growth), 조회(getStudentAssessmentHistory, mock DB),
-// 화면 렌더(서버 렌더 문구), 기존 성장왕 계산 불변(기준 커밋 대비)을 확인한다.
+// 화면 렌더(서버 렌더 문구)를 확인한다. 기존 성장왕 결과 회귀는 scripts/test-growth-awards-fixture.cjs.
 // 실제 기기(iPad 터치·Split View·다크 모드)는 여기서 확인하지 않는다 — 수동 확인 대상.
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
-const { execSync } = require("node:child_process");
 const ts = require("typescript");
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 
 const root = path.resolve(__dirname, "..");
 const OWNER = "owner";
-const BASELINE = "1a04487"; // 시험 성장 그래프 이전 커밋
 let db;
 
 const stubs = {
@@ -42,10 +40,6 @@ function load(file) {
   cache.set(file, loaded); // 순환 import 대비 — 실행 전에 등록
   compile(fs.readFileSync(file, "utf8"), file, loaded);
   return loaded.exports;
-}
-function loadBaseline(relative) {
-  const source = execSync(`git show ${BASELINE}:${relative}`, { cwd: root, encoding: "utf8" });
-  return compile(source, path.resolve(root, relative));
 }
 
 let checks = 0;
@@ -250,14 +244,18 @@ const queries = load("lib/supabase/queries/growth-notes");
       },
     };
   };
-  const baselineQueries = loadBaseline("lib/supabase/queries/growth-notes.ts");
   db = rangeDb([...many.slice(0, 1200), ...others]);
-  const before = await baselineQueries.getCompletedAssessmentHistory(["A", "B"], "2026-12-31");
-  db = rangeDb([...many.slice(0, 1200), ...others]);
-  const after = await queries.getCompletedAssessmentHistory(["A", "B"], "2026-12-31");
-  check("existing getCompletedAssessmentHistory output identical to baseline (award input unchanged)", () => {
-    assert.ok(before.length > 1000);
-    assert.deepEqual(after, before);
+  const historyRows = await queries.getCompletedAssessmentHistory(["A", "B"], "2026-12-31");
+  check("existing getCompletedAssessmentHistory (award input): completed + own + requested students, all pages, same row shape", () => {
+    assert.equal(historyRows.length, 1201); // A 1,200건(2 page) + B 1건 / draft·다른 사용자·endDate 이후 제외
+    assert.deepEqual(historyRows.find((row) => row.daily_log_id === "Lx-other-student"), {
+      student_id: "B", daily_log_id: "Lx-other-student", attendance: "present", class_date: "2026-11-10", log_created_at: "2026-11-10T01:00:00Z",
+      vocab_correct: null, vocab_retest: false, vocab_total: null,
+      assessment_results: { v1: { correct: 20, retest: false } }, assessment_totals: [vocab("v1", 20)],
+    });
+    for (const excluded of ["Lx-draft", "Lx-other-user", "Lx-future-end"]) {
+      assert.ok(!historyRows.some((row) => row.daily_log_id === excluded), excluded);
+    }
   });
 
   // TEST 13 재시험 / 레거시
@@ -357,14 +355,7 @@ const queries = load("lib/supabase/queries/growth-notes");
     assert.equal(none.delta, null);
   });
 
-  // TEST 18 기존 성장왕 불변 + helper 공유
-  check("TEST 18 award engines untouched since baseline (growth/awards/streak/assessment/period helpers)", () => {
-    execSync(`git diff --quiet ${BASELINE} -- lib/growth.ts lib/growth-awards.ts lib/vocabulary-streak.ts lib/assessments.ts lib/growth-note.ts lib/growth-guide.ts components/growth-awards-board.tsx`, { cwd: root });
-    const pageDiff = execSync(`git diff ${BASELINE} -- app/growth-notes/page.tsx`, { cwd: root, encoding: "utf8" });
-    const changed = pageDiff.split("\n").filter((line) => /^[+-](?![+-])/.test(line));
-    assert.ok(changed.every((line) => line.startsWith("+")), "group page: additions only");
-    assert.ok(changed.length <= 2, "group page: hint lines only");
-  });
+  // TEST 18 기존 성장왕 결과 — 고정 fixture 회귀는 scripts/test-growth-awards-fixture.cjs (실제 helper 호출)
   check("vocabulary stats equal canonical helpers (streak events, pass stats) on the same history", () => {
     const rows = [];
     for (let day = 1; day <= 28; day += 1) {
