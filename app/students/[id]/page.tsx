@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { BookOpen, Sparkles, Target } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
-import { assessmentPercentsByCategory } from "@/lib/assessments";
 import { parseNoteItems } from "@/lib/constants/lesson-comments";
 import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import { wordKingMonthFor } from "@/lib/growth-note";
@@ -39,6 +38,7 @@ import { gradeDisplay, isElementaryGrade } from "@/lib/grades";
 import {
   computeWeeklyGrowth,
   growthAchievedSentences,
+  growthAssessmentInputs,
   growthEmojis,
   growthLabels,
   scopeMakeupsToWeek,
@@ -362,8 +362,9 @@ export default async function StudentDetailPage({
   const nextWeek = addDaysStr(weekStart, 7);
 
   // ---- 이번 주 성장 성취 자동 판정 (Teacher가 왕을 고르지 않음 — 관찰값 기반 rule) ----
-  // 시험 점수 — 전체 최근 기록 (오래된 → 최신). 이전 형식(단어 컬럼 + 문법/독해 객체)도 시험 목록으로 읽는다
-  const percentsByCategory = assessmentPercentsByCategory(
+  // 시험 점수 — 전체 최근 기록 (오래된 → 최신). 이전 형식(단어 컬럼 + 문법/독해 객체)도 시험 목록으로 읽는다.
+  // 문법왕/독해왕은 확정 일지 시험만 (lib/growth growthAssessmentInputs — 성장노트와 같은 함수)
+  const assessmentInputs = growthAssessmentInputs(
     [...history]
       .sort((a, b) => (a.dailyLog?.class_date ?? "").localeCompare(b.dailyLog?.class_date ?? ""))
       .map((item) => ({
@@ -372,6 +373,7 @@ export default async function StudentDetailPage({
         vocab_total: item.dailyLog?.vocab_total ?? null,
         assessment_results: (item as { assessment_results?: unknown }).assessment_results,
         assessment_totals: (item.dailyLog as { assessment_totals?: unknown } | null)?.assessment_totals,
+        log_status: (item.dailyLog as { status?: string } | null)?.status ?? null,
       })),
   );
   // 단어왕 — 이번 주 완료된 일지의 단어시험 통과율 (이미 불러온 기록에서, 추가 쿼리 없음)
@@ -403,9 +405,8 @@ export default async function StudentDetailPage({
       effortLevel: item.effort_level,
     })),
     // 단어시험 추이는 전체 최근 기록 기준 (오래된 → 최신)
-    // 단어왕/문법왕/독해왕 — 전체 최근 기록 (오래된 → 최신), 시험마다 자기 category로 1회씩
-    recentVocabPercents: percentsByCategory.vocabulary,
-    recentAssessmentPercents: { grammar: percentsByCategory.grammar, reading: percentsByCategory.reading },
+    // 문법왕/독해왕 — 확정 일지의 최근 기록 (오래된 → 최신), 시험마다 자기 category로 1회씩
+    ...assessmentInputs,
     // 단어왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 전체 결과 (이미 불러온 180일 기록에서)
     periodVocabulary: (() => {
       const month = wordKingMonthFor("week", { start: weekStart, end: weekEnd });

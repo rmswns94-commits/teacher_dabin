@@ -6,10 +6,9 @@ import { AppShell } from "@/components/app-shell";
 import { AssessmentGrowthPanel } from "@/components/assessment-growth-panel";
 import { addDaysStr, dayOfWeekOf } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
-import { assessmentPercentsByCategory } from "@/lib/assessments";
 import { buildAssessmentGrowthData } from "@/lib/assessment-growth";
 import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
-import { scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
+import { growthAssessmentInputs, scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
 import { buildGrowthNoteViewModel, wordKingMonthFor } from "@/lib/growth-note";
 import {
   getGrowthLessonRows,
@@ -85,7 +84,8 @@ export default async function GrowthNoteDetailPage({
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((praise) => praise.comment!);
 
-  const percentsByCategory = assessmentPercentsByCategory(lessonRows);
+  // 문법왕/독해왕 — 확정 일지 시험만 (단어 %는 기존 그대로 rows 전체)
+  const assessmentInputs = growthAssessmentInputs(lessonRows);
   const note = buildGrowthNoteViewModel({
     studentName: student.name,
     groupNames: studentGroups.map((group) => group.name),
@@ -103,8 +103,7 @@ export default async function GrowthNoteDetailPage({
       strengths: row.strengths,
     })),
     // 시험마다 자기 category로 1회씩 (한 수업에 같은 종류 시험이 여러 개면 각각)
-    recentVocabPercents: percentsByCategory.vocabulary,
-    recentAssessmentPercents: { grammar: percentsByCategory.grammar, reading: percentsByCategory.reading },
+    ...assessmentInputs,
     periodVocabulary: wordKingMonth
       ? vocabularyPassStats(vocabularyTestsOf(monthHistory).get(studentId) ?? [], wordKingMonth.start, wordKingMonth.end)
       : undefined,

@@ -5,7 +5,14 @@ import {
   participationLevelLabels,
   questionLevelLabels,
 } from "@/lib/elementary";
-import { ASSESSMENT_CATEGORIES, assessmentMeta, type AssessmentCategory } from "@/lib/assessments";
+import {
+  ASSESSMENT_CATEGORIES,
+  assessmentMeta,
+  assessmentPercentsByCategory,
+  type AssessmentCategory,
+  type LessonAssessmentSource,
+  type StudentAssessmentSource,
+} from "@/lib/assessments";
 import type { GrowthAchievementType, MakeupStatus } from "@/lib/supabase/types";
 
 // 11개 성장 Achievement 자동 판정 엔진 (단일 소스).
@@ -205,6 +212,21 @@ export type WeeklyGrowthResult = {
   // 단어 점수 상승은 노력왕 판정과 분리된 "성장 사실"로만 제공
   vocabTrend: { from: number; to: number; rise: number } | null;
 };
+
+// 시험 성장왕 입력 — 성장노트·학생 상세가 같은 함수로 만든다.
+// 문법왕/독해왕: 확정(completed) 일지의 시험만 (임시저장 점수로 미리 지급하거나, 확정 전 점수가 섞이지 않게).
+// 단어 %(recentVocabPercents → "단어 성장" 사실 문구)는 기존 그대로 받은 rows 전체 — 이번 수정 범위 밖.
+// rows는 수업일 오름차순(오래된 → 최신)으로 넘긴다. 같은 rows로 출석/숙제/태도 판정은 호출부가 그대로 한다.
+export function growthAssessmentInputs(
+  rows: readonly (LessonAssessmentSource & StudentAssessmentSource & { log_status?: string | null })[],
+): Pick<WeeklyGrowthInput, "recentVocabPercents" | "recentAssessmentPercents"> {
+  const all = assessmentPercentsByCategory(rows);
+  const completed = assessmentPercentsByCategory(rows.filter((row) => row.log_status === "completed"));
+  return {
+    recentVocabPercents: all.vocabulary,
+    recentAssessmentPercents: { grammar: completed.grammar, reading: completed.reading },
+  };
+}
 
 // 시험 성장왕 공통 판정 — 최근 유효 시험 vocabPerfectStreak(3)회가 모두 100%
 export function assessmentPerfectStreak(percents: readonly number[]): boolean {

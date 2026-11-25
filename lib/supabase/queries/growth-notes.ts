@@ -40,6 +40,8 @@ export type GrowthLessonRow = {
   // 문법/독해 시험 (lib/assessments jsonb — migration 전에는 null)
   assessment_results: unknown;
   assessment_totals: unknown;
+  // 일지 상태 — 문법왕/독해왕 시험 입력은 completed만 (lib/growth growthAssessmentInputs). 다른 판정은 무관
+  log_status: string | null;
 };
 
 // 기간 내 수업 기록을 한 번에 가져온다 (선택된 그룹 학생 batch — N+1 방지).
@@ -65,8 +67,8 @@ export async function getGrowthLessonRows(
       .from("student_lesson_logs")
       .select(
         withAssessments
-          ? "student_id, daily_log_id, attendance, homework_status, vocab_correct, vocab_retest, focus_level, participation_level, question_level, kindness_level, effort_level, strengths, online_review_completed, assessment_results, daily_logs!inner(class_date, vocab_total, assessment_totals)"
-          : "student_id, daily_log_id, attendance, homework_status, vocab_correct, vocab_retest, focus_level, participation_level, question_level, kindness_level, effort_level, strengths, online_review_completed, daily_logs!inner(class_date, vocab_total)",
+          ? "student_id, daily_log_id, attendance, homework_status, vocab_correct, vocab_retest, focus_level, participation_level, question_level, kindness_level, effort_level, strengths, online_review_completed, assessment_results, daily_logs!inner(class_date, status, vocab_total, assessment_totals)"
+          : "student_id, daily_log_id, attendance, homework_status, vocab_correct, vocab_retest, focus_level, participation_level, question_level, kindness_level, effort_level, strengths, online_review_completed, daily_logs!inner(class_date, status, vocab_total)",
       )
       .eq("user_id", user.id)
       .gte("daily_logs.class_date", startDate)
@@ -88,10 +90,10 @@ export async function getGrowthLessonRows(
   }
 
   // select 문자열이 조건부라 타입 추론 대신 필요한 필드만 명시한 raw row로 읽는다
-  type RawGrowthRow = Omit<GrowthLessonRow, "class_date" | "vocab_total" | "assessment_totals"> & { daily_logs: unknown };
+  type RawGrowthRow = Omit<GrowthLessonRow, "class_date" | "vocab_total" | "assessment_totals" | "log_status"> & { daily_logs: unknown };
   return ((data ?? []) as unknown as RawGrowthRow[])
     .map((row) => {
-      const dailyLog = pickOne<{ class_date: string; vocab_total: number | null; assessment_totals?: unknown }>(row.daily_logs);
+      const dailyLog = pickOne<{ class_date: string; status?: string | null; vocab_total: number | null; assessment_totals?: unknown }>(row.daily_logs);
 
       return {
         student_id: row.student_id,
@@ -111,6 +113,7 @@ export async function getGrowthLessonRows(
         online_review_completed: (row.online_review_completed ?? null) as boolean | null,
         assessment_results: (row as { assessment_results?: unknown }).assessment_results ?? null,
         assessment_totals: dailyLog?.assessment_totals ?? null,
+        log_status: dailyLog?.status ?? null,
       } as GrowthLessonRow;
     })
     .sort((a, b) => a.class_date.localeCompare(b.class_date));

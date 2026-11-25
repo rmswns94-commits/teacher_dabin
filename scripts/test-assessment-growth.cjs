@@ -258,6 +258,19 @@ const queries = load("lib/supabase/queries/growth-notes");
     }
   });
 
+  // L2: 성장노트 수업 기록 조회가 일지 상태를 함께 가져온다 (문법왕/독해왕 입력은 completed만 — lib/growth)
+  const lessonRaw = (id, status) => ({
+    id, user_id: OWNER, student_id: "A", daily_log_id: `G${id}`, attendance: "present", homework_status: null, vocab_correct: null, vocab_retest: false,
+    focus_level: null, participation_level: null, question_level: null, kindness_level: null, effort_level: null, strengths: null,
+    online_review_completed: null, assessment_results: {},
+    daily_logs: { class_date: "2026-11-18", status, vocab_total: null, assessment_totals: [] },
+  });
+  db = mockDb([lessonRaw("1", "completed"), lessonRaw("2", "draft")]);
+  const growthRows = await queries.getGrowthLessonRows("2026-11-01", "2026-11-30", ["A"]);
+  check("L2 query: growth lesson rows carry log_status (draft rows still returned for attendance/attitude badges)", () => {
+    assert.deepEqual(growthRows.map((row) => [row.daily_log_id, row.log_status]), [["G1", "completed"], ["G2", "draft"]]);
+  });
+
   // TEST 13 재시험 / 레거시
   check("TEST 13 retest: original 12/20 (needs retest) stays 60% & not passed; retest attempts never enter", () => {
     const rows = [voc("2026-11-16", 12, 20, { retest: true })];

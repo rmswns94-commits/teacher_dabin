@@ -10,10 +10,11 @@ import { PageHeader } from "@/components/page-header";
 import { dailyQuoteOf } from "@/lib/constants/daily-quotes";
 import { addDaysStr } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
-import { assessmentMeta, assessmentPercentsByCategory, assessmentRankBadgesOf, lessonAssessmentsOf } from "@/lib/assessments";
+import { assessmentMeta, assessmentRankBadgesOf, lessonAssessmentsOf } from "@/lib/assessments";
 import { computeVocabularyStreak, vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import {
   computeWeeklyGrowth,
+  growthAssessmentInputs,
   scopeMakeupsToWeek,
   VOCAB_WINDOW_DAYS,
 } from "@/lib/growth";
@@ -241,7 +242,6 @@ async function GroupStudentList({
       const rows = rowsByStudent.get(student.id) ?? [];
       // 기존 판정 엔진 그대로 — 기간 record만 주/월 range로 바꿔 전달한다
       const periodRows = rows.filter((row) => row.class_date >= periodStart);
-      const percentsByCategory = assessmentPercentsByCategory(rows);
       const growth = computeWeeklyGrowth({
         weekRecords: periodRows.map((row) => ({
           attendance: row.attendance,
@@ -252,9 +252,8 @@ async function GroupStudentList({
           kindnessLevel: row.kindness_level,
           effortLevel: row.effort_level,
         })),
-        // 단어왕/문법왕/독해왕 — 같은 rows·같은 순서, 시험마다 자기 category로 1회씩 (한 수업에 같은 종류가 여러 개면 각각)
-        recentVocabPercents: percentsByCategory.vocabulary,
-        recentAssessmentPercents: { grammar: percentsByCategory.grammar, reading: percentsByCategory.reading },
+        // 문법왕/독해왕 — 확정 일지 시험만, 시험마다 자기 category로 1회씩 (단어 %는 기존 그대로 rows 전체)
+        ...growthAssessmentInputs(rows),
         // 단어왕 — 이번 기간 확정된 단어시험 통과율
         periodVocabulary: wordKingMonth
           ? vocabularyPassStats(vocabularyTests.get(student.id) ?? [], wordKingMonth.start, wordKingMonth.end)
