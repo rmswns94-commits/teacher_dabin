@@ -241,19 +241,31 @@ export function assignRetestGroups<T extends { studentId: string; sourceGroupId:
 // ── 재시험 시도 점수 이력 (student_retest_attempts) ──
 // 시도 1회 = row 1개 (append-only). parent는 재시험 id — 시험 종류로 묶지 않는다.
 // 점수는 시도 row에 저장된 값 그대로 표시한다 (원래 시험 총 문항으로 분모를 다시 계산하지 않는다).
+// result: failed = [미통과 저장] / passed = [성적 저장 및 통과] (20261207 이후).
+// [점수 없이 통과]는 시도 row가 없다 — 재시험 status/passed_at만 바뀐다.
+// 통과는 재시험의 마지막 상태라 passed 시도는 항상 마지막 번호다 (미통과 횟수 = failed 시도 수).
+export type RetestAttemptResult = "failed" | "passed";
+
 export type RetestAttempt = {
   id: string;
   retestId: string;
   attemptNo: number;
-  result: "failed";
+  result: RetestAttemptResult;
   correctCount: number;
   totalQuestions: number;
   attemptedAt: string;
 };
 
-// "미통과 1회 · 14/24"
-export function formatRetestAttempt(attempt: Pick<RetestAttempt, "attemptNo" | "correctCount" | "totalQuestions">) {
-  return `미통과 ${attempt.attemptNo}회 · ${attempt.correctCount}/${attempt.totalQuestions}`;
+// "미통과 1회 · 14/24" / "통과 · 20/20"
+export function formatRetestAttempt(attempt: Pick<RetestAttempt, "attemptNo" | "correctCount" | "totalQuestions"> & { result?: RetestAttemptResult }) {
+  return attempt.result === "passed"
+    ? `통과 · ${attempt.correctCount}/${attempt.totalQuestions}`
+    : `미통과 ${attempt.attemptNo}회 · ${attempt.correctCount}/${attempt.totalQuestions}`;
+}
+
+// 다음 [미통과 저장]의 회차 — 미통과 시도 수 + 1 (통과 시도는 세지 않는다)
+export function nextFailedAttemptNo(attempts: readonly Pick<RetestAttempt, "result">[]) {
+  return attempts.filter((attempt) => attempt.result === "failed").length + 1;
 }
 
 // 재시험 id별 시도 목록 (1회 → 2회 → 3회)

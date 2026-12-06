@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { AssessmentGrowthPanel } from "@/components/assessment-growth-panel";
 import { addDaysStr, dayOfWeekOf } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
-import { buildAssessmentGrowthData } from "@/lib/assessment-growth";
+import { buildAssessmentGrowthData, buildRetestOverlay } from "@/lib/assessment-growth";
 import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import { growthAssessmentInputs, scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
 import { buildGrowthNoteViewModel, wordKingMonthFor } from "@/lib/growth-note";
@@ -16,6 +16,7 @@ import {
   getGrowthPraiseRows,
   getStudentAssessmentHistory,
 } from "@/lib/supabase/queries/growth-notes";
+import { getStudentVocabularyRetests } from "@/lib/supabase/queries/retests";
 import {
   getStudentByIdForCurrentUser,
   getStudentGroupsForCurrentUser,
@@ -52,13 +53,14 @@ export default async function GrowthNoteDetailPage({
   // 확정 시험 이력은 1회만 조회해 시험 성장 그래프(오늘까지 전체)와 단어왕(그 달)이 함께 쓴다.
   // 단어왕은 이전과 같은 범위(그 달 1일~말일)를 메모리에서 잘라 쓰므로 결과가 같다.
   const historyEnd = wordKingMonth && wordKingMonth.end > today ? wordKingMonth.end : today;
-  const [student, studentGroups, lessonRows, praiseRows, makeupRows, history] = await Promise.all([
+  const [student, studentGroups, lessonRows, praiseRows, makeupRows, history, vocabularyRetests] = await Promise.all([
     getStudentByIdForCurrentUser(studentId),
     getStudentGroupsForCurrentUser(studentId),
     getGrowthLessonRows(windowStart, weekEnd, [studentId]),
     getGrowthPraiseRows(weekStart, [studentId]),
     getGrowthMakeupRows(weekStart, weekEnd, [studentId]),
     getStudentAssessmentHistory(studentId, historyEnd),
+    getStudentVocabularyRetests(studentId),
   ]);
 
   if (!student) {
@@ -70,6 +72,11 @@ export default async function GrowthNoteDetailPage({
     : [];
   // 브라우저에는 그래프에 필요한 시험 필드만 (일지 전체 객체를 보내지 않는다)
   const assessmentGrowth = buildAssessmentGrowthData(history.rows, studentId, today, history.complete);
+  // 단어 재시험 overlay — 정규 시험 데이터(assessmentGrowth)는 그대로 두고 별도로 넘긴다.
+  // 조회 실패는 status "error"로 남겨 화면에서 "재시험 없음"과 구분한다.
+  const retestOverlay = buildRetestOverlay(vocabularyRetests, assessmentGrowth.tests, studentId, today, (iso) =>
+    toDateString(new Date(iso)),
+  );
 
   const weekRows = lessonRows.filter((row) => row.class_date >= weekStart);
   const logDateById = new Map(lessonRows.map((row) => [row.daily_log_id, row.class_date]));
@@ -240,7 +247,7 @@ export default async function GrowthNoteDetailPage({
             {/* 5. 시험 성장 그래프 — 이전 "📝 단어 성장"(최근 단어시험 % 나열)을 대신한다.
                 초기 기간 = 이 화면의 주. 그래프 안 기간 이동은 그래프 상태라 위아래 영역의 주는 바뀌지 않는다.
                 key로 화면의 주가 바뀌면 그래프 상태도 새로 시작한다. */}
-            <AssessmentGrowthPanel key={weekStart} data={assessmentGrowth} initialAnchor={weekStart} />
+            <AssessmentGrowthPanel key={weekStart} data={assessmentGrowth} retests={retestOverlay} initialAnchor={weekStart} />
 
             {/* 6. 출석 */}
             {note.attendance ? (

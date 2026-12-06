@@ -167,7 +167,7 @@ type AttemptRow = {
   id: string;
   retest_id: string;
   attempt_no: number;
-  result: "failed";
+  result: RetestAttempt["result"];
   correct_count: number;
   total_questions: number;
   attempted_at: string;
@@ -251,6 +251,151 @@ export async function recordRetestFailure(input: {
     throw new Error("재시험 결과를 저장하지 못했어요. 다시 시도해주세요.");
   }
   return toAttempt(row);
+}
+
+export const RETEST_PASS_SCORE_MIGRATION_MESSAGE =
+  "통과 점수 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261207_record_retest_pass_scores.sql을 실행한 뒤 다시 시도해주세요. ([점수 없이 통과]는 지금도 쓸 수 있어요)";
+
+// [성적 저장 및 통과] — 통과 시도 1개(점수) 추가 + 재시험 status=passed (DB 함수 한 번 = 한 트랜잭션).
+// requestId가 같으면 두 번 와도 시도는 1개 (같은 시도를 돌려받는다).
+export async function recordRetestPass(input: {
+  retestId: string;
+  correctCount: number;
+  totalQuestions: number;
+  requestId: string;
+}) {
+  const supabase = await createServerSupabaseClient();
+  const user = await getServerUser();
+
+  if (!supabase || !user) {
+    throw new Error("로그인이 필요합니다.");
+  }
+
+  const { data, error } = await supabase.rpc("record_retest_pass", {
+    p_retest_id: input.retestId,
+    p_correct_count: input.correctCount,
+    p_total_questions: input.totalQuestions,
+    p_request_id: input.requestId,
+  });
+
+  if (error) {
+    if (MISSING_FUNCTION_CODES.has(error.code ?? "") || isMissingTable(error)) {
+      throw new Error(RETEST_PASS_SCORE_MIGRATION_MESSAGE);
+    }
+    if (error.message?.includes("retest_not_active") || error.message?.includes("retest_not_found")) {
+      throw new Error("이미 통과 처리됐거나 찾을 수 없는 재시험이에요. 화면을 새로고침해주세요.");
+    }
+    if (error.message?.includes("invalid_retest_score") || error.code === "23514") {
+      throw new Error("재시험 점수를 확인해주세요. 맞은 개수는 총 문항 수를 넘을 수 없어요.");
+    }
+    console.error("recordRetestPass error", { code: error.code, message: error.message });
+    throw new Error("재시험 결과를 저장하지 못했어요. 다시 시도해주세요.");
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as AttemptRow | null;
+  if (!row?.id) {
+    throw new Error("재시험 결과를 저장하지 못했어요. 다시 시도해주세요.");
+  }
+  return toAttempt(row);
+}
+
+// ── 학생 성장노트 재시험 overlay용 (학생 1명) ──
+// 단어시험 재시험(취소 제외)과 그 시도 이력을 batch로 — 재시험마다/시험마다 조회하지 않는다 (2종 쿼리).
+// complete = false면 일부를 못 읽은 것 — 화면은 "재시험 없음"이 아니라 조회 실패로 보여준다.
+export type StudentRetestRow = {
+  id: string;
+  studentId: string;
+  status: RetestStatus;
+  assessmentId: string;
+  classDate: string;
+  passedAt: string | null;
+  // 최초 시험의 학생 기록 → 일지 (일지가 삭제됐으면 null — 그래프 위치를 알 수 없어 overlay 제외)
+  lessonLogStudentId: string | null;
+  dailyLogId: string | null;
+};
+
+const OVERLAY_PAGE = 1000;
+const ATTEMPT_ID_CHUNK = 100;
+
+export async function getStudentVocabularyRetests(studentId: string) {
+  const supabase = await createServerSupabaseClient();
+  const user = await getServerUser();
+
+  if (!supabase || !user) {
+    return { complete: false, retests: [] as StudentRetestRow[], attempts: [] as RetestAttempt[] };
+  }
+
+  const retests: StudentRetestRow[] = [];
+  let afterId: string | null = null;
+  for (;;) {
+    let query = supabase
+      .from("student_retests")
+      .select("id, student_id, status, assessment_id, class_date, passed_at, student_lesson_logs(student_id, daily_log_id)")
+      .eq("user_id", user.id)
+      .eq("student_id", studentId)
+      .eq("category", "vocabulary")
+      .neq("status", "cancelled")
+      .order("id", { ascending: true })
+      .limit(OVERLAY_PAGE);
+    if (afterId) {
+      query = query.gt("id", afterId);
+    }
+    const { data, error } = await query;
+    if (error) {
+      console.error("getStudentVocabularyRetests error", { code: error.code, message: error.message });
+      return { complete: false, retests, attempts: [] as RetestAttempt[] };
+    }
+    type Raw = {
+      id: string;
+      student_id: string;
+      status: RetestStatus;
+      assessment_id: string;
+      class_date: string;
+      passed_at: string | null;
+      student_lesson_logs: { student_id: string; daily_log_id: string } | { student_id: string; daily_log_id: string }[] | null;
+    };
+    const page = (data ?? []) as unknown as Raw[];
+    for (const row of page) {
+      const link = Array.isArray(row.student_lesson_logs) ? row.student_lesson_logs[0] : row.student_lesson_logs;
+      retests.push({
+        id: row.id,
+        studentId: row.student_id,
+        status: row.status,
+        assessmentId: row.assessment_id,
+        classDate: row.class_date,
+        passedAt: row.passed_at,
+        lessonLogStudentId: link?.student_id ?? null,
+        dailyLogId: link?.daily_log_id ?? null,
+      });
+    }
+    if (page.length < OVERLAY_PAGE) {
+      break;
+    }
+    afterId = page[page.length - 1].id;
+  }
+
+  const attempts: RetestAttempt[] = [];
+  for (let index = 0; index < retests.length; index += ATTEMPT_ID_CHUNK) {
+    const ids = retests.slice(index, index + ATTEMPT_ID_CHUNK).map((retest) => retest.id);
+    const { data, error } = await supabase
+      .from("student_retest_attempts")
+      .select("id, retest_id, attempt_no, result, correct_count, total_questions, attempted_at")
+      .eq("user_id", user.id)
+      .in("retest_id", ids)
+      .order("retest_id", { ascending: true })
+      .order("attempt_no", { ascending: true })
+      .limit(OVERLAY_PAGE);
+    // 재시험 100건의 시도가 1000개를 넘는 경우는 없지만, 넘으면 일부만 읽은 것이므로 불완전으로 둔다
+    if (error || (data ?? []).length >= OVERLAY_PAGE) {
+      if (error) {
+        console.error("getStudentVocabularyRetests attempts error", { code: error.code, message: error.message });
+      }
+      return { complete: false, retests, attempts };
+    }
+    attempts.push(...((data ?? []) as AttemptRow[]).map(toAttempt));
+  }
+
+  return { complete: true, retests, attempts };
 }
 
 // 수업일지 Final Save sync — 이 일지의 학생 기록들에 대해 "재시험 필요" 표시와 재시험 목록을 맞춘다.

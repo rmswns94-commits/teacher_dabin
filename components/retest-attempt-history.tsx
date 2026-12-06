@@ -18,7 +18,9 @@ export function RetestAttemptHistory({ attempts }: { attempts: readonly RetestAt
             data-retest-attempt={attempt.attemptNo}
             className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums text-[#564d4d]"
           >
-            <span className="break-words">{formatRetestAttempt(attempt)}</span>
+            <span className={attempt.result === "passed" ? "break-words font-medium text-[#2f6d54]" : "break-words"}>
+              {formatRetestAttempt(attempt)}
+            </span>
             <span className="text-xs text-[#a79996]">{retestDateLabel(toDateString(new Date(attempt.attemptedAt)))}</span>
           </li>
         ))}

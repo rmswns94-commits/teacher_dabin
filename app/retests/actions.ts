@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { validateScorePair } from "@/lib/assessments";
 import type { RetestAttempt } from "@/lib/retests";
-import { passRetest, recordRetestFailure } from "@/lib/supabase/queries/retests";
+import { passRetest, recordRetestFailure, recordRetestPass } from "@/lib/supabase/queries/retests";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +24,35 @@ export async function passRetestAction(retestId: string): Promise<{ error: strin
   }
   revalidatePath("/retests");
   return { success: true };
+}
+
+// 재시험 [성적 저장 및 통과] — 맞은 개수/총 문항 둘 다 있어야 한다 (한 칸만 채운 성적은 저장하지 않는다).
+// 통과 여부는 강사가 고른 것 그대로 — 점수로 통과를 판정하지 않는다. 시도 추가 + 통과 처리는 DB 함수 한 번(원자적).
+export async function passRetestWithScoreAction(input: {
+  retestId: string;
+  correctCount: string;
+  totalQuestions: string;
+  requestId: string;
+}): Promise<{ error: string } | { success: true; attempt: RetestAttempt }> {
+  if (!UUID.test(input.retestId) || !UUID.test(input.requestId)) {
+    return { error: "잘못된 요청이에요." };
+  }
+  const score = validateScorePair(input.correctCount, input.totalQuestions);
+  if (!score.ok) {
+    return { error: score.message };
+  }
+  try {
+    const attempt = await recordRetestPass({
+      retestId: input.retestId,
+      correctCount: score.correct,
+      totalQuestions: score.total,
+      requestId: input.requestId,
+    });
+    revalidatePath("/retests");
+    return { success: true, attempt };
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
 }
 
 // 재시험 [미통과 저장] — 이번 재시험 점수(맞은 개수/총 문항)가 필수다.

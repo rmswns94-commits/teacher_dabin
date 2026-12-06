@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 
-import { failRetestAction, passRetestAction } from "@/app/retests/actions";
+import { failRetestAction, passRetestAction, passRetestWithScoreAction } from "@/app/retests/actions";
 import { RetestAttemptHistory } from "@/components/retest-attempt-history";
 import { Button } from "@/components/ui/button";
 import { DragGrip, dialogDragHandleClass, useDraggableDialog } from "@/components/ui/draggable-dialog";
@@ -15,6 +15,7 @@ import {
   RETEST_STATUS_LABELS,
   compareActiveRetests,
   isActiveRetest,
+  nextFailedAttemptNo,
   retestAgeDays,
   retestCategoryLabel,
   retestDateLabel,
@@ -24,13 +25,17 @@ import type { RetestView } from "@/lib/supabase/queries/retest-board";
 import { cn } from "@/lib/utils";
 
 // 반 상세 — 학생별로 묶은 진행중 재시험.
-// - [통과]: 확인창 없이 바로 반영(낙관적), 저장 실패 시 원래대로.
-// - [미통과]: 이번 재시험 점수 입력 Dialog → [미통과 저장] 성공 후에만 상태/이력을 반영한다
-//   (점수 기록이라 낙관적으로 먼저 보여주지 않는다). [취소]는 아무것도 저장하지 않는다.
+// - [통과]: 이번 재시험 점수 입력 Dialog (점수는 선택).
+//     [성적 저장 및 통과] = 통과 시도(점수) 기록 + 통과 — 성공 후에만 반영 (점수 기록이라 낙관적으로 먼저 보여주지 않는다)
+//     [점수 없이 통과]   = 기존 통과 그대로 — 바로 반영(낙관적), 저장 실패 시 원래대로
+//   통과 여부는 강사가 고른 버튼 그대로다 — 점수로 통과를 판정하지 않는다.
+// - [미통과]: 이번 재시험 점수 입력 Dialog → [미통과 저장] 성공 후에만 상태/이력을 반영한다.
+//   [취소]는 아무것도 저장하지 않는다.
 // - 종류 filter는 이미 읽은 목록에서만 거른다 (DB 조회 없음).
 type Filter = "all" | AssessmentCategory;
 
-type FailDraft = {
+type ScoreDraft = {
+  mode: "fail" | "pass";
   item: RetestView;
   correct: string;
   total: string;
@@ -52,8 +57,8 @@ export function RetestGroupBoard({
   const [filter, setFilter] = useState<Filter>("all");
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
   const busyRef = useRef(new Set<string>()); // 같은 렌더 안의 연속 클릭도 막는다
-  const [failDraft, setFailDraft] = useState<FailDraft | null>(null);
-  const failSavingRef = useRef(false); // Enter/더블 클릭이 렌더 전에 두 번 와도 저장 요청은 1번
+  const [scoreDraft, setScoreDraft] = useState<ScoreDraft | null>(null);
+  const scoreSavingRef = useRef(false); // Enter/더블 클릭이 렌더 전에 두 번 와도 저장 요청은 1번
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -85,48 +90,61 @@ export function RetestGroupBoard({
     setBusy(item.id, false);
   };
 
-  const openFail = (item: RetestView) => {
+  const openScore = (item: RetestView, mode: ScoreDraft["mode"]) => {
     if (busyRef.current.has(item.id)) {
       return;
     }
-    setFailDraft({
+    const latestAttempt = item.attempts[item.attempts.length - 1];
+    setScoreDraft({
+      mode,
       item,
+      // 맞은 개수는 항상 빈칸 (만점 자동 입력 없음)
       correct: "",
-      // 원래 시험 총 문항을 기본으로 제안 — 재시험 문제 수가 다르면 고치면 된다
-      total: item.totalQuestions ? String(item.totalQuestions) : "",
+      // 총 문항: 마지막 재시험의 문항 수, 없으면 원래 시험 기준 — 재시험 문제 수가 다르면 고치면 된다
+      total: latestAttempt ? String(latestAttempt.totalQuestions) : item.totalQuestions ? String(item.totalQuestions) : "",
       requestId: globalThis.crypto.randomUUID(),
       error: null,
       saving: false,
     });
   };
 
-  const saveFail = async () => {
-    const draft = failDraft;
-    if (!draft || draft.saving || failSavingRef.current) {
+  const saveScore = async () => {
+    const draft = scoreDraft;
+    if (!draft || draft.saving || scoreSavingRef.current) {
       return;
     }
     const score = validateScorePair(draft.correct, draft.total);
     if (!score.ok) {
-      setFailDraft({ ...draft, error: { field: score.field, message: score.message } });
+      setScoreDraft({ ...draft, error: { field: score.field, message: score.message } });
       return;
     }
-    failSavingRef.current = true;
-    setFailDraft({ ...draft, saving: true, error: null });
+    scoreSavingRef.current = true;
+    setScoreDraft({ ...draft, saving: true, error: null });
     setBusy(draft.item.id, true);
-    const response = await failRetestAction({
+    const input = {
       retestId: draft.item.id,
       correctCount: draft.correct,
       totalQuestions: draft.total,
       requestId: draft.requestId,
-    }).catch(() => ({ error: "재시험 결과를 저장하지 못했어요. 다시 시도해주세요." }));
-    failSavingRef.current = false;
+    };
+    const response = await (draft.mode === "pass" ? passRetestWithScoreAction(input) : failRetestAction(input)).catch(
+      () => ({ error: "재시험 결과를 저장하지 못했어요. 다시 시도해주세요." }),
+    );
+    scoreSavingRef.current = false;
     setBusy(draft.item.id, false);
     if ("error" in response) {
       // 실패: Dialog와 입력값 유지 (아무것도 반영하지 않음)
-      setFailDraft((prev) => (prev ? { ...prev, saving: false, error: { field: null, message: response.error } } : prev));
+      setScoreDraft((prev) => (prev ? { ...prev, saving: false, error: { field: null, message: response.error } } : prev));
       return;
     }
     const attempt = response.attempt;
+    setScoreDraft(null);
+    if (draft.mode === "pass") {
+      // 통과 — 진행중 목록에서 빠진다 (통과 기록 화면에서 점수와 함께 보인다)
+      setItems((prev) => prev.filter((row) => row.id !== draft.item.id));
+      showToast(`재시험 통과 · ${attempt.correctCount}/${attempt.totalQuestions}로 기록했어요.`, "ok");
+      return;
+    }
     setItems((prev) =>
       prev.map((row) =>
         row.id === draft.item.id
@@ -140,8 +158,17 @@ export function RetestGroupBoard({
           : row,
       ),
     );
-    setFailDraft(null);
     showToast(`미통과 ${attempt.attemptNo}회로 기록했어요. 목록에 계속 남아요.`, "ok");
+  };
+
+  // [점수 없이 통과] — Dialog를 닫고 기존 통과(낙관적 반영)를 그대로 쓴다
+  const passWithoutScore = () => {
+    const draft = scoreDraft;
+    if (!draft || draft.saving || scoreSavingRef.current) {
+      return;
+    }
+    setScoreDraft(null);
+    void pass(draft.item);
   };
 
   const active = items.filter((item) => isActiveRetest(item.status));
@@ -279,8 +306,9 @@ export function RetestGroupBoard({
                             <button
                               type="button"
                               disabled={busy}
-                              aria-label={`${name} ${category} ${retestDateLabel(item.classDate)} 재시험 통과`}
-                              onClick={() => pass(item)}
+                              aria-haspopup="dialog"
+                              aria-label={`${name} ${category} ${retestDateLabel(item.classDate)} 재시험 통과 — 점수 입력(선택)`}
+                              onClick={() => openScore(item, "pass")}
                               className="min-h-11 rounded-xl border border-[#bfe3d2] bg-[#edf9f3] px-3 text-sm font-semibold text-[#2f6d54] transition hover:bg-[#e2f4ea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9fd3bb] disabled:opacity-50"
                             >
                               통과
@@ -290,7 +318,7 @@ export function RetestGroupBoard({
                               disabled={busy}
                               aria-haspopup="dialog"
                               aria-label={`${name} ${category} ${retestDateLabel(item.classDate)} 재시험 미통과 — 점수 입력`}
-                              onClick={() => openFail(item)}
+                              onClick={() => openScore(item, "fail")}
                               className="min-h-11 rounded-xl border border-[#ecd9b4] bg-white px-3 text-sm font-semibold text-[#8a6828] transition hover:bg-[#fdf6ea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6c98f] disabled:opacity-50"
                             >
                               미통과
@@ -308,12 +336,13 @@ export function RetestGroupBoard({
         </div>
       )}
 
-      {failDraft ? (
-        <RetestFailDialog
-          draft={failDraft}
-          onChange={(patch) => setFailDraft((prev) => (prev ? { ...prev, ...patch, error: null } : prev))}
-          onCancel={() => (failDraft.saving ? undefined : setFailDraft(null))}
-          onSave={saveFail}
+      {scoreDraft ? (
+        <RetestScoreDialog
+          draft={scoreDraft}
+          onChange={(patch) => setScoreDraft((prev) => (prev ? { ...prev, ...patch, error: null } : prev))}
+          onCancel={() => (scoreDraft.saving ? undefined : setScoreDraft(null))}
+          onSave={saveScore}
+          onPassWithoutScore={passWithoutScore}
         />
       ) : null}
 
@@ -332,23 +361,28 @@ export function RetestGroupBoard({
   );
 }
 
-// [미통과] 점수 입력 Dialog — 공용 draggable dialog (Desktop/iPad drag, 모바일은 drag 없음, 본문 scroll).
+// [통과]/[미통과] 점수 입력 Dialog — 공용 draggable dialog (Desktop/iPad drag, 모바일은 drag 없음, 본문 scroll).
 // 입력값은 board state에 있고 이 컴포넌트는 열려 있는 동안 remount되지 않는다.
-function RetestFailDialog({
+function RetestScoreDialog({
   draft,
   onChange,
   onCancel,
   onSave,
+  onPassWithoutScore,
 }: {
-  draft: FailDraft;
-  onChange: (patch: Partial<Pick<FailDraft, "correct" | "total">>) => void;
+  draft: ScoreDraft;
+  onChange: (patch: Partial<Pick<ScoreDraft, "correct" | "total">>) => void;
   onCancel: () => void;
   onSave: () => void;
+  onPassWithoutScore: () => void;
 }) {
   const { attachPanel, handleProps } = useDraggableDialog();
   const item = draft.item;
   const category = retestCategoryLabel(item.category);
-  const nextNo = item.attempts.length + 1;
+  const passMode = draft.mode === "pass";
+  const nextNo = nextFailedAttemptNo(item.attempts);
+  // 맞은 개수를 적어 둔 채 [점수 없이 통과]를 누르면 적은 점수가 사라지므로 막는다
+  const typedScore = draft.correct.trim() !== "";
   const fieldError = (field: "correct" | "total") => (draft.error?.field === field ? draft.error.message : null);
   const numberInput = (field: "correct" | "total", label: string, id: string) => (
     <label className="block min-w-0" htmlFor={id}>
@@ -399,7 +433,7 @@ function RetestFailDialog({
         >
           <div {...handleProps} id="retest-fail-title" className={`card-title flex items-center gap-2 text-[#2a2323] ${dialogDragHandleClass}`}>
             <DragGrip />
-            {item.studentName} · {category} 재시험
+            {item.studentName} · {category} 재시험 {passMode ? "통과" : "미통과"}
           </div>
           <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#7c6d69]">
             {retestDateLabel(item.classDate)} 수업 · {item.progress ?? "진도 정보 없음"}
@@ -413,7 +447,10 @@ function RetestFailDialog({
             {numberInput("total", "총 문항", "retest-fail-total")}
           </div>
           <p className="mt-2 text-xs text-[#a79996]">
-            미통과 {nextNo}회로 기록돼요. 총 문항은 원래 시험 기준으로 채워져 있어요 — 재시험 문제 수가 다르면 고쳐주세요.
+            {passMode
+              ? "재시험 점수는 선택이에요. 점수를 적으면 성장노트 그래프에 최초 시험과 함께 보여요."
+              : `미통과 ${nextNo}회로 기록돼요.`}{" "}
+            총 문항은 {item.attempts.length > 0 ? "마지막 재시험" : "원래 시험"} 기준으로 채워져 있어요 — 재시험 문제 수가 다르면 고쳐주세요.
           </p>
           {draft.error ? (
             <p id="retest-fail-error" role="alert" className="mt-3 rounded-2xl bg-[#fdf1f0] px-3 py-2.5 text-sm text-[#a05252]">
@@ -421,14 +458,28 @@ function RetestFailDialog({
             </p>
           ) : null}
 
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button type="button" variant="secondary" disabled={draft.saving} onClick={onCancel}>
               취소
             </Button>
+            {passMode ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={draft.saving || typedScore}
+                title={typedScore ? "적은 점수를 저장하려면 [성적 저장 및 통과]를 눌러주세요." : undefined}
+                onClick={onPassWithoutScore}
+              >
+                점수 없이 통과
+              </Button>
+            ) : null}
             <Button type="button" disabled={draft.saving} onClick={onSave}>
-              {draft.saving ? "저장 중..." : "미통과 저장"}
+              {draft.saving ? "저장 중..." : passMode ? "성적 저장 및 통과" : "미통과 저장"}
             </Button>
           </div>
+          {passMode && typedScore ? (
+            <p className="mt-2 text-right text-xs text-[#a79996]">적은 점수를 저장하려면 [성적 저장 및 통과]를 눌러주세요.</p>
+          ) : null}
         </div>
       </div>
     </OverlayPortal>

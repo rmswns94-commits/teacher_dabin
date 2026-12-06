@@ -407,3 +407,145 @@ export function testResultText(test: Pick<GrowthTest, "scoring" | "value" | "tot
 export function categoryTestLabel(category: AssessmentCategory) {
   return assessmentMeta(category).testLabel;
 }
+
+// ── 단어시험 재시험 overlay (보조 데이터 — 정규 시험 통계와 섞지 않는다) ──
+// - 연결: 재시험(student_retests)의 최초 학생 기록 → 일지 id + 일지 안 시험 id = 정규 시험 key
+//   (레거시 id 중복 대비 복합 key, 날짜·이름·점수로 추측 연결하지 않는다). 학생 id도 양쪽이 같아야 한다.
+// - 위치: 최초 시험의 칸(날짜·순서) — 실제 재시험일은 상세에만 표시한다.
+// - 대표 점수 (최초 시험 1개당 1개):
+//     통과 + 통과 점수 있음 → 그 통과 시도 점수
+//     통과 + 점수 없이 통과 → 없음 (이전 미통과 점수로 대신하지 않는다 — 통과를 100%로 만들지도 않는다)
+//     미통과/대기 → 가장 최근 미통과 시도 점수 (없으면 없음)
+//   최고 점수를 고르지 않는다 — 시도 번호(attempt_no) 순서의 마지막.
+// - 정규 시험 평균/통과율/만점/연속 만점/단어왕/성장왕은 이 데이터를 읽지 않는다.
+
+export type RetestOverlayAttempt = {
+  no: number;
+  result: "failed" | "passed";
+  correct: number;
+  total: number;
+  percent: number; // correct / total × 100 (재시험 자신의 문항 수 — 최초 시험 문항 수로 바꾸지 않는다)
+  date: string; // 실제 재시험 기록일 (KST)
+};
+
+export type RetestOverlay = {
+  key: string; // 최초 시험 key — GrowthTest.key와 같다
+  status: "pending" | "failed" | "passed";
+  representative: RetestOverlayAttempt | null;
+  passedDate: string | null; // 통과 처리일 (KST) — 점수 없이 통과도 표시
+  attempts: RetestOverlayAttempt[];
+};
+
+export type RetestOverlayData = {
+  // error = 재시험 조회 실패 — "재시험 없음"과 구분해서 안내한다 (정규 시험 그래프는 그대로)
+  status: "ok" | "error";
+  items: RetestOverlay[];
+  // 연결할 수 없어 그래프에서 뺀 재시험 수 (사유별) — 추측 연결하지 않는다
+  unlinked: { logDeleted: number; originalMissing: number };
+};
+
+export type RetestOverlayInput = {
+  retests: readonly {
+    id: string;
+    studentId: string;
+    status: string;
+    assessmentId: string;
+    passedAt: string | null;
+    lessonLogStudentId: string | null;
+    dailyLogId: string | null;
+  }[];
+  attempts: readonly {
+    retestId: string;
+    attemptNo: number;
+    result: string;
+    correctCount: number;
+    totalQuestions: number;
+    attemptedAt: string;
+  }[];
+  complete: boolean;
+};
+
+export function buildRetestOverlay(
+  input: RetestOverlayInput,
+  tests: readonly GrowthTest[],
+  studentId: string,
+  today: string,
+  toKstDate: (iso: string) => string,
+): RetestOverlayData {
+  if (!input.complete) {
+    return { status: "error", items: [], unlinked: { logDeleted: 0, originalMissing: 0 } };
+  }
+  const vocabularyKeys = new Set(tests.filter((test) => test.category === "vocabulary").map((test) => test.key));
+  const attemptsByRetest = new Map<string, RetestOverlayAttempt[]>();
+  for (const attempt of input.attempts) {
+    const date = toKstDate(attempt.attemptedAt);
+    const valid =
+      (attempt.result === "failed" || attempt.result === "passed") &&
+      attempt.totalQuestions > 0 &&
+      attempt.correctCount >= 0 &&
+      attempt.correctCount <= attempt.totalQuestions &&
+      date <= today;
+    if (!valid) {
+      continue;
+    }
+    const list = attemptsByRetest.get(attempt.retestId) ?? [];
+    list.push({
+      no: attempt.attemptNo,
+      result: attempt.result as RetestOverlayAttempt["result"],
+      correct: attempt.correctCount,
+      total: attempt.totalQuestions,
+      percent: (attempt.correctCount / attempt.totalQuestions) * 100,
+      date,
+    });
+    attemptsByRetest.set(attempt.retestId, list);
+  }
+
+  const items: RetestOverlay[] = [];
+  const unlinked = { logDeleted: 0, originalMissing: 0 };
+  for (const retest of input.retests) {
+    if (retest.status !== "pending" && retest.status !== "failed" && retest.status !== "passed") {
+      continue; // 취소된 재시험은 overlay 대상이 아니다 (이력은 재시험 관리에 그대로)
+    }
+    if (!retest.dailyLogId) {
+      unlinked.logDeleted += 1;
+      continue;
+    }
+    const key = `${retest.dailyLogId}:${retest.assessmentId}`;
+    if (retest.studentId !== studentId || retest.lessonLogStudentId !== studentId || !vocabularyKeys.has(key)) {
+      unlinked.originalMissing += 1;
+      continue;
+    }
+    const attempts = [...(attemptsByRetest.get(retest.id) ?? [])].sort((a, b) => a.no - b.no);
+    const last = attempts[attempts.length - 1] ?? null;
+    const lastFailed = [...attempts].reverse().find((attempt) => attempt.result === "failed") ?? null;
+    const representative =
+      retest.status === "passed" ? (last?.result === "passed" ? last : null) : lastFailed;
+    items.push({
+      key,
+      status: retest.status,
+      representative,
+      passedDate: retest.status === "passed" && retest.passedAt ? toKstDate(retest.passedAt) : null,
+      attempts,
+    });
+  }
+  return { status: "ok", items, unlinked };
+}
+
+// 대표 재시험 점수가 있는 최초 시험만 — 재시험 평균/전후 변화의 표본 (같은 시험 쌍만 비교)
+export type RetestPair = { test: GrowthTest; retest: RetestOverlayAttempt };
+
+export function retestPairsOf(tests: readonly GrowthTest[], overlayByKey: ReadonlyMap<string, RetestOverlay>): RetestPair[] {
+  return tests.flatMap((test) => {
+    const representative = overlayByKey.get(test.key)?.representative;
+    return representative ? [{ test, retest: representative }] : [];
+  });
+}
+
+export function retestSummary(pairs: readonly RetestPair[]) {
+  if (pairs.length === 0) {
+    return null;
+  }
+  const retestAverage = pairs.reduce((sum, pair) => sum + pair.retest.percent, 0) / pairs.length;
+  const originalAverage = pairs.reduce((sum, pair) => sum + pair.test.percent, 0) / pairs.length;
+  return { count: pairs.length, retestAverage, originalAverage, delta: retestAverage - originalAverage };
+}

@@ -641,3 +641,9 @@
 .dark .text-\[\#fbfaff\] { color: #1a162d; }
 /* 시험 성장 그래프 (components/growth-line-chart, assessment-growth-panel) */
 .dark .border-\[\#f0ebf8\] { border-color: #251e31; }
+/* 단어 재시험 overlay (components/growth-line-chart, assessment-growth-panel) */
+.dark .bg-\[\#f4fbf9\] { background-color: #1c2c28; }
+.dark .border-\[\#cdeee6\] { border-color: #263f39; }
+.dark .text-\[\#2f8a78\] { color: #85d5c5; }
+.dark .text-\[\#3c9f8d\] { color: #7ccdbf; }
+.dark .text-\[\#7fcfbf\] { color: #7fcfbf; }
