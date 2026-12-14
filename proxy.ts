@@ -16,6 +16,7 @@ const protectedRoutes = [
   "/pretty-words",
   "/reflections",
   "/academy",
+  "/teaching-methods",
   "/settings",
 ];
 
@@ -106,6 +107,8 @@ export const config = {
     "/growth-notes/:path*",
     "/pretty-words/:path*",
     "/reflections/:path*",
+    "/academy/:path*",
+    "/teaching-methods/:path*",
     "/settings/:path*",
   ],
 };

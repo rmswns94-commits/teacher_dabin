@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpenText,
   Building2,
   ListTodo,
   Settings,
@@ -121,6 +122,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
       { label: "교육 철학", href: "/pretty-words", icon: Heart },
       { label: "수업 회고", href: "/reflections", icon: Sparkles },
       { label: "학원 정보", href: "/academy", icon: Building2 },
+      { label: "수업 방식", href: "/teaching-methods", icon: BookOpenText },
     ],
   },
 ];
