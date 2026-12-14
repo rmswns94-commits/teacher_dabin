@@ -377,6 +377,10 @@ export default async function DashboardPage() {
           {/* 자정이 지나거나 PWA가 복귀하면 새 날짜 기준으로 갱신 — CTA의 date=오늘 링크가
               어제 날짜로 남지 않게 한다 (오늘 할 일 페이지와 같은 공용 컴포넌트) */}
           <TodayRefresher />
+          {/* 오늘의 한마디 — 페이지 맨 위, 상단 바(강사 일지 Beta · 이번 주 보기 · 오늘 수업 기록하기)보다 먼저 */}
+          <div className="mb-6">
+            <EncouragementCard />
+          </div>
           {/* 상단 바 — 시안의 "☰ 강사 일지 Beta | 이번 주 보기 · 오늘 수업 기록하기".
               브랜드는 lg+ 에서만 (모바일/iPad 세로는 사이드바의 고정 상단 바가 이미 같은 브랜드를 보여준다). */}
           <div
@@ -679,7 +683,7 @@ export default async function DashboardPage() {
           />
 
           {/* 아래는 한 열(single column)로 쌓는다 — 시안 순서: To do → 시험 → Today class → 그 다음 →
-              보충 → 밀린 일 → 복습 필요 → 오늘의 한마디. 카드 내용/기능은 그대로, 톤만 정리. */}
+              보충 → 밀린 일 → 복습 필요. (오늘의 한마디는 페이지 맨 위로 이동) 카드 내용/기능은 그대로, 톤만 정리. */}
           <div className="mt-4 space-y-4 pb-8">
             {/* To do list — 수업 시간 기반 노출 (client에서 시간만 갱신, DB polling 없음) */}
             <DashboardTodoCard
@@ -894,7 +898,6 @@ export default async function DashboardPage() {
               </Card>
             ) : null}
 
-            <EncouragementCard />
           </div>
         </div>
       </main>
