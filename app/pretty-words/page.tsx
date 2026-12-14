@@ -1,47 +1,39 @@
 import Link from "next/link";
-import { BookOpenText, ChevronDown, Heart, MessageCircleHeart, Quote, Sparkles } from "lucide-react";
+import { Heart } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { Doodle } from "@/components/doodle";
+import { PhilosophyLegacy, PhilosophySectionTitle as SectionTitle } from "@/components/philosophy-legacy";
 import { PrettyWordCard, PrettyWordCreateButton, PrettyWordsHero } from "@/components/pretty-words";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  attitudeQuote,
-  examPrepRules,
-  gradeGuides,
-  parentNote,
-  philosophyAnchor,
-  readingQuestionTypes,
-  speakingMethod,
-  studentPrinciples,
-  teacherAttitudes,
-} from "@/lib/constants/teaching-philosophy";
+import { TeachingMethodsBoard } from "@/components/teaching-methods/board";
+import { PhilosophyImportBanner } from "@/components/teaching-methods/philosophy-import-button";
 import { getCurrentUserPrettyWords, pickRandomHeroIndex } from "@/lib/supabase/queries/pretty-words";
+import {
+  TEACHING_METHODS_MIGRATION_MESSAGE,
+  getTeachingMethodsOverview,
+} from "@/lib/supabase/queries/teaching-methods";
+import { resolveNotebookView } from "@/lib/teaching-methods/notebooks";
 import {
   prettyWordCategoryLabels,
   type PrettyWordCategory,
 } from "@/lib/validation/pretty-word";
 import { cn } from "@/lib/utils";
 
-function SectionTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
-  return (
-    <div className="mb-3">
-      <h2 className="card-title text-[#3a2f2c]">{children}</h2>
-      {sub ? <p className="mt-0.5 text-sm text-[#9a8b86]">{sub}</p> : null}
-    </div>
-  );
-}
-
 export default async function PhilosophyPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ filter?: string; category?: string }>;
+  searchParams?: Promise<{ filter?: string; category?: string; view?: string }>;
 }) {
   const params = (await searchParams) ?? {};
   const favoriteOnly = params.filter === "favorite";
   const categoryFilter = params.category || null;
+  // 교육 철학 본문은 노트 엔진(구역 > 페이지 > 블록)이 그린다. 기본은 펼쳐 읽기.
+  const view = resolveNotebookView("philosophy", params.view);
 
-  const words = await getCurrentUserPrettyWords();
+  const [words, notebook] = await Promise.all([
+    getCurrentUserPrettyWords(),
+    getTeachingMethodsOverview("philosophy", { full: view === "read" }),
+  ]);
   // 요청마다 서버에서 한 번만 고르므로 페이지 내 상태 변화에 영향받지 않는다.
   const heroIndex = pickRandomHeroIndex(words.length);
 
@@ -79,192 +71,30 @@ export default async function PhilosophyPage({
               </h1>
               <p className="mt-1.5 text-sm text-[#7b746f]">흔들릴 때 다시 읽는 나의 지도 원칙</p>
             </div>
-            <PrettyWordCreateButton label="문장 기록하기" />
           </div>
 
-          {/* 빠른 이동 */}
-          <div className="mb-6 flex flex-wrap gap-1.5">
-            {[
-              ["#attitude", "강사로서의 태도"],
-              ["#principles", "13가지 원칙"],
-              ["#grades", "학년별 눈높이"],
-              ["#design", "수업 설계 참고"],
-              ["#my-words", "마음에 남은 문장 ♥"],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-full border border-[#ece0db] bg-white px-3 py-1.5 text-xs font-medium text-[#7c6d69] transition hover:bg-[#faf6f3]"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-
-          {/* 앵커 문장 — 이 페이지의 심장 */}
-          <Card className="mb-8 overflow-hidden border-[#f0dbe2] bg-gradient-to-br from-[#fdf7f9] via-[#fbf5fb] to-[#f4f8f4]">
-            <CardContent className="relative p-6 md:p-8">
-              <Quote aria-hidden className="absolute left-5 top-5 h-5 w-5 text-[#e3c3cf]" />
-              <p className="mx-auto max-w-2xl text-center text-lg leading-relaxed text-[#4a3c47]">
-                {philosophyAnchor.headline}
-              </p>
-              <p className="mt-3 text-center text-sm text-[#a08a94]">{philosophyAnchor.sub}</p>
-            </CardContent>
-          </Card>
-
-          {/* 1. 강사로서의 태도 */}
-          <section id="attitude" className="mb-8 scroll-mt-6">
-            <SectionTitle>1. 강사로서의 태도</SectionTitle>
-            <Card className="p-5">
-              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                {teacherAttitudes.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm leading-5 text-[#4a4140]">
-                    <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-[#c9a9de]" aria-hidden />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <blockquote className="mt-4 whitespace-pre-line rounded-2xl border-l-4 border-[#d9b8c8] bg-[#fbf4f7] px-4 py-3 text-sm leading-7 text-[#6d5560]">
-                {attitudeQuote}
-              </blockquote>
-            </Card>
-          </section>
-
-          {/* 2. 학생을 대하는 13가지 원칙 */}
-          <section id="principles" className="mb-8 scroll-mt-6">
-            <SectionTitle sub="번호가 아니라 마음의 순서예요 — 하나씩 몸에 배게.">
-              2. 학생을 대하는 13가지 원칙
-            </SectionTitle>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {studentPrinciples.map((principle, index) => (
-                <Card key={principle.title} className="p-4">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f2edf9] text-xs font-bold tabular-nums text-[#6852b8]"
-                    >
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold leading-5 text-[#2d2928]">
-                        {principle.title}
-                      </div>
-                      {principle.detail ? (
-                        <p className="secondary-text mt-0.5 text-[#6f6260]">
-                          {principle.detail}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </section>
-
-          {/* 3. 학년별 눈높이 */}
-          <section id="grades" className="mb-8 scroll-mt-6">
-            <SectionTitle>3. 학년별 눈높이</SectionTitle>
-            <div className="space-y-2.5">
-              {gradeGuides.map((guide) => (
-                <Card key={guide.target} className="p-4">
-                  <div className="flex flex-col gap-2 md:flex-row md:items-start md:gap-4">
-                    <span className="w-fit shrink-0 rounded-full bg-[#f2edf9] px-3 py-1 text-xs font-semibold text-[#5f54b8] md:mt-0.5 md:w-16 md:text-center">
-                      {guide.target}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm leading-5 text-[#4a4140]">{guide.core}</p>
-                      <p className="secondary-text text-[#a26660]">
-                        <span className="font-medium">주의</span> · {guide.caution}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#dcebe2] bg-[#f4faf7] px-4 py-3 text-sm leading-5 text-[#3f6b58]">
-              <MessageCircleHeart className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              {parentNote}
-            </div>
-          </section>
-
-          {/* 4. 수업 설계 참고 — 접이식 참고 자료 */}
-          <section id="design" className="mb-10 scroll-mt-6">
-            <SectionTitle sub="필요할 때 펼쳐 보는 수업 도구 상자">4. 수업 설계 참고</SectionTitle>
-            <div className="space-y-2.5">
-              <details className="group rounded-3xl border border-[#efe4dc] bg-[#fffdfb] open:shadow-sm">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold text-[#2d2928] [&::-webkit-details-marker]:hidden">
-                  <span className="flex items-center gap-2">
-                    <BookOpenText className="h-4 w-4 text-[#3e7d6b]" aria-hidden />
-                    {speakingMethod.title}
-                  </span>
-                  <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="space-y-3 px-5 pb-5 text-sm leading-7 text-[#4a4140]">
-                  <p>{speakingMethod.intro}</p>
-                  <div className="rounded-2xl bg-[#f4faf7] px-4 py-3 font-medium text-[#33574a]">
-                    {speakingMethod.example}
-                    <div className="mt-1 font-normal text-[#4f7565]">{speakingMethod.connect}</div>
-                  </div>
-                  <ol className="space-y-1.5">
-                    {speakingMethod.steps.map((step, index) => (
-                      <li key={step} className="flex items-start gap-2">
-                        <span
-                          aria-hidden
-                          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e4f4ec] text-xs font-bold tabular-nums text-[#3d7f64]"
-                        >
-                          {index + 1}
-                        </span>
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="secondary-text font-medium text-[#5c4ca8]">⇒ {speakingMethod.outcome}</p>
-                </div>
-              </details>
-
-              <details className="group rounded-3xl border border-[#efe4dc] bg-[#fffdfb] open:shadow-sm">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold text-[#2d2928] [&::-webkit-details-marker]:hidden">
-                  <span className="flex items-center gap-2">
-                    <BookOpenText className="h-4 w-4 text-[#6852b8]" aria-hidden />
-                    내신 · 수능 독해 15가지 문제 유형
-                  </span>
-                  <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="px-5 pb-5">
-                  <ol className="grid gap-x-6 gap-y-1.5 text-sm leading-5 text-[#4a4140] sm:grid-cols-2 lg:grid-cols-3">
-                    {readingQuestionTypes.map((type, index) => (
-                      <li key={type} className="flex items-center gap-2">
-                        <span className="w-5 shrink-0 text-right text-sm tabular-nums text-[#a79996]">
-                          {index + 1}
-                        </span>
-                        {type}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </details>
-
-              <details className="group rounded-3xl border border-[#efe4dc] bg-[#fffdfb] open:shadow-sm">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold text-[#2d2928] [&::-webkit-details-marker]:hidden">
-                  <span className="flex items-center gap-2">
-                    <BookOpenText className="h-4 w-4 text-[#a26660]" aria-hidden />
-                    시험 대비 운영 원칙
-                  </span>
-                  <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="px-5 pb-5">
-                  <ul className="space-y-1.5 text-sm leading-5 text-[#4a4140]">
-                    {examPrepRules.map((rule) => (
-                      <li key={rule} className="flex items-start gap-2">
-                        <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d9a79a]" />
-                        {rule}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            </div>
-          </section>
+          {notebook.status === "ok" && notebook.sections.length > 0 ? (
+            <TeachingMethodsBoard
+              notebook="philosophy"
+              view={view}
+              sections={notebook.sections}
+              pages={notebook.pages}
+              imageUrls={notebook.imageUrls}
+              workspaceId={notebook.workspaceId}
+              extraNav={[{ href: "#my-words", label: "마음에 남은 문장 ♥" }]}
+            />
+          ) : (
+            <>
+              {notebook.status === "ok" ? (
+                <PhilosophyImportBanner />
+              ) : notebook.status === "missing-table" ? (
+                <p className="mb-6 rounded-2xl bg-[#f7f7f9] px-4 py-3 text-sm leading-6 text-[#6b6b74]">
+                  ✏️ 편집 기능은 준비 중이에요. {TEACHING_METHODS_MIGRATION_MESSAGE}
+                </p>
+              ) : null}
+              <PhilosophyLegacy />
+            </>
+          )}
 
           {/* 5. 마음에 남은 문장 — 계속 쌓아가는 기록 (기존 이쁜 말 컬렉션) */}
           <section id="my-words" className="scroll-mt-6 border-t border-dashed border-[#e9dcd4] pt-8">

@@ -148,12 +148,13 @@ function TableView({ block }: { block: BlockOf<"table"> }) {
 
   return (
     <div className="my-2 overflow-x-auto rounded-xl border border-[#e6e6ea]">
-      <table className="w-full min-w-max text-left text-sm">
+      {/* 긴 칸은 줄바꿈 — 칸마다 최소 너비만 두고, 그보다 좁은 화면에서는 가로로 스크롤 */}
+      <table className="w-full text-left text-sm">
         {head ? (
           <thead className="bg-[#f7f7f9] text-[#33333b]">
             <tr>
               {head.map((cell, index) => (
-                <th key={index} scope="col" className="whitespace-pre-wrap px-3 py-2.5 font-semibold">
+                <th key={index} scope="col" className="min-w-[6rem] whitespace-pre-wrap break-words px-3 py-2.5 font-semibold">
                   <InlineText text={cell} />
                 </th>
               ))}
@@ -164,7 +165,7 @@ function TableView({ block }: { block: BlockOf<"table"> }) {
           {body.map((row, rowIndex) => (
             <tr key={rowIndex} className="border-t border-[#ececf0] align-top first:border-t-0">
               {(row ?? []).map((cell, cellIndex) => (
-                <td key={cellIndex} className="whitespace-pre-wrap px-3 py-2 leading-6 text-[#33333b]">
+                <td key={cellIndex} className="min-w-[6rem] whitespace-pre-wrap break-words px-3 py-2 leading-6 text-[#33333b]">
                   <InlineText text={cell} />
                 </td>
               ))}

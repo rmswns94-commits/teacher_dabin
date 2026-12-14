@@ -30,6 +30,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
+import { notebooks, type NotebookKey } from "@/lib/teaching-methods/notebooks";
 import { cn } from "@/lib/utils";
 import {
   TM_PAGE_TITLE_MAX,
@@ -38,18 +39,20 @@ import {
 } from "@/lib/validation/teaching-methods";
 import type { TeachingPageRecord, TeachingSectionRecord } from "@/lib/supabase/queries/teaching-methods";
 
-// 수업 방식 페이지 하나 — 읽기 화면 ↔ [수정] 편집. 페이지 단위로 저장한다.
+// 노트 페이지 하나 (수업 방식 · 교육 철학 공용) — 읽기 화면 ↔ [수정] 편집. 페이지 단위로 저장한다.
 // 편집은 사본으로 하고, 취소하면 이번 편집에서 올린 이미지 파일도 지운다.
 
 type Draft = { title: string; icon: string; blocks: TeachingBlock[] };
 
 export function TeachingMethodPageDetail({
+  notebook,
   page,
   sections,
   imageUrls: initialImageUrls,
   workspaceId,
   startEditing = false,
 }: {
+  notebook: NotebookKey;
   page: TeachingPageRecord;
   sections: TeachingSectionRecord[];
   imageUrls: Record<string, string>;
@@ -57,6 +60,7 @@ export function TeachingMethodPageDetail({
   startEditing?: boolean;
 }) {
   const router = useRouter();
+  const { basePath, label } = notebooks[notebook];
   const [saved, setSaved] = useState<Draft>({ title: page.title, icon: page.icon, blocks: page.blocks });
   const [sectionId, setSectionId] = useState(page.sectionId);
   const [draft, setDraft] = useState<Draft | null>(() =>
@@ -115,7 +119,7 @@ export function TeachingMethodPageDetail({
     setConfirmDiscard(false);
     if (startEditing) {
       // ?edit=1로 들어왔으면 주소에서 지운다 (새로고침해도 편집으로 다시 열리지 않게)
-      router.replace(`/teaching-methods/${page.id}`, { scroll: false });
+      router.replace(`${basePath}/${page.id}`, { scroll: false });
     }
   };
 
@@ -141,7 +145,7 @@ export function TeachingMethodPageDetail({
       cleanupUploads(result.page.blocks);
       setDraft(null);
       if (startEditing) {
-        router.replace(`/teaching-methods/${page.id}`, { scroll: false });
+        router.replace(`${basePath}/${page.id}`, { scroll: false });
       }
       router.refresh();
     });
@@ -186,7 +190,7 @@ export function TeachingMethodPageDetail({
         setError(result.error);
         return;
       }
-      router.push("/teaching-methods");
+      router.push(basePath);
     });
   };
 
@@ -194,14 +198,14 @@ export function TeachingMethodPageDetail({
     <div className="pb-16">
       {/* 상단: 뒤로 · 경로 · 동작 */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <PageBackButton fallbackHref="/teaching-methods" />
+        <PageBackButton fallbackHref={basePath} />
         <nav aria-label="위치" className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-[#6b6b74]">
-          <Link href="/teaching-methods" className="shrink-0 rounded-md px-1 hover:bg-[#f4f4f6] hover:text-[#33333b]">
-            수업 방식
+          <Link href={basePath} className="shrink-0 rounded-md px-1 hover:bg-[#f4f4f6] hover:text-[#33333b]">
+            {label}
           </Link>
           <span aria-hidden>/</span>
           <Link
-            href={`/teaching-methods#tm-section-${sectionId}`}
+            href={`${basePath}#tm-section-${sectionId}`}
             className="min-w-0 truncate rounded-md px-1 hover:bg-[#f4f4f6] hover:text-[#33333b]"
           >
             {section ? `${section.icon} ${section.title}` : "구역"}

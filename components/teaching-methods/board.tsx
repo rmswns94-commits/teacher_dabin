@@ -10,6 +10,7 @@ import {
   ListOrdered,
   Pencil,
   Plus,
+  SquarePen,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,8 +25,10 @@ import {
   importNotionTeachingMethodsAction,
   reorderPagesAction,
   reorderSectionsAction,
+  setTodoCheckedAction,
   updateSectionAction,
 } from "@/app/teaching-methods/actions";
+import { BlockList } from "@/components/teaching-methods/block-view";
 import { removeTeachingImages, uploadTeachingImage } from "@/components/teaching-methods/image-upload";
 import {
   ErrorNote,
@@ -42,6 +45,7 @@ import { DragGrip, dialogDragHandleClass, useDraggableDialog } from "@/component
 import { OverlayPortal } from "@/components/ui/overlay-portal";
 import { cn } from "@/lib/utils";
 import type { TeachingPageSummary, TeachingSectionRecord } from "@/lib/supabase/queries/teaching-methods";
+import { notebooks, type NotebookKey, type NotebookView } from "@/lib/teaching-methods/notebooks";
 import {
   NOTION_IMPORT_ASSET_DIR,
   notionImportAssetKeys,
@@ -53,9 +57,11 @@ import {
   pageTemplateKeys,
   pageTemplates,
   type PageTemplateKey,
+  type TeachingBlock,
 } from "@/lib/validation/teaching-methods";
 
-// 수업 방식 목록 — 구역별로 페이지 카드를 보여주고, 새 페이지(템플릿)·구역 관리·노션 가져오기를 한다.
+// 노트 목록 (수업 방식 · 교육 철학 공용) — 구역별로 페이지를 카드 또는 펼쳐 읽기로 보여주고,
+// 새 페이지(템플릿)·구역 관리·순서 정리를 한다. 수업 방식이 비어 있으면 노션 기록 가져오기를 보여준다.
 
 function swap<T>(items: T[], index: number, delta: number) {
   const target = index + delta;
@@ -71,10 +77,12 @@ function swap<T>(items: T[], index: number, delta: number) {
 const NEW_SECTION = "__new__";
 
 function NewPageDialog({
+  notebook,
   sections,
   initialSectionId,
   onClose,
 }: {
+  notebook: NotebookKey;
   sections: TeachingSectionRecord[];
   initialSectionId: string | null;
   onClose: () => void;
@@ -85,7 +93,7 @@ function NewPageDialog({
   const [icon, setIcon] = useState<string | null>(null);
   const [sectionId, setSectionId] = useState(initialSectionId ?? sections[0]?.id ?? NEW_SECTION);
   const [sectionTitle, setSectionTitle] = useState("");
-  const [sectionIcon, setSectionIcon] = useState("📘");
+  const [sectionIcon, setSectionIcon] = useState(notebooks[notebook].defaultSectionIcon);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const { attachPanel, handleProps } = useDraggableDialog();
@@ -95,7 +103,7 @@ function NewPageDialog({
     startTransition(async () => {
       let targetSectionId = sectionId;
       if (sectionId === NEW_SECTION) {
-        const created = await createSectionAction({ title: sectionTitle, icon: sectionIcon });
+        const created = await createSectionAction(notebook, { title: sectionTitle, icon: sectionIcon });
         if ("error" in created) {
           setError(created.error);
           return;
@@ -103,6 +111,7 @@ function NewPageDialog({
         targetSectionId = created.id;
       }
       const result = await createPageAction({
+        notebook,
         sectionId: targetSectionId,
         title: title.trim() || pageTemplates[template].label,
         icon: icon ?? pageTemplates[template].icon,
@@ -112,7 +121,7 @@ function NewPageDialog({
         setError(result.error);
         return;
       }
-      router.push(`/teaching-methods/${result.id}?edit=1`);
+      router.push(`${notebooks[notebook].basePath}/${result.id}?edit=1`);
     });
   };
 
@@ -209,7 +218,7 @@ function NewPageDialog({
                   value={sectionTitle}
                   onChange={(event) => setSectionTitle(event.target.value)}
                   maxLength={TM_SECTION_TITLE_MAX}
-                  placeholder="예: 내신 대비 수업"
+                  placeholder={notebooks[notebook].sectionPlaceholder}
                   className={inputClass}
                 />
               </label>
@@ -420,12 +429,14 @@ function SectionHeader({
 /* 페이지 카드                                                          */
 
 function PageCard({
+  basePath,
   page,
   arranging,
   index,
   total,
   onMove,
 }: {
+  basePath: string;
   page: TeachingPageSummary;
   arranging: boolean;
   index: number;
@@ -500,7 +511,7 @@ function PageCard({
 
   return (
     <Link
-      href={`/teaching-methods/${page.id}`}
+      href={`${basePath}/${page.id}`}
       prefetch={false}
       className="tap-press-subtle block overflow-hidden rounded-2xl border border-[#e6e6ea] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition hover:-translate-y-0.5 hover:shadow-md"
     >
@@ -513,6 +524,29 @@ function PageCard({
 /* 빈 화면: 노션 기록 가져오기                                            */
 
 function EmptyStart({
+  notebook,
+  workspaceId,
+  onNewSection,
+}: {
+  notebook: NotebookKey;
+  workspaceId: string | null;
+  onNewSection: () => void;
+}) {
+  if (notebook !== "methods") {
+    return (
+      <Card className="p-6 sm:p-8">
+        <h2 className="card-title text-[#232327]">아직 {notebooks[notebook].label} 페이지가 없어요</h2>
+        <p className="mt-2 text-sm leading-6 text-[#6b6b74]">구역을 만들고 페이지를 더해 보세요.</p>
+        <Button type="button" variant="outline" onClick={onNewSection} className="mt-4 gap-1.5">
+          <FolderPlus className="h-4 w-4" aria-hidden /> 구역 만들기
+        </Button>
+      </Card>
+    );
+  }
+  return <NotionImportStart workspaceId={workspaceId} onNewSection={onNewSection} />;
+}
+
+function NotionImportStart({
   workspaceId,
   onNewSection,
 }: {
@@ -594,16 +628,24 @@ function EmptyStart({
   );
 }
 
-function NewSectionDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+function NewSectionDialog({
+  notebook,
+  onClose,
+  onCreated,
+}: {
+  notebook: NotebookKey;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
   const [title, setTitle] = useState("");
-  const [icon, setIcon] = useState("📘");
+  const [icon, setIcon] = useState(notebooks[notebook].defaultSectionIcon);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const submit = () => {
     setError("");
     startTransition(async () => {
-      const result = await createSectionAction({ title, icon });
+      const result = await createSectionAction(notebook, { title, icon });
       if ("error" in result) {
         setError(result.error);
         return;
@@ -625,7 +667,7 @@ function NewSectionDialog({ onClose, onCreated }: { onClose: () => void; onCreat
       >
         <div className="w-full max-w-sm rounded-3xl border border-[#e6e6ea] bg-white p-5 shadow-[0_22px_60px_rgba(40,40,60,0.25)]">
           <div className="card-title text-[#232327]">새 구역</div>
-          <p className="mt-1 text-sm text-[#6b6b74]">교재·프로그램·업무처럼 페이지를 묶을 이름을 정해 주세요.</p>
+          <p className="mt-1 text-sm text-[#6b6b74]">페이지를 묶을 이름을 정해 주세요.</p>
           <div className="mt-4 flex items-end gap-2">
             <IconPicker value={icon} onChange={setIcon} choices={SECTION_ICON_CHOICES} label="구역 아이콘" />
             <label className="block min-w-0 flex-1">
@@ -638,7 +680,7 @@ function NewSectionDialog({ onClose, onCreated }: { onClose: () => void; onCreat
                 }}
                 maxLength={TM_SECTION_TITLE_MAX}
                 autoFocus
-                placeholder="예: 내신 대비 수업"
+                placeholder={notebooks[notebook].sectionPlaceholder}
                 className={inputClass}
               />
             </label>
@@ -663,18 +705,131 @@ function NewSectionDialog({ onClose, onCreated }: { onClose: () => void; onCreat
 }
 
 /* ------------------------------------------------------------------ */
+/* 펼쳐 읽기: 페이지 본문을 목록에서 바로 읽는다                              */
+
+function ReadPage({
+  basePath,
+  page,
+  imageUrls,
+  onImageBroken,
+}: {
+  basePath: string;
+  page: TeachingPageSummary;
+  imageUrls: Record<string, string>;
+  onImageBroken: () => void;
+}) {
+  const [blocks, setBlocks] = useState<TeachingBlock[]>(page.blocks ?? []);
+  const [stamp, setStamp] = useState(page.updatedAt);
+  const [error, setError] = useState("");
+  const [, startTransition] = useTransition();
+
+  // 저장·다른 기기 수정으로 서버 값이 바뀌면 다시 맞춘다
+  if (page.updatedAt !== stamp) {
+    setStamp(page.updatedAt);
+    setBlocks(page.blocks ?? []);
+  }
+
+  const toggleTodo = (blockId: string, checked: boolean) => {
+    const previous = blocks;
+    setBlocks(blocks.map((block) => (block.id === blockId && block.type === "todo" ? { ...block, checked } : block)));
+    startTransition(async () => {
+      const result = await setTodoCheckedAction(page.id, blockId, checked);
+      if ("error" in result) {
+        setBlocks(previous);
+        setError(result.error);
+      }
+    });
+  };
+
+  return (
+    <article
+      id={`tm-page-${page.id}`}
+      className="scroll-mt-6 rounded-2xl border border-[#e6e6ea] bg-white px-5 py-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)] sm:px-7 sm:py-6"
+    >
+      <header className="mb-3 flex items-start gap-2.5">
+        <span aria-hidden className="text-2xl leading-8">
+          {page.icon}
+        </span>
+        <h3 className="min-w-0 flex-1 break-words text-[1.25rem] font-bold leading-8 text-[#232327]">
+          <Link href={`${basePath}/${page.id}`} prefetch={false} className="underline-offset-4 hover:underline">
+            {page.title}
+          </Link>
+        </h3>
+        <Link
+          href={`${basePath}/${page.id}?edit=1`}
+          prefetch={false}
+          aria-label={`${page.title} 수정`}
+          title="수정"
+          className={cn(iconButtonClass, "shrink-0")}
+        >
+          <SquarePen className="h-4 w-4" aria-hidden />
+        </Link>
+      </header>
+      {error ? (
+        <div className="mb-3">
+          <ErrorNote message={error} />
+        </div>
+      ) : null}
+      {blocks.length > 0 ? (
+        <BlockList blocks={blocks} imageUrls={imageUrls} onToggleTodo={toggleTodo} onImageBroken={onImageBroken} />
+      ) : (
+        <p className="text-sm text-[#b4b4bc]">아직 내용이 없어요. ✏️ 를 눌러 적어 보세요.</p>
+      )}
+    </article>
+  );
+}
+
+function ViewToggle({ basePath, view }: { basePath: string; view: NotebookView }) {
+  const options: { value: NotebookView; label: string }[] = [
+    { value: "read", label: "펼쳐 읽기" },
+    { value: "cards", label: "카드" },
+  ];
+  return (
+    <div role="group" aria-label="보기 방식" className="inline-flex h-9 rounded-lg border border-[#e6e6ea] bg-[#f7f7f9] p-0.5">
+      {options.map((option) => (
+        <Link
+          key={option.value}
+          href={`${basePath}?view=${option.value}`}
+          scroll={false}
+          replace
+          aria-current={view === option.value ? "true" : undefined}
+          className={cn(
+            "flex items-center rounded-md px-2.5 text-sm transition",
+            view === option.value
+              ? "bg-white font-medium text-[#232327] shadow-sm"
+              : "text-[#6b6b74] hover:text-[#33333b]",
+          )}
+        >
+          {option.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* 본체                                                                 */
 
 export function TeachingMethodsBoard({
+  notebook,
+  view,
   sections: serverSections,
   pages: serverPages,
+  imageUrls,
   workspaceId,
+  extraNav = [],
 }: {
+  notebook: NotebookKey;
+  view: NotebookView;
   sections: TeachingSectionRecord[];
   pages: TeachingPageSummary[];
+  imageUrls: Record<string, string>;
   workspaceId: string | null;
+  // 구역 칩 옆에 붙일 같은 화면의 다른 영역 (예: 교육 철학의 "마음에 남은 문장 ♥")
+  extraNav?: { href: string; label: string }[];
 }) {
   const router = useRouter();
+  const { basePath, label } = notebooks[notebook];
   const [sections, setSections] = useState(serverSections);
   const [pages, setPages] = useState(serverPages);
   const [arranging, setArranging] = useState(false);
@@ -682,6 +837,7 @@ export function TeachingMethodsBoard({
   const [newSectionOpen, setNewSectionOpen] = useState(false);
   const [error, setError] = useState("");
   const [, startTransition] = useTransition();
+  const [refreshedForBrokenImage, setRefreshedForBrokenImage] = useState(false);
 
   // 서버가 새로 그려 주면(추가·삭제·다른 기기 수정) 화면 상태를 맞춘다
   const [serverSignature, setServerSignature] = useState(() => JSON.stringify([serverSections, serverPages]));
@@ -694,6 +850,14 @@ export function TeachingMethodsBoard({
 
   const pagesOf = (sectionId: string) =>
     pages.filter((page) => page.sectionId === sectionId).sort((a, b) => a.sortOrder - b.sortOrder);
+
+  // signed URL은 1시간 뒤 만료 — 펼쳐 읽기에서 깨진 이미지가 보이면 한 번만 새로 받아 온다
+  const onImageBroken = () => {
+    if (!refreshedForBrokenImage) {
+      setRefreshedForBrokenImage(true);
+      router.refresh();
+    }
+  };
 
   const moveSection = (index: number, delta: number) => {
     const next = swap(sections, index, delta);
@@ -725,27 +889,33 @@ export function TeachingMethodsBoard({
     });
   };
 
+  const newSectionDialog = newSectionOpen ? (
+    <NewSectionDialog
+      notebook={notebook}
+      onClose={() => setNewSectionOpen(false)}
+      onCreated={() => {
+        setNewSectionOpen(false);
+        router.refresh();
+      }}
+    />
+  ) : null;
+
   if (sections.length === 0) {
     return (
       <>
-        <EmptyStart workspaceId={workspaceId} onNewSection={() => setNewSectionOpen(true)} />
-        {newSectionOpen ? (
-          <NewSectionDialog
-            onClose={() => setNewSectionOpen(false)}
-            onCreated={() => {
-              setNewSectionOpen(false);
-              router.refresh();
-            }}
-          />
-        ) : null}
+        <EmptyStart notebook={notebook} workspaceId={workspaceId} onNewSection={() => setNewSectionOpen(true)} />
+        {newSectionDialog}
       </>
     );
   }
 
+  // 순서 정리는 카드가 한눈에 보여 편하다 — 펼쳐 읽기에서도 정리 중에는 카드로
+  const showCards = view === "cards" || arranging;
+
   return (
     <div className="pb-12">
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <nav aria-label="수업 방식 구역" className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+        <nav aria-label={`${label} 구역`} className="flex min-w-0 flex-1 flex-wrap gap-1.5">
           {sections.map((section) => (
             <a
               key={section.id}
@@ -756,8 +926,18 @@ export function TeachingMethodsBoard({
               {section.title}
             </a>
           ))}
+          {extraNav.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-full border border-dashed border-[#e6e6ea] bg-white px-3 py-1.5 text-sm font-medium text-[#6b6b74] transition hover:bg-[#f4f4f6]"
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ViewToggle basePath={basePath} view={view} />
           <Button
             type="button"
             variant={arranging ? "default" : "outline"}
@@ -798,7 +978,7 @@ export function TeachingMethodsBoard({
         </div>
       ) : null}
 
-      <div className="space-y-8">
+      <div className={showCards ? "space-y-8" : "space-y-10"}>
         {sections.map((section, sectionIndex) => {
           const sectionPages = pagesOf(section.id);
           return (
@@ -819,45 +999,65 @@ export function TeachingMethodsBoard({
                   router.refresh();
                 }}
               />
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {sectionPages.map((page, pageIndex) => (
-                  <PageCard
-                    key={page.id}
-                    page={page}
-                    arranging={arranging}
-                    index={pageIndex}
-                    total={sectionPages.length}
-                    onMove={(delta) => movePage(section.id, pageIndex, delta)}
-                  />
-                ))}
-                {!arranging ? (
+              {showCards ? (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {sectionPages.map((page, pageIndex) => (
+                    <PageCard
+                      key={page.id}
+                      basePath={basePath}
+                      page={page}
+                      arranging={arranging}
+                      index={pageIndex}
+                      total={sectionPages.length}
+                      onMove={(delta) => movePage(section.id, pageIndex, delta)}
+                    />
+                  ))}
+                  {!arranging ? (
+                    <button
+                      type="button"
+                      onClick={() => setNewPageFor(section.id)}
+                      className="flex min-h-[9rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#dcdce2] text-sm text-[#6b6b74] transition hover:bg-[#f7f7f9] hover:text-[#33333b]"
+                    >
+                      <Plus className="h-5 w-5" aria-hidden />
+                      {sectionPages.length === 0 ? "첫 페이지 만들기" : "페이지 추가"}
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {sectionPages.map((page) => (
+                    <ReadPage
+                      key={page.id}
+                      basePath={basePath}
+                      page={page}
+                      imageUrls={imageUrls}
+                      onImageBroken={onImageBroken}
+                    />
+                  ))}
                   <button
                     type="button"
                     onClick={() => setNewPageFor(section.id)}
-                    className="flex min-h-[9rem] flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#dcdce2] text-sm text-[#6b6b74] transition hover:bg-[#f7f7f9] hover:text-[#33333b]"
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#dcdce2] text-sm text-[#6b6b74] transition hover:bg-[#f7f7f9] hover:text-[#33333b]"
                   >
-                    <Plus className="h-5 w-5" aria-hidden />
-                    {sectionPages.length === 0 ? "첫 페이지 만들기" : "페이지 추가"}
+                    <Plus className="h-4 w-4" aria-hidden />
+                    {sectionPages.length === 0 ? "첫 페이지 만들기" : "이 구역에 페이지 추가"}
                   </button>
-                ) : null}
-              </div>
+                </div>
+              )}
             </section>
           );
         })}
       </div>
 
       {newPageFor !== false ? (
-        <NewPageDialog sections={sections} initialSectionId={newPageFor} onClose={() => setNewPageFor(false)} />
-      ) : null}
-      {newSectionOpen ? (
-        <NewSectionDialog
-          onClose={() => setNewSectionOpen(false)}
-          onCreated={() => {
-            setNewSectionOpen(false);
-            router.refresh();
-          }}
+        <NewPageDialog
+          notebook={notebook}
+          sections={sections}
+          initialSectionId={newPageFor}
+          onClose={() => setNewPageFor(false)}
         />
       ) : null}
+      {newSectionDialog}
     </div>
   );
 }

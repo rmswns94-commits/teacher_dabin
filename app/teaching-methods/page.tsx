@@ -6,12 +6,18 @@ import {
   TEACHING_METHODS_MIGRATION_MESSAGE,
   getTeachingMethodsOverview,
 } from "@/lib/supabase/queries/teaching-methods";
+import { resolveNotebookView } from "@/lib/teaching-methods/notebooks";
 
 // 수업 방식 — 노션에 적어 두던 교재 수업 방식·프로그램 사용법·업무 매뉴얼을
 // "구역 > 페이지 > 블록"으로 옮겨 온 곳. 지금 선택된 학원(workspace)의 기록만 보인다.
 
-export default async function TeachingMethodsPage() {
-  const result = await getTeachingMethodsOverview();
+export default async function TeachingMethodsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const view = resolveNotebookView("methods", (await searchParams).view);
+  const result = await getTeachingMethodsOverview("methods", { full: view === "read" });
 
   return (
     <AppShell>
@@ -23,7 +29,14 @@ export default async function TeachingMethodsPage() {
           />
 
           {result.status === "ok" ? (
-            <TeachingMethodsBoard sections={result.sections} pages={result.pages} workspaceId={result.workspaceId} />
+            <TeachingMethodsBoard
+              notebook="methods"
+              view={view}
+              sections={result.sections}
+              pages={result.pages}
+              imageUrls={result.imageUrls}
+              workspaceId={result.workspaceId}
+            />
           ) : (
             <Card className="p-6 text-sm leading-6 text-[#7f5d57]">
               {result.status === "missing-table"

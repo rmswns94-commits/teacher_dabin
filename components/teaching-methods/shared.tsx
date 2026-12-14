@@ -32,7 +32,7 @@ export const calloutToneDotClass: Record<CalloutTone, string> = {
   purple: "bg-[#e5dff5]",
 };
 
-export const SECTION_ICON_CHOICES = ["📘", "📗", "📙", "📕", "💻", "📱", "📝", "🧾", "🎓", "🗂️", "📌", "✨"];
+export const SECTION_ICON_CHOICES = ["📘", "📗", "📙", "📕", "💻", "📱", "📝", "🧾", "🎓", "🗂️", "📌", "✨", "🌱", "🧰", "💗"];
 export const PAGE_ICON_CHOICES = [
   "📄",
   "🎓",
@@ -50,6 +50,10 @@ export const PAGE_ICON_CHOICES = [
   "🎧",
   "🧠",
   "📌",
+  "🌷",
+  "🤝",
+  "🎒",
+  "💬",
 ];
 
 // 이모지 아이콘 고르기: 자주 쓰는 것 몇 개 + 직접 입력

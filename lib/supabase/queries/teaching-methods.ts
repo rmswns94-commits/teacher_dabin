@@ -1,3 +1,4 @@
+import type { NotebookKey } from "@/lib/teaching-methods/notebooks";
 import { getActiveWorkspace } from "@/lib/supabase/queries/workspaces";
 import { createServerSupabaseClient, getServerUser } from "@/lib/supabase/server";
 import {
@@ -10,12 +11,14 @@ import {
   type TeachingBlock,
 } from "@/lib/validation/teaching-methods";
 
-// 수업 방식(구역 > 페이지 > 블록) 조회·저장.
+// 노트 엔진(구역 > 페이지 > 블록) 조회·저장 — 수업 방식(methods)과 교육 철학(philosophy)이 같이 쓴다.
+// - 구역의 notebook 값으로 메뉴를 나눈다 (20261217_add_teaching_notebooks.sql). 페이지는 구역을 따라간다.
 // - 현재 학원으로의 격리와 소유 확인은 RLS가 강제한다 (supabase/migrations/20261216_create_teaching_methods.sql).
 // - 이미지는 비공개 bucket에 {학원 id}/{파일} 로 있고, 화면에는 1시간짜리 signed URL로만 내려준다.
 // - 페이지 저장/삭제 때 더 이상 쓰지 않는 이미지 파일은 같이 지운다.
 
-const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
+// 42P01/PGRST205: 테이블 없음 (20261216 미적용) · 42703/PGRST204: notebook 칸 없음 (20261217 미적용)
+const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "42703", "PGRST204"]);
 const SIGNED_URL_SECONDS = 60 * 60;
 
 function isMissingTable(error: { code?: string } | null | undefined) {
@@ -23,7 +26,7 @@ function isMissingTable(error: { code?: string } | null | undefined) {
 }
 
 export const TEACHING_METHODS_MIGRATION_MESSAGE =
-  "수업 방식에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216_create_teaching_methods.sql을 실행한 뒤 다시 시도해주세요.";
+  "이 화면에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216_create_teaching_methods.sql, 20261217_add_teaching_notebooks.sql을 차례로 실행한 뒤 다시 시도해주세요.";
 
 export type TeachingSectionRecord = {
   id: string;
@@ -43,6 +46,8 @@ export type TeachingPageSummary = {
   blockCount: number;
   imageCount: number;
   coverUrl: string | null;
+  // 펼쳐 읽기 화면일 때만 채운다 (카드 화면은 미리보기 글만 필요)
+  blocks: TeachingBlock[] | null;
 };
 
 export type TeachingPageRecord = {
@@ -141,40 +146,73 @@ export type TeachingMethodsOverview =
       workspaceId: string | null;
       sections: TeachingSectionRecord[];
       pages: TeachingPageSummary[];
+      // full일 때 모든 이미지, 아니면 커버 이미지만
+      imageUrls: Record<string, string>;
     }
   | { status: "missing-table" }
   | { status: "failed" };
 
-export async function getTeachingMethodsOverview(): Promise<TeachingMethodsOverview> {
+// 이 노트의 구역 목록 (구역 id로 페이지를 거른다)
+async function readSections(supabase: Supabase, notebook: NotebookKey) {
+  return supabase
+    .from("teaching_method_sections")
+    .select(SECTION_COLUMNS)
+    .eq("notebook", notebook)
+    .order("sort_order")
+    .order("created_at");
+}
+
+export async function getTeachingMethodsOverview(
+  notebook: NotebookKey,
+  options: { full?: boolean } = {},
+): Promise<TeachingMethodsOverview> {
   const { supabase, user } = await getContext();
   if (!supabase || !user) {
     return { status: "failed" };
   }
 
-  const [sectionsResult, pagesResult, workspace] = await Promise.all([
-    supabase.from("teaching_method_sections").select(SECTION_COLUMNS).order("sort_order").order("created_at"),
-    supabase.from("teaching_method_pages").select(PAGE_COLUMNS).order("sort_order").order("created_at"),
-    getActiveWorkspace(),
-  ]);
-
-  const error = sectionsResult.error ?? pagesResult.error;
-  if (error) {
-    if (isMissingTable(error)) {
+  const [sectionsResult, workspace] = await Promise.all([readSections(supabase, notebook), getActiveWorkspace()]);
+  if (sectionsResult.error) {
+    if (isMissingTable(sectionsResult.error)) {
       return { status: "missing-table" };
     }
-    console.error("getTeachingMethodsOverview error", { code: error.code });
+    console.error("getTeachingMethodsOverview sections error", { code: sectionsResult.error.code });
     return { status: "failed" };
   }
 
-  const pageRows = (pagesResult.data ?? []) as PageRow[];
+  const sections = ((sectionsResult.data ?? []) as SectionRow[]).map(toSection);
+  let pageRows: PageRow[] = [];
+  if (sections.length > 0) {
+    const pagesResult = await supabase
+      .from("teaching_method_pages")
+      .select(PAGE_COLUMNS)
+      .in(
+        "section_id",
+        sections.map((section) => section.id),
+      )
+      .order("sort_order")
+      .order("created_at");
+    if (pagesResult.error) {
+      if (isMissingTable(pagesResult.error)) {
+        return { status: "missing-table" };
+      }
+      console.error("getTeachingMethodsOverview pages error", { code: pagesResult.error.code });
+      return { status: "failed" };
+    }
+    pageRows = (pagesResult.data ?? []) as PageRow[];
+  }
+
   const parsed = pageRows.map((row) => ({ row, blocks: parseStoredBlocks(row.blocks) }));
-  const covers = parsed.map(({ blocks }) => blockImagePaths(blocks)[0]).filter(Boolean) as string[];
-  const urls = await signImageUrls(supabase, covers);
+  const wanted = options.full
+    ? parsed.flatMap(({ blocks }) => blockImagePaths(blocks))
+    : (parsed.map(({ blocks }) => blockImagePaths(blocks)[0]).filter(Boolean) as string[]);
+  const urls = await signImageUrls(supabase, wanted);
 
   return {
     status: "ok",
     workspaceId: workspace?.id ?? null,
-    sections: ((sectionsResult.data ?? []) as SectionRow[]).map(toSection),
+    sections,
+    imageUrls: urls,
     pages: parsed.map(({ row, blocks }) => {
       const cover = blockImagePaths(blocks)[0];
       return {
@@ -188,6 +226,7 @@ export async function getTeachingMethodsOverview(): Promise<TeachingMethodsOverv
         blockCount: blocks.length,
         imageCount: blockImagePaths(blocks).length,
         coverUrl: cover ? (urls[cover] ?? null) : null,
+        blocks: options.full ? blocks : null,
       };
     }),
   };
@@ -205,7 +244,10 @@ export type TeachingMethodPageResult =
   | { status: "missing-table" }
   | { status: "failed" };
 
-export async function getTeachingMethodPage(pageId: string): Promise<TeachingMethodPageResult> {
+export async function getTeachingMethodPage(
+  pageId: string,
+  notebook: NotebookKey,
+): Promise<TeachingMethodPageResult> {
   const { supabase, user } = await getContext();
   if (!supabase || !user) {
     return { status: "failed" };
@@ -213,7 +255,7 @@ export async function getTeachingMethodPage(pageId: string): Promise<TeachingMet
 
   const [pageResult, sectionsResult, workspace] = await Promise.all([
     supabase.from("teaching_method_pages").select(PAGE_COLUMNS).eq("id", pageId).maybeSingle(),
-    supabase.from("teaching_method_sections").select(SECTION_COLUMNS).order("sort_order").order("created_at"),
+    readSections(supabase, notebook),
     getActiveWorkspace(),
   ]);
 
@@ -235,6 +277,11 @@ export async function getTeachingMethodPage(pageId: string): Promise<TeachingMet
   }
 
   const row = pageResult.data as PageRow;
+  const sections = ((sectionsResult.data ?? []) as SectionRow[]).map(toSection);
+  // 다른 노트의 페이지는 이 주소에서 열지 않는다 (/pretty-words/{수업 방식 페이지} 등)
+  if (!sections.some((section) => section.id === row.section_id)) {
+    return { status: "not-found" };
+  }
   const blocks = parseStoredBlocks(row.blocks);
 
   return {
@@ -248,7 +295,7 @@ export async function getTeachingMethodPage(pageId: string): Promise<TeachingMet
       blocks,
       updatedAt: row.updated_at,
     },
-    sections: ((sectionsResult.data ?? []) as SectionRow[]).map(toSection),
+    sections,
     imageUrls: await signImageUrls(supabase, blockImagePaths(blocks)),
   };
 }
@@ -256,12 +303,25 @@ export async function getTeachingMethodPage(pageId: string): Promise<TeachingMet
 /* ------------------------------------------------------------------ */
 /* 구역                                                                 */
 
-export async function createSection(input: SectionInput) {
+async function sectionNotebook(supabase: Supabase, sectionId: string) {
+  const { data, error } = await supabase
+    .from("teaching_method_sections")
+    .select("notebook")
+    .eq("id", sectionId)
+    .maybeSingle();
+  if (error) {
+    fail(error, "sectionNotebook error", "구역을 확인하지 못했어요. 다시 시도해주세요.");
+  }
+  return (data as { notebook: NotebookKey } | null)?.notebook ?? null;
+}
+
+export async function createSection(input: SectionInput, notebook: NotebookKey) {
   const { supabase, user } = await requireContext();
 
   const { data: last } = await supabase
     .from("teaching_method_sections")
     .select("sort_order")
+    .eq("notebook", notebook)
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -270,6 +330,7 @@ export async function createSection(input: SectionInput) {
     .from("teaching_method_sections")
     .insert({
       user_id: user.id,
+      notebook,
       title: input.title,
       icon: input.icon,
       sort_order: ((last as { sort_order?: number } | null)?.sort_order ?? -1) + 1,
@@ -339,8 +400,11 @@ export async function reorderPages(ids: string[]) {
 /* ------------------------------------------------------------------ */
 /* 페이지                                                               */
 
-export async function createPage(sectionId: string, input: PageInput) {
+export async function createPage(sectionId: string, input: PageInput, notebook: NotebookKey) {
   const { supabase, user } = await requireContext();
+  if ((await sectionNotebook(supabase, sectionId)) !== notebook) {
+    throw new Error("구역을 찾지 못했어요. 화면을 새로고침한 뒤 다시 시도해주세요.");
+  }
 
   const { data: last } = await supabase
     .from("teaching_method_pages")
@@ -413,6 +477,26 @@ export async function updatePage(pageId: string, input: PageInput) {
 export async function movePageToSection(pageId: string, sectionId: string) {
   const { supabase } = await requireContext();
 
+  // 같은 노트(수업 방식 ↔ 수업 방식) 안에서만 옮긴다
+  const { data: current, error: currentError } = await supabase
+    .from("teaching_method_pages")
+    .select("section_id")
+    .eq("id", pageId)
+    .maybeSingle();
+  if (currentError) {
+    fail(currentError, "movePageToSection read error", "페이지를 옮기지 못했어요. 다시 시도해주세요.");
+  }
+  if (!current) {
+    throw new Error("페이지를 찾지 못했어요. 이미 지워졌을 수 있어요.");
+  }
+  const [from, to] = await Promise.all([
+    sectionNotebook(supabase, (current as { section_id: string }).section_id),
+    sectionNotebook(supabase, sectionId),
+  ]);
+  if (!to || from !== to) {
+    throw new Error("옮길 구역을 찾지 못했어요. 화면을 새로고침한 뒤 다시 시도해주세요.");
+  }
+
   const { data: last } = await supabase
     .from("teaching_method_pages")
     .select("sort_order")
@@ -473,15 +557,16 @@ export async function setTodoChecked(pageId: string, blockId: string, checked: b
 }
 
 /* ------------------------------------------------------------------ */
-/* 노션 기록 가져오기                                                    */
+/* 기록 옮겨 오기 (노션 → 수업 방식, 기존 교육 철학 → 교육 철학)              */
 
-export async function countSections() {
+export async function countSections(notebook: NotebookKey) {
   const { supabase } = await requireContext();
   const { count, error } = await supabase
     .from("teaching_method_sections")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("notebook", notebook);
   if (error) {
-    fail(error, "countSections error", "수업 방식을 불러오지 못했어요. 다시 시도해주세요.");
+    fail(error, "countSections error", "기록을 불러오지 못했어요. 다시 시도해주세요.");
   }
   return count ?? 0;
 }
@@ -489,6 +574,7 @@ export async function countSections() {
 // 구역·페이지를 순서대로 만든다. 중간에 실패하면 이번에 만든 것을 지우고 오류를 낸다.
 export async function createSectionsWithPages(
   sections: { title: string; icon: string; pages: PageInput[] }[],
+  notebook: NotebookKey,
 ) {
   const { supabase, user } = await requireContext();
   const createdSectionIds: string[] = [];
@@ -497,11 +583,11 @@ export async function createSectionsWithPages(
     for (const [sectionIndex, section] of sections.entries()) {
       const { data, error } = await supabase
         .from("teaching_method_sections")
-        .insert({ user_id: user.id, title: section.title, icon: section.icon, sort_order: sectionIndex })
+        .insert({ user_id: user.id, notebook, title: section.title, icon: section.icon, sort_order: sectionIndex })
         .select("id")
         .single();
       if (error || !data) {
-        fail(error, "import section error", "노션 기록을 가져오지 못했어요. 다시 시도해주세요.");
+        fail(error, "import section error", "기록을 옮기지 못했어요. 다시 시도해주세요.");
       }
       const sectionId = (data as { id: string }).id;
       createdSectionIds.push(sectionId);
@@ -517,7 +603,7 @@ export async function createSectionsWithPages(
         })),
       );
       if (pagesError) {
-        fail(pagesError, "import pages error", "노션 기록을 가져오지 못했어요. 다시 시도해주세요.");
+        fail(pagesError, "import pages error", "기록을 옮기지 못했어요. 다시 시도해주세요.");
       }
     }
   } catch (error) {

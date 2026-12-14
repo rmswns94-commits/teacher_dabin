@@ -20,7 +20,7 @@ export default async function TeachingMethodDetailPage({
   searchParams: Promise<{ edit?: string }>;
 }) {
   const [{ pageId }, { edit }] = await Promise.all([params, searchParams]);
-  const result = await getTeachingMethodPage(pageId);
+  const result = await getTeachingMethodPage(pageId, "methods");
 
   if (result.status === "not-found") {
     notFound();
@@ -32,6 +32,7 @@ export default async function TeachingMethodDetailPage({
         <div className="mx-auto w-full max-w-[860px]">
           {result.status === "ok" ? (
             <TeachingMethodPageDetail
+              notebook="methods"
               // 다른 페이지로 옮겨 가면 편집 상태를 새로 시작
               key={result.page.id}
               page={result.page}
