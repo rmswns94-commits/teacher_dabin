@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Building2,
   ListTodo,
   Settings,
   CalendarCheck,
@@ -119,6 +120,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
     items: [
       { label: "교육 철학", href: "/pretty-words", icon: Heart },
       { label: "수업 회고", href: "/reflections", icon: Sparkles },
+      { label: "학원 정보", href: "/academy", icon: Building2 },
     ],
   },
 ];

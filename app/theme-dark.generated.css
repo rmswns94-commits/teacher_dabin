@@ -647,3 +647,12 @@
 .dark .text-\[\#2f8a78\] { color: #85d5c5; }
 .dark .text-\[\#3c9f8d\] { color: #7ccdbf; }
 .dark .text-\[\#7fcfbf\] { color: #7fcfbf; }
+/* 학원 정보 (components/academy-info, app/academy) */
+.dark .bg-\[\#9a9aa3\] { background-color: #b1b1b4; }
+.dark .bg-\[\#fbfbfc\] { background-color: #1f1f24; }
+.dark .bg-\[\#fdf6e9\] { background-color: #342b19; }
+.dark .focus\:border-\[\#9a9aa3\]:focus { border-color: #b1b1b4; }
+.dark .hover\:text-\[\#a2564d\]:hover { color: #c1837c; }
+.dark .ring-\[\#cfcfd6\] { --tw-ring-color: #36363b; }
+.dark .text-\[\#7a5a26\] { color: #dbbd8c; }
+.dark .text-\[\#b4b4bc\] { color: #b0b0b5; }

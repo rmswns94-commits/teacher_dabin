@@ -15,6 +15,7 @@ const protectedRoutes = [
   "/growth-notes",
   "/pretty-words",
   "/reflections",
+  "/academy",
   "/settings",
 ];
 

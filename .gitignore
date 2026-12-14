@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# 비밀번호·계정이 들어간 로컬 전용 파일 (학원 정보 seed 등 - 커밋 금지)
+/private/
+
 # 수업진도 Excel 파일 (개인 데이터 - 커밋 금지)
 *.xlsx
 
