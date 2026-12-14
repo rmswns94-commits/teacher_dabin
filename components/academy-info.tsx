@@ -111,7 +111,9 @@ function SecretValue({ value, label }: { value: string; label: string }) {
 
   return (
     <span className="flex min-w-0 items-center gap-0.5">
+      {/* data-share-secret: 페이지 공유(링크/PDF) 스냅샷에서는 "보기"를 눌러 둔 상태여도 가린다 */}
       <span
+        data-share-secret
         className={cn(
           "min-w-0 break-all font-mono text-sm",
           shown ? "text-[#232327]" : "tracking-[0.2em] text-[#8a8a93]",
@@ -121,6 +123,7 @@ function SecretValue({ value, label }: { value: string; label: string }) {
       </span>
       <button
         type="button"
+        data-share-exclude
         aria-label={shown ? `${label} 가리기` : `${label} 보기`}
         aria-pressed={shown}
         title={shown ? "가리기" : "보기"}
@@ -391,6 +394,7 @@ function KeyValueEditor({
             <textarea
               value={row.value}
               onChange={(event) => update(index, { value: event.target.value })}
+              data-share-secret={row.secret ? "" : undefined}
               maxLength={ACADEMY_VALUE_MAX}
               rows={Math.min(4, Math.max(1, row.value.split("\n").length))}
               placeholder="내용"
@@ -505,6 +509,7 @@ function AccountsEditor({
                     onChange={(event) => update(index, { [field.key]: event.target.value })}
                     maxLength={field.key === "site" || field.key === "purpose" ? ACADEMY_LABEL_MAX : 200}
                     placeholder={field.placeholder}
+                    data-share-secret={field.key === "password" ? "" : undefined}
                     autoComplete="off"
                     spellCheck={false}
                     className={cn(inputClass, field.mono && "font-mono text-sm")}

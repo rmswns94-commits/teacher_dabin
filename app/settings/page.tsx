@@ -6,10 +6,12 @@ import { PageHeader } from "@/components/page-header";
 import { FontSizeControl } from "@/components/font-size-control";
 import { ThemeModeControl } from "@/components/theme-mode-control";
 import { WorkspaceReset } from "@/components/workspace-reset";
+import { SharedLinksManager } from "@/components/shared-links-manager";
 import { Card, CardContent } from "@/components/ui/card";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { getDisplayName } from "@/lib/supabase/auth";
 import { getServerUser } from "@/lib/supabase/server";
+import { listMySharedPages } from "@/lib/supabase/queries/shared-pages";
 import { getWorkspaces } from "@/lib/supabase/queries/workspaces";
 
 // 설정 — 사이드바 하단에 상시 노출되던 계정/앱 기능을 한곳에 모은 페이지.
@@ -21,6 +23,9 @@ export default async function SettingsPage() {
   // 학원 목록은 activated_at 최신순 — 첫 항목이 현재 학원이다 (DB의 current_workspace_id()와 같은 규칙)
   const workspaces = await getWorkspaces();
   const activeWorkspace = workspaces[0] ?? null;
+  // 공유한 보기 전용 링크 (migration 적용 전에는 섹션을 숨긴다)
+  const sharedPages = await listMySharedPages();
+  const now = new Date();
 
   return (
     <AppShell>
@@ -61,6 +66,29 @@ export default async function SettingsPage() {
                       name: workspace.name,
                     }))}
                     activeId={activeWorkspace?.id ?? null}
+                  />
+                </CardContent>
+              </Card>
+            </section>
+          ) : null}
+
+          {sharedPages.status === "ok" ? (
+            <section className="mt-6">
+              <h2 className="card-title text-[#8f5470]">공유한 링크</h2>
+              <Card className="mt-2">
+                <CardContent className="p-4">
+                  <p className="secondary-text mb-3 text-[#8a7b77]">
+                    보기 전용 링크는 링크를 가진 누구나 볼 수 있어요. 더 이상 보여주지 않으려면 해제하세요.
+                  </p>
+                  <SharedLinksManager
+                    now={now.getTime()}
+                    items={sharedPages.items.map((item) => ({
+                      id: item.id,
+                      token: item.token,
+                      title: item.title,
+                      createdAt: item.createdAt,
+                      expiresAt: item.expiresAt,
+                    }))}
                   />
                 </CardContent>
               </Card>

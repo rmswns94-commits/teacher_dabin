@@ -28,6 +28,7 @@ import {
 import { useState, useSyncExternalStore } from "react";
 
 import { ExamPeriodMark } from "@/components/exam-period-mark";
+import { PageShareButton } from "@/components/page-share-button";
 import { groupIconOf } from "@/lib/group-icons";
 import { cn } from "@/lib/utils";
 
@@ -317,6 +318,7 @@ export function Sidebar({
         </button>
         <span className="card-title whitespace-nowrap text-[#232327]">강사 일지</span>
         <BetaBadge />
+        <PageShareButton variant="topbar" />
       </div>
 
       {mobileOpen ? (
@@ -338,6 +340,8 @@ export function Sidebar({
           <PanelLeftOpen className="h-5 w-5" aria-hidden />
         </button>
       ) : null}
+      {/* 접힌 상태에서도 공유는 바로 — 펼치기 버튼 아래 (lg+ 전용) */}
+      {collapsed ? <PageShareButton variant="floating" /> : null}
 
       <aside
         className={cn(
@@ -379,6 +383,8 @@ export function Sidebar({
           <PanelLeftClose className="h-5 w-5" aria-hidden />
         </button>
       </div>
+
+      <PageShareButton variant="sidebar" />
 
       {/* 섹션 사이는 divide-y의 아주 연한 구분선 — 오늘(최상단)과 설정(최하단)은 heading 없는 독립 항목 */}
       <nav className="flex-1 divide-y divide-[#ececf0] overflow-y-auto px-3">
