@@ -5,13 +5,16 @@
 --   링크(/s/<token>)로 로그인 없이 "읽기만" 할 수 있게 한다. 스냅샷은 굳은 HTML이라 받은 사람이
 --   앱 데이터에 접근하거나 수정할 방법이 구조적으로 없다 (공개 라우트는 CSP로 스크립트도 차단).
 -- - 원본을 고쳐도 링크 내용은 그대로다 (공유 시점의 화면). 다시 공유하면 새 링크가 생긴다.
--- - 공개 기간은 최대 31일 (앱 선택지 1/7/30일). 해제 = row 삭제 (즉시 볼 수 없게 됨).
+-- - 기본은 만료 없음(expires_at null) — 해제하기 전까지 계속 볼 수 있다. 기간을 고르면 최대 31일
+--   (앱 선택지 1/7/30일). 해제 = row 삭제 (즉시 볼 수 없게 됨).
 -- - 학생 이름·점수 등 개인정보가 담길 수 있으므로 본인만 목록/삭제할 수 있고,
 --   익명(anon)은 테이블을 직접 읽지 못하며 get_shared_page(token) RPC로 "유효한 토큰 1건"만 받는다.
 -- - 학원(workspace) 단위가 아니라 계정 단위다: 학원을 옮겨도 내가 만든 링크 목록은 그대로 보인다.
 --   데이터 초기화(reset_teacher_workspace)와도 무관하다 (함수 본문을 다시 정의하지 않음).
 --
 -- 기존 데이터: 새 테이블/함수 추가뿐. 기존 row 변경/삭제 없음.
+-- 다시 실행해도 안전하다: 만료 없는 링크 지원 전 버전을 이미 적용한 DB도 이 파일을 한 번 더 실행하면
+-- expires_at이 null 허용으로 바뀐다 (아래 "만료 없음 지원" 블록).
 
 create table if not exists public.shared_pages (
   id uuid primary key default gen_random_uuid(),
@@ -28,11 +31,19 @@ create table if not exists public.shared_pages (
   html_class text not null default '' check (char_length(html_class) <= 1000),
   body_class text not null default '' check (char_length(body_class) <= 1000),
   font_size text check (font_size in ('large', 'xlarge')),
-  expires_at timestamptz not null,
+  -- null = 만료 없음
+  expires_at timestamptz,
   created_at timestamptz not null default now(),
   constraint shared_pages_expiry_window check (
-    expires_at > created_at and expires_at <= created_at + interval '31 days'
+    expires_at is null or (expires_at > created_at and expires_at <= created_at + interval '31 days')
   )
+);
+
+-- 만료 없음 지원 (이전 버전으로 이미 만든 테이블 갱신 — 새로 만든 테이블에는 변화 없음)
+alter table public.shared_pages alter column expires_at drop not null;
+alter table public.shared_pages drop constraint if exists shared_pages_expiry_window;
+alter table public.shared_pages add constraint shared_pages_expiry_window check (
+  expires_at is null or (expires_at > created_at and expires_at <= created_at + interval '31 days')
 );
 
 create index if not exists shared_pages_user_created_idx
@@ -59,7 +70,7 @@ drop policy if exists "shared_pages_delete_own" on public.shared_pages;
 create policy "shared_pages_delete_own" on public.shared_pages
 for delete using (auth.uid() = user_id);
 
--- 공개 열람: 토큰이 정확히 일치하고 기간이 남은 1건만. 없거나 만료면 0행
+-- 공개 열람: 토큰이 정확히 일치하고 만료 없음이거나 기간이 남은 1건만. 없거나 만료면 0행
 -- (만료/해제/없음을 구분하지 않는다 — 토큰 존재 여부를 알려주지 않기 위해).
 create or replace function public.get_shared_page(p_token text)
 returns table (
@@ -93,7 +104,7 @@ as $$
   from public.shared_pages s
   where p_token ~ '^[A-Za-z0-9_-]{32}$'
     and s.token = p_token
-    and s.expires_at > now()
+    and (s.expires_at is null or s.expires_at > now())
   limit 1;
 $$;
 

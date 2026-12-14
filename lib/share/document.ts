@@ -116,9 +116,13 @@ function htmlOpenTag(record: ShareSnapshotRecord): string {
 
 export function buildShareViewDocument(
   record: ShareSnapshotRecord,
-  options: { token: string; expiresAt: string },
+  // expiresAt null = 만료 없음
+  options: { token: string; expiresAt: string | null },
 ): string {
   const title = escapeHtml(record.title);
+  const availability = options.expiresAt
+    ? `${escapeHtml(formatShareDate(options.expiresAt))}까지 볼 수 있어요.`
+    : "공유한 사람이 링크를 해제하기 전까지 볼 수 있어요.";
   const pdfLink = (format: PdfFormat) =>
     `<a class="dbs-btn" href="/s/${options.token}/pdf?format=${format}" rel="nofollow">PDF · ${PDF_FORMAT_LABELS[format]}</a>`;
 
@@ -141,7 +145,7 @@ ${htmlOpenTag(record)}
 <span class="dbs-actions">${pdfLink("a4")}${pdfLink("long")}</span>
 </div>
 ${record.contentHtml}
-<div class="dbs-foot">강사 일지에서 공유한 화면이에요. 내용은 수정할 수 없어요.<br>${escapeHtml(formatShareDate(options.expiresAt))}까지 볼 수 있어요.</div>
+<div class="dbs-foot">강사 일지에서 공유한 화면이에요. 내용은 수정할 수 없어요.<br>${availability}</div>
 </body>
 </html>`;
 }

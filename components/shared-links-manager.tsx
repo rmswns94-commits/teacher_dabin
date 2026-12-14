@@ -7,14 +7,16 @@ import { revokeSharedPageAction } from "@/app/settings/share-actions";
 import { Button } from "@/components/ui/button";
 
 // 설정 > 공유한 링크 — 내가 만든 보기 전용 링크 목록. 복사 / 해제(삭제)만 있다.
-// 만료된 링크는 "만료" 표시 후 목록에서 지울 수 있다 (만료 30일 뒤에는 새 링크를 만들 때 자동 정리).
+// 기본은 만료 없는 링크(해제할 때까지 계속). 기간을 둔 링크가 만료되면 "만료" 표시 후 목록에서 지울 수 있다
+// (만료 30일 뒤에는 새 링크를 만들 때 자동 정리).
 
 export type SharedLinkItem = {
   id: string;
   token: string;
   title: string;
   createdAt: string;
-  expiresAt: string;
+  // null = 만료 없음
+  expiresAt: string | null;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
@@ -68,7 +70,7 @@ export function SharedLinksManager({ items, now }: { items: SharedLinkItem[]; no
     <div>
       <ul className="divide-y divide-[#ececf0]">
         {items.map((item) => {
-          const expired = new Date(item.expiresAt).getTime() <= now;
+          const expired = item.expiresAt !== null && new Date(item.expiresAt).getTime() <= now;
           return (
             <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0 flex-1">
@@ -80,7 +82,11 @@ export function SharedLinksManager({ items, now }: { items: SharedLinkItem[]; no
                 </div>
                 <div className="caption-text text-[#8a8a93]">
                   {dateFormatter.format(new Date(item.createdAt))} 공유 ·{" "}
-                  {expired ? "만료됨" : `${dateFormatter.format(new Date(item.expiresAt))}까지`}
+                  {expired
+                    ? "만료됨"
+                    : item.expiresAt
+                      ? `${dateFormatter.format(new Date(item.expiresAt))}까지`
+                      : "해제할 때까지 계속"}
                 </div>
               </div>
               <div className="flex shrink-0 gap-2">

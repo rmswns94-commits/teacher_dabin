@@ -34,10 +34,15 @@ const snapshotSchema = z.object({
   fontSize: z.enum(["large", "xlarge"]).nullable(),
 });
 
+// expiresInDays: null(또는 생략) = 만료 없음
 export const createLinkRequestSchema = snapshotSchema.extend({
   expiresInDays: z
     .number()
-    .refine((days): days is ShareExpiryDays => (SHARE_EXPIRY_OPTIONS as readonly number[]).includes(days)),
+    .refine((days): days is Exclude<ShareExpiryDays, null> =>
+      (SHARE_EXPIRY_OPTIONS as readonly (number | null)[]).includes(days),
+    )
+    .nullable()
+    .default(null),
 });
 
 export const pdfRequestSchema = snapshotSchema.extend({

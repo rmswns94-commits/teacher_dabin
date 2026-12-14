@@ -173,8 +173,14 @@ check("prepareSnapshot: 정화 후 비면 empty, 바이트 상한 초과면 too-
   assert.deepEqual(payload.prepareSnapshot({ ...baseSnapshot, html: big }), { ok: false, reason: "too-large" });
 });
 
-check("요청 스키마: 공개 기간은 1/7/30일만, PDF 형식은 a4/long만", () => {
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 7 }).success, true);
+check("요청 스키마: 공개 기간은 만료 없음(null·생략)/1/7/30일만, PDF 형식은 a4/long만", () => {
+  assert.equal(constants.DEFAULT_SHARE_EXPIRY_DAYS, null);
+  assert.deepEqual(constants.SHARE_EXPIRY_OPTIONS.map(constants.shareExpiryLabel), ["계속", "30일", "7일", "1일"]);
+  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: null }).data.expiresInDays, null);
+  assert.equal(payload.createLinkRequestSchema.safeParse(baseSnapshot).data.expiresInDays, null);
+  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 7 }).data.expiresInDays, 7);
+  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 0 }).success, false);
+  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: "never" }).success, false);
   assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 3 }).success, false);
   assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 365 }).success, false);
   assert.equal(payload.pdfRequestSchema.safeParse({ ...baseSnapshot, format: "long" }).success, true);
@@ -203,7 +209,9 @@ check("보기 문서: 제목 이스케이프, 보기 전용 배지, PDF 두 형�
   assert.ok(html.includes(`href="/s/${TOKEN}/pdf?format=a4"`) && html.includes(`href="/s/${TOKEN}/pdf?format=long"`));
   assert.ok(html.includes('data-font-size="xlarge"'));
   assert.ok(html.includes("12월 15일") && html.includes("오후 3:30")); // KST 기준 시각
-  assert.ok(html.includes("12월 22일"));
+  assert.ok(html.includes("12월 22일") && html.includes("까지 볼 수 있어요"));
+  const forever = doc.buildShareViewDocument(record, { token: TOKEN, expiresAt: null });
+  assert.ok(forever.includes("해제하기 전까지 볼 수 있어요") && !forever.includes("Invalid"));
   assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
   assert.ok(!html.includes("<script"));
 });

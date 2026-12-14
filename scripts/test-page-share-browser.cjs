@@ -189,7 +189,8 @@ async function main() {
         if (!prepared.ok) { json(res, 413, { error: prepared.reason }); return; }
         const token = crypto.randomBytes(24).toString("base64url");
         const createdAt = new Date().toISOString();
-        const expiresAt = new Date(Date.now() + parsed.data.expiresInDays * 86400000).toISOString();
+        const days = parsed.data.expiresInDays;
+        const expiresAt = days === null ? null : new Date(Date.now() + days * 86400000).toISOString();
         links.set(token, { ...prepared.snapshot, createdAt, expiresAt, expiresInDays: parsed.data.expiresInDays, rawBytes: JSON.stringify(parsed.data).length });
         json(res, 200, { token, expiresAt, title: prepared.snapshot.title });
         return;
@@ -267,22 +268,23 @@ async function main() {
     const dialog = await page.waitForSelector("[role=dialog][aria-label='이 페이지 공유']");
     assert.ok((await dialog.evaluate((el) => el.textContent)).includes("학생 성장 기록 📈"));
     const checked = (label) => page.$eval(`::-p-aria([name='${label}'][role='radio'])`, (el) => el.getAttribute("aria-checked"));
-    assert.equal(await checked("7일"), "true");
+    assert.equal(await checked("계속"), "true");
+    assert.equal(await checked("7일"), "false");
     assert.equal(await checked("A4 여러 장"), "true");
     // 다이얼로그는 body 포털 — 본문 <main> 밖
     assert.equal(await page.evaluate(() => Boolean(document.querySelector(".app-main [role=dialog]"))), false);
-    pass("lg 사이드바 [이 페이지 공유] → 다이얼로그(페이지 제목, 기본 7일·A4, body 포털)");
+    pass("lg 사이드바 [이 페이지 공유] → 다이얼로그(페이지 제목, 기본 계속(만료 없음)·A4, body 포털)");
 
-    await page.click("::-p-aria([name='30일'][role='radio'])");
     await page.click("::-p-text(링크 만들기)");
     const linkInput = await page.waitForSelector("input[aria-label='공유 링크']");
     const linkUrl = await linkInput.evaluate((el) => el.value);
     const token = linkUrl.split("/s/")[1];
     assert.ok(linkUrl.startsWith(`${base}/s/`) && /^[A-Za-z0-9_-]{32}$/.test(token), linkUrl);
     const record = links.get(token);
-    assert.equal(record.expiresInDays, 30);
-    assert.ok((await dialog.evaluate((el) => el.textContent)).includes("까지 열려요"));
-    pass("30일 선택 → [링크 만들기] → /s/<32자 토큰> 링크와 만료 안내");
+    assert.equal(record.expiresInDays, null);
+    assert.equal(record.expiresAt, null);
+    assert.ok((await dialog.evaluate((el) => el.textContent)).includes("만료 없이 계속 열려요"));
+    pass("기본(계속) → [링크 만들기] → /s/<32자 토큰> 만료 없는 링크와 안내");
 
     const snap = record.contentHtml;
     fs.writeFileSync(path.join(artifacts, "snapshot.html"), snap);
@@ -331,6 +333,7 @@ async function main() {
     assert.equal(response.headers()["content-security-policy"], shareDoc.SHARE_VIEW_CSP);
     const view = await viewer.evaluate(() => ({
       badge: document.querySelector(".dbs-badge")?.textContent,
+      foot: document.querySelector(".dbs-foot")?.textContent,
       title: document.title,
       score: document.querySelector("#score")?.value,
       scoreReadonly: document.querySelector("#score")?.readOnly,
@@ -342,6 +345,7 @@ async function main() {
       pdfLinks: [...document.querySelectorAll(".dbs-btn")].map((a) => a.getAttribute("href")),
     }));
     assert.equal(view.badge, "👀 보기 전용");
+    assert.ok(view.foot.includes("해제하기 전까지 볼 수 있어요"), view.foot);
     assert.ok(view.title.startsWith("학생 성장 기록 📈"));
     assert.deepEqual([view.score, view.scoreReadonly, view.agree, view.month], ["92", true, true, "11"]);
     assert.ok(view.memo.includes("둘째 줄 — 숙제 확인"));

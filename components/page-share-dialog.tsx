@@ -13,6 +13,7 @@ import {
   PDF_FORMATS,
   pdfFileName,
   SHARE_EXPIRY_OPTIONS,
+  shareExpiryLabel,
   type PdfFormat,
   type ShareExpiryDays,
 } from "@/lib/share/constants";
@@ -28,7 +29,8 @@ import { cn } from "@/lib/utils";
 type LinkState =
   | { status: "idle" }
   | { status: "busy" }
-  | { status: "done"; url: string; expiresAt: string }
+  // expiresAt null = 만료 없음
+  | { status: "done"; url: string; expiresAt: string | null }
   | { status: "error"; message: string };
 
 type PdfState =
@@ -37,7 +39,6 @@ type PdfState =
   | { status: "done"; file: File; objectUrl: string }
   | { status: "error"; message: string };
 
-const EXPIRY_LABELS: Record<ShareExpiryDays, string> = { 1: "1일", 7: "7일", 30: "30일" };
 const PDF_FORMAT_HINTS: Record<PdfFormat, string> = {
   a4: "인쇄용 · 카드가 쪽 경계에서 잘리지 않아요",
   long: "폰으로 보기 좋게 · 쪽 나눔 없이 이어져요",
@@ -135,7 +136,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
         setLink({ status: "error", message: await errorMessageOf(response, "링크를 만들지 못했어요. 잠시 후 다시 시도해주세요.") });
         return;
       }
-      const data = (await response.json()) as { token: string; expiresAt: string };
+      const data = (await response.json()) as { token: string; expiresAt: string | null };
       setLink({ status: "done", url: `${window.location.origin}/s/${data.token}`, expiresAt: data.expiresAt });
     } catch {
       setLink({ status: "error", message: "인터넷 연결을 확인한 뒤 다시 시도해주세요." });
@@ -290,8 +291,8 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                 ) : null}
               </div>
               <p className="caption-text mt-2 text-[#8a8a93]">
-                {expiryFormatter.format(new Date(link.expiresAt))}까지 열려요 · 설정 &gt; 공유한 링크에서 언제든 해제할 수
-                있어요.
+                {link.expiresAt ? `${expiryFormatter.format(new Date(link.expiresAt))}까지 열려요` : "만료 없이 계속 열려요"} · 설정
+                &gt; 공유한 링크에서 언제든 해제할 수 있어요.
               </p>
             </div>
           ) : (
@@ -301,7 +302,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                 <div className="flex flex-1 gap-1 rounded-xl bg-[#ececf0] p-1" role="radiogroup" aria-label="공개 기간">
                   {SHARE_EXPIRY_OPTIONS.map((days) => (
                     <button
-                      key={days}
+                      key={days ?? "never"}
                       type="button"
                       role="radio"
                       aria-checked={expiryDays === days}
@@ -309,7 +310,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                       onClick={() => setExpiryDays(days)}
                       className={segmentClass(expiryDays === days)}
                     >
-                      {EXPIRY_LABELS[days]}
+                      {shareExpiryLabel(days)}
                     </button>
                   ))}
                 </div>

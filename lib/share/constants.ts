@@ -1,9 +1,14 @@
 // 페이지 공유(보기 전용 링크 · PDF) 공용 상수 — 브라우저 캡처, API, 공개 라우트가 같은 값을 쓴다.
 
-// 공개 기간 선택지(일). 기본 7일. DB check 제약도 31일 이하만 허용한다.
-export const SHARE_EXPIRY_OPTIONS = [1, 7, 30] as const;
+// 공개 기간 선택지(일). null = 만료 없음(설정에서 해제하기 전까지 계속) — 기본값.
+// 기간을 고르면 DB check 제약대로 31일 이하만 허용한다.
+export const SHARE_EXPIRY_OPTIONS = [null, 30, 7, 1] as const;
 export type ShareExpiryDays = (typeof SHARE_EXPIRY_OPTIONS)[number];
-export const DEFAULT_SHARE_EXPIRY_DAYS: ShareExpiryDays = 7;
+export const DEFAULT_SHARE_EXPIRY_DAYS: ShareExpiryDays = null;
+
+export function shareExpiryLabel(days: ShareExpiryDays): string {
+  return days === null ? "계속" : `${days}일`;
+}
 
 // PDF 형식: A4 여러 장(인쇄용) / 긴 한 장(폰으로 스크롤해서 보기용)
 export const PDF_FORMATS = ["a4", "long"] as const;
