@@ -35,10 +35,10 @@ export default async function GrowthNoteDetailPage({
   searchParams,
 }: {
   params: Promise<{ studentId: string }>;
-  searchParams?: Promise<{ week?: string }>;
+  searchParams?: Promise<{ week?: string; group?: string; view?: string; date?: string }>;
 }) {
   const { studentId } = await params;
-  const { week } = (await searchParams) ?? {};
+  const { week, group: groupParam, view: viewParam, date: dateParam } = (await searchParams) ?? {};
 
   const today = todayDateString();
   const currentWeekStart = weekStartOf(today);
@@ -121,12 +121,33 @@ export default async function GrowthNoteDetailPage({
   const prevWeek = addDaysStr(weekStart, -7);
   const nextWeek = addDaysStr(weekStart, 7);
 
+  // "← 성장노트"는 들어온 반의 학생 목록으로 돌아간다 (반 선택 화면이 아니라).
+  // 반은 이 학생이 속한 반일 때만 쓰고, 없으면 소속 반이 하나뿐일 때 그 반, 그 외에는 반 선택 화면.
+  const backGroup =
+    studentGroups.find((group) => group.id === groupParam) ??
+    (studentGroups.length === 1 ? studentGroups[0] : null);
+  const backView = viewParam === "month" ? "month" : "week";
+  const backDate = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : null;
+  const backParams = backGroup
+    ? new URLSearchParams({
+        group: backGroup.id,
+        ...(backGroup.id === groupParam ? { view: backView, ...(backDate ? { date: backDate } : {}) } : {}),
+      })
+    : null;
+  const backHref = backParams ? `/growth-notes?${backParams}` : "/growth-notes";
+  // 주 이동 링크에도 돌아갈 반/기간을 유지한다
+  const weekHref = (target: string) => {
+    const query = new URLSearchParams(backParams ?? undefined);
+    query.set("week", target);
+    return `/growth-notes/${studentId}?${query}`;
+  };
+
   return (
     <AppShell>
       <main className="h-screen overflow-y-auto px-5 py-6 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-8">
         <div className="mx-auto max-w-2xl">
           <Link
-            href="/growth-notes"
+            href={backHref}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6b6b74] transition hover:text-[#33333b]"
           >
             <ArrowLeft className="h-4 w-4" /> 성장노트
@@ -150,7 +171,7 @@ export default async function GrowthNoteDetailPage({
 
           <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#efe4de] bg-[#fffdfb] px-3 py-2 text-sm">
             <Link
-              href={`/growth-notes/${studentId}?week=${prevWeek}`}
+              href={weekHref(prevWeek)}
               className="rounded-lg px-2 py-1 text-[#6b6b74] transition hover:bg-[#f4f0ec]"
             >
               ← 이전 주
@@ -160,7 +181,7 @@ export default async function GrowthNoteDetailPage({
             </span>
             {weekStart < currentWeekStart ? (
               <Link
-                href={`/growth-notes/${studentId}?week=${nextWeek}`}
+                href={weekHref(nextWeek)}
                 className="rounded-lg px-2 py-1 text-[#6b6b74] transition hover:bg-[#f4f0ec]"
               >
                 다음 주 →

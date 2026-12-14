@@ -468,7 +468,8 @@ async function GroupStudentList({
                   return (
                     <Link
                       key={summary.studentId}
-                      href={`/growth-notes/${summary.studentId}`}
+                      // 상세의 "← 성장노트"가 이 반 학생 목록(같은 기간 보기)으로 돌아오도록 반/기간을 넘긴다
+                      href={`/growth-notes/${summary.studentId}?group=${group.id}&view=${mode}&date=${anchor}`}
                       data-king-of-kings={king ? "" : undefined}
                       className={cn(
                         "group flex w-full flex-col gap-3 rounded-3xl border p-4 shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#b9a5e3] sm:flex-row sm:items-center sm:gap-4 sm:p-5",
