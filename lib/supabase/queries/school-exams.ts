@@ -26,7 +26,7 @@ function pickOne<T>(value: unknown): T | null {
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
 const MIGRATION_MESSAGE =
-  "시험 관리 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260907_create_school_exams.sql을 실행한 뒤 다시 시도해주세요.";
+  "시험 관리 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260907000001_create_school_exams.sql을 실행한 뒤 다시 시도해주세요.";
 
 export type SchoolExamEventInfo = {
   id: string;

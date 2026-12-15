@@ -11,7 +11,7 @@ import { normalizeLockedMenus, type LiveMenuKey } from "@/lib/share/live-menus";
 // 보는 사람의 브라우저에는 토큰(링크)만 httpOnly cookie로 남는다. DB를 읽을 때 쓰는 서명 헤더는
 //   x-dabin-live = HMAC-SHA256(SHARE_VIEW_SECRET, token)
 // 로 서버에서만 만든다. DB는 sha256(헤더)가 유효한 링크와 맞을 때만 익명 읽기를 허용한다
-// (supabase/migrations/20261218_create_live_shares.sql).
+// (supabase/migrations/20261218000001_create_live_shares.sql).
 
 export const LIVE_VIEWER_COOKIE = "dabin_viewer";
 // 보기 모드에서 저장/수정을 막았을 때 서버가 잠깐 남기는 표시 (화면에 안내를 띄우는 용도, 값 없음)

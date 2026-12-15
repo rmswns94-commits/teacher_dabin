@@ -391,7 +391,7 @@ export async function setGroupExamPeriod(groupId: string, isExamPeriod: boolean)
 // 읽기 → 수정 → 쓰기 한 벌로 처리하고, 항상 소유자(user_id) 조건을 함께 건다.
 const EXAM_TEXTBOOK_MISSING_COLUMN = new Set(["42703", "PGRST204"]);
 const EXAM_TEXTBOOK_MIGRATION_MESSAGE =
-  "시험 대비용 교재 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260911_add_exam_textbooks.sql을 실행한 뒤 다시 시도해주세요.";
+  "시험 대비용 교재 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260911000001_add_exam_textbooks.sql을 실행한 뒤 다시 시도해주세요.";
 
 async function loadExamTextbooks(groupId: string) {
   const supabase = await createServerSupabaseClient();

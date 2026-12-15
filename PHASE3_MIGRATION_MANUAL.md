@@ -3,12 +3,12 @@
 ## 상황
 - Phase 3 코드(수업 일지 / 출결 / 보충수업)가 작성 완료됨
 - 새 migration이 아직 원격 Supabase DB에 적용되지 않음
-- migration 파일: `supabase/migrations/20260831_create_lesson_log_schema.sql`
+- migration 파일: `supabase/migrations/20260831000006_create_lesson_log_schema.sql`
 
 ## 적용 방법: Supabase SQL Editor
 1. https://app.supabase.com 접속 → 프로젝트 선택
 2. 좌측 "SQL Editor" → "+ New query"
-3. `supabase/migrations/20260831_create_lesson_log_schema.sql` 파일 내용 **전체**를 복사해서 붙여넣기
+3. `supabase/migrations/20260831000006_create_lesson_log_schema.sql` 파일 내용 **전체**를 복사해서 붙여넣기
 4. RUN 클릭 → "Success" 확인
 
 ## 만들어지는 것

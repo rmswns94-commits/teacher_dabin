@@ -9,7 +9,7 @@
 -- - RLS/Storage 정책은 20261216 그대로 (본인 + 현재 학원).
 --
 -- 기존 데이터: 지금 있는 구역은 모두 'methods'(수업 방식)가 된다. 다른 row 변경/삭제 없음.
--- 선행: 20261216_create_teaching_methods.sql (먼저 실행)
+-- 선행: 20261216000002_create_teaching_methods.sql (먼저 실행)
 
 alter table public.teaching_method_sections
   add column if not exists notebook text not null default 'methods';

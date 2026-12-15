@@ -53,7 +53,7 @@ async function main() {
   const keys = menus.LIVE_MENUS.map((menu) => menu.key);
 
   await check("메뉴 키 = migration check 제약 = 사이드바 메뉴(설정 제외)", () => {
-    const sql = read("supabase/migrations/20261218_create_live_shares.sql");
+    const sql = read("supabase/migrations/20261218000001_create_live_shares.sql");
     const block = sql.match(/locked_menus <@ array\[([\s\S]*?)\]::text\[\]/)[1];
     const dbKeys = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     assert.deepEqual([...dbKeys].sort(), [...keys].sort());

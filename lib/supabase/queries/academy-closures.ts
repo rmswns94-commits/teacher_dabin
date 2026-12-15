@@ -62,7 +62,7 @@ export async function upsertAcademyClosure(date: string) {
     // 저장 경로에서는 미적용 원인을 숨기지 않는다 ("다시 시도"로 풀리지 않는 문제)
     throw new Error(
       isMissingTable(error)
-        ? "학원 휴강일에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260919_create_academy_closures.sql을 실행한 뒤 다시 시도해주세요."
+        ? "학원 휴강일에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260919000001_create_academy_closures.sql을 실행한 뒤 다시 시도해주세요."
         : "학원 휴강을 저장하지 못했어요. 잠시 후 다시 시도해주세요.",
     );
   }
@@ -89,7 +89,7 @@ export async function deleteAcademyClosure(date: string) {
     console.error("deleteAcademyClosure error", error);
     throw new Error(
       isMissingTable(error)
-        ? "학원 휴강일에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260919_create_academy_closures.sql을 실행한 뒤 다시 시도해주세요."
+        ? "학원 휴강일에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260919000001_create_academy_closures.sql을 실행한 뒤 다시 시도해주세요."
         : "학원 휴강을 해제하지 못했어요. 잠시 후 다시 시도해주세요.",
     );
   }

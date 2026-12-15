@@ -242,7 +242,7 @@ export default async function SchoolExamsPage({
             <CardContent className="p-5 text-sm leading-5 text-[#7f5d57]">
               시험 관리 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요.
               <br />
-              Supabase SQL Editor에서 <code>20260907_create_school_exams.sql</code>을 실행한 뒤
+              Supabase SQL Editor에서 <code>20260907000001_create_school_exams.sql</code>을 실행한 뒤
               새로고침해주세요.
             </CardContent>
           </Card>

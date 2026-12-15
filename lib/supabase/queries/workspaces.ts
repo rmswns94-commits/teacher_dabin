@@ -141,7 +141,7 @@ export async function createWorkspace(name: string) {
     console.error("createWorkspace error", error);
     throw new Error(
       isMissingTable(error)
-        ? "학원 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260920_create_workspaces.sql과 20260920_scope_data_to_workspaces.sql을 실행한 뒤 다시 시도해주세요."
+        ? "학원 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260920000001_create_workspaces.sql과 20260920000002_scope_data_to_workspaces.sql을 실행한 뒤 다시 시도해주세요."
         : "새 학원을 만들지 못했어요. 잠시 후 다시 시도해주세요.",
     );
   }
@@ -198,7 +198,7 @@ export async function activateWorkspace(workspaceId: string) {
     console.error("activateWorkspace error", error);
     throw new Error(
       isMissingTable(error) || error.code === "42883"
-        ? "학원 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260920_create_workspaces.sql과 20260920_scope_data_to_workspaces.sql을 실행한 뒤 다시 시도해주세요."
+        ? "학원 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260920000001_create_workspaces.sql과 20260920000002_scope_data_to_workspaces.sql을 실행한 뒤 다시 시도해주세요."
         : "학원을 전환하지 못했어요. 잠시 후 다시 시도해주세요.",
     );
   }

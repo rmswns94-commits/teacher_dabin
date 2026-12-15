@@ -148,7 +148,7 @@ export async function createCalendarEvent(input: CalendarEventInput) {
     console.error("createCalendarEvent error", error);
     throw new Error(
       isMissingTimeColumn(error)
-        ? "보강 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260921_add_supplement_class_times.sql을 실행한 뒤 다시 시도해주세요."
+        ? "보강 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260921000001_add_supplement_class_times.sql을 실행한 뒤 다시 시도해주세요."
         : "일정을 저장하지 못했어요. 다시 시도해주세요.",
     );
   }
@@ -179,7 +179,7 @@ export async function updateCalendarEvent(eventId: string, input: CalendarEventI
     console.error("updateCalendarEvent error", error);
     throw new Error(
       isMissingTimeColumn(error)
-        ? "보강 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260921_add_supplement_class_times.sql을 실행한 뒤 다시 시도해주세요."
+        ? "보강 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260921000001_add_supplement_class_times.sql을 실행한 뒤 다시 시도해주세요."
         : "일정을 수정하지 못했어요.",
     );
   }

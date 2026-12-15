@@ -9,7 +9,7 @@ import type { ExamPrepPlanRecord } from "@/lib/supabase/types";
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
 const MIGRATION_MESSAGE =
-  "시험 대비 플래너의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260907_create_exam_prep_plans.sql을 실행한 뒤 다시 시도해주세요.";
+  "시험 대비 플래너의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260907000002_create_exam_prep_plans.sql을 실행한 뒤 다시 시도해주세요.";
 
 // dev overlay에서 {}로 뭉개지지 않게 문자열로 구조화해 남긴다 (실제 코드/메시지가 바로 보이게)
 function logPlanError(where: string, error: {

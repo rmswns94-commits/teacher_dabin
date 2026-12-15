@@ -255,20 +255,20 @@ export async function upsertScheduleException(input: {
     // 저장 경로에서는 미적용 원인을 숨기지 않는다 ("다시 시도"로 풀리지 않는 문제)
     if (isMissingTable(error)) {
       throw new Error(
-        "1회 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918_create_class_schedule_exceptions.sql을 실행한 뒤 다시 시도해주세요.",
+        "1회 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918000002_create_class_schedule_exceptions.sql을 실행한 뒤 다시 시도해주세요.",
       );
     }
     // 이동만 아직 못 쓰는 상태: 컬럼 없음(42703/PGRST204) 또는 kind check 위반(23514)
     if (input.kind === "moved" && (isMissingMoveColumn(error) || error.code === "23514")) {
       throw new Error(
-        "날짜 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918_add_schedule_exception_move.sql을 실행한 뒤 다시 시도해주세요.",
+        "날짜 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918000003_add_schedule_exception_move.sql을 실행한 뒤 다시 시도해주세요.",
       );
     }
 
     // 공휴일 정상 수업 예외만 아직 못 쓰는 상태: kind check 위반
     if (input.kind === "holiday_class" && error.code === "23514") {
       throw new Error(
-        "공휴일 정상 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260922_add_holiday_class_exception.sql을 실행한 뒤 다시 시도해주세요.",
+        "공휴일 정상 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260922000001_add_holiday_class_exception.sql을 실행한 뒤 다시 시도해주세요.",
       );
     }
     throw new Error("수업 일정을 변경하지 못했어요. 잠시 후 다시 시도해주세요.");
@@ -310,12 +310,12 @@ export async function insertHolidayClassExceptions(
     console.error("insertHolidayClassExceptions error", error);
     if (isMissingTable(error)) {
       throw new Error(
-        "1회 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918_create_class_schedule_exceptions.sql을 실행한 뒤 다시 시도해주세요.",
+        "1회 변경에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260918000002_create_class_schedule_exceptions.sql을 실행한 뒤 다시 시도해주세요.",
       );
     }
     if (error.code === "23514") {
       throw new Error(
-        "공휴일 정상 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260922_add_holiday_class_exception.sql을 실행한 뒤 다시 시도해주세요.",
+        "공휴일 정상 수업에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260922000001_add_holiday_class_exception.sql을 실행한 뒤 다시 시도해주세요.",
       );
     }
     throw new Error("일괄 변경하지 못했어요. 잠시 후 다시 시도해주세요.");

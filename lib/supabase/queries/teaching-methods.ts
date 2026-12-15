@@ -12,8 +12,8 @@ import {
 } from "@/lib/validation/teaching-methods";
 
 // 노트 엔진(구역 > 페이지 > 블록) 조회·저장 — 수업 방식(methods)과 교육 철학(philosophy)이 같이 쓴다.
-// - 구역의 notebook 값으로 메뉴를 나눈다 (20261217_add_teaching_notebooks.sql). 페이지는 구역을 따라간다.
-// - 현재 학원으로의 격리와 소유 확인은 RLS가 강제한다 (supabase/migrations/20261216_create_teaching_methods.sql).
+// - 구역의 notebook 값으로 메뉴를 나눈다 (20261217000001_add_teaching_notebooks.sql). 페이지는 구역을 따라간다.
+// - 현재 학원으로의 격리와 소유 확인은 RLS가 강제한다 (supabase/migrations/20261216000002_create_teaching_methods.sql).
 // - 이미지는 비공개 bucket에 {학원 id}/{파일} 로 있고, 화면에는 1시간짜리 signed URL로만 내려준다.
 // - 페이지 저장/삭제 때 더 이상 쓰지 않는 이미지 파일은 같이 지운다.
 
@@ -26,7 +26,7 @@ function isMissingTable(error: { code?: string } | null | undefined) {
 }
 
 export const TEACHING_METHODS_MIGRATION_MESSAGE =
-  "이 화면에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216_create_teaching_methods.sql, 20261217_add_teaching_notebooks.sql을 차례로 실행한 뒤 다시 시도해주세요.";
+  "이 화면에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216000002_create_teaching_methods.sql, 20261217000001_add_teaching_notebooks.sql을 차례로 실행한 뒤 다시 시도해주세요.";
 
 export type TeachingSectionRecord = {
   id: string;

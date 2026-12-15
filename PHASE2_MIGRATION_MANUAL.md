@@ -3,7 +3,7 @@
 ## 상황
 - Phase 2 코드 (학생/그룹 관리)가 컴파일 완료됨
 - Supabase 데이터베이스 migration이 아직 적용되지 않음
-- migration 파일: `supabase/migrations/20260831_create_student_group_schema.sql`
+- migration 파일: `supabase/migrations/20260831000002_create_student_group_schema.sql`
 
 ## 해결 방법: Supabase SQL Editor에서 직접 실행
 

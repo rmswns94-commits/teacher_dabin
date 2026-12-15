@@ -23,7 +23,7 @@
 --
 -- 영향 없음: 원래 시험 결과(student_lesson_logs), 성장왕 계산, Todo/보충/시험 대비.
 -- 기존 미통과 재시험에 가짜 시도 이력을 만들지 않는다 (backfill 없음).
--- 선행: 20261019_create_student_retests.sql
+-- 선행: 20261019000001_create_student_retests.sql
 
 create table if not exists public.student_retest_attempts (
   id uuid primary key default gen_random_uuid(),

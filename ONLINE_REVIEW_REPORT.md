@@ -87,7 +87,7 @@ ALTER TABLE public.student_lesson_logs
   ADD COLUMN IF NOT EXISTS online_review_completed BOOLEAN NULL DEFAULT NULL;
 ```
 
-파일: `supabase/migrations/20260914_add_online_review_completed.sql`
+파일: `supabase/migrations/20260914000001_add_online_review_completed.sql`
 
 ## 변경 파일
 
@@ -98,7 +98,7 @@ ALTER TABLE public.student_lesson_logs
 - `app/daily-logs/[id]/edit/page.tsx`: 수정 값 복원
 - `components/lesson-log-detail.tsx`: 일지 상세 표시
 - `app/students/[id]/page.tsx`: 기존 학생 수업 이력 표시
-- `supabase/migrations/20260914_add_online_review_completed.sql`: 단일 additive 컬럼
+- `supabase/migrations/20260914000001_add_online_review_completed.sql`: 단일 additive 컬럼
 - `scripts/test-online-review.cjs`: 실제 저장 함수·상세 renderer 검증
 - `scripts/test-online-review-browser.cjs`: 실제 폼 브라우저 검증
 - `ONLINE_REVIEW_REPORT.md`: 결과 및 적용 안내

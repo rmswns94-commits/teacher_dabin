@@ -22,7 +22,7 @@ export type MakeupWithStudent = MakeupLessonRecord & {
 const SCHEMA_MISMATCH_CODES = new Set(["42703", "PGRST200", "PGRST204"]);
 
 const MANUAL_MIGRATION_MESSAGE =
-  "보충 직접 등록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260908_add_manual_makeups.sql을 실행한 뒤 다시 시도해주세요.";
+  "보충 직접 등록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260908000001_add_manual_makeups.sql을 실행한 뒤 다시 시도해주세요.";
 
 // 보충 목록 + 학생 + 그룹 relation embed 쿼리 1번 (N+1 금지).
 // 그룹은 직접 등록 보충의 group_id를 우선하고, 결석 연동 legacy는 일지 경유로 파생한다.

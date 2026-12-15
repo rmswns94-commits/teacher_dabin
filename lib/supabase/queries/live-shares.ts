@@ -13,7 +13,7 @@ function isMissingSchema(error: { code?: string } | null | undefined) {
 }
 
 export const LIVE_SHARES_MIGRATION_MESSAGE =
-  "앱 둘러보기 링크에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261218_create_live_shares.sql을 실행한 뒤 다시 시도해주세요.";
+  "앱 둘러보기 링크에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261218000001_create_live_shares.sql을 실행한 뒤 다시 시도해주세요.";
 
 export type LiveShareSummary = {
   id: string;

@@ -17,7 +17,7 @@
 --   학원 정보는 남겨 둔다 (함수 본문을 다시 정의하지 않으므로 기존 동작에 영향 없음).
 --
 -- 기존 데이터: 새 테이블 추가뿐. 기존 row 변경/삭제 없음.
--- 선행: 20260920_create_workspaces.sql
+-- 선행: 20260920000001_create_workspaces.sql
 
 create table if not exists public.academy_profiles (
   id uuid primary key default gen_random_uuid(),

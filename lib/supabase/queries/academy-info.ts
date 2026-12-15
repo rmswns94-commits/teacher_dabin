@@ -18,7 +18,7 @@ function isMissingTable(error: { code?: string } | null | undefined) {
 }
 
 export const ACADEMY_INFO_MIGRATION_MESSAGE =
-  "학원 정보에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261215_create_academy_profiles.sql을 실행한 뒤 다시 시도해주세요.";
+  "학원 정보에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261215000001_create_academy_profiles.sql을 실행한 뒤 다시 시도해주세요.";
 
 const COLUMNS = "basics, facility, accounts, grade_tables, procedures, updated_at";
 

@@ -617,7 +617,7 @@ export async function toggleHomeworkCompletion(homeworkId: string) {
 // migration 미적용(테이블 없음) 코드: 42P01 undefined table / PGRST205 schema cache 없음
 const HW_MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 const HW_MIGRATION_MESSAGE =
-  "오늘 숙제 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260909_create_daily_log_homework_assignments.sql을 실행한 뒤 다시 시도해주세요.";
+  "오늘 숙제 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260909000003_create_daily_log_homework_assignments.sql을 실행한 뒤 다시 시도해주세요.";
 
 // 구조화 숙제 sync — id 기반 idempotent 교체 (문자열 비교 없음):
 // 기존 row 조회 → 제출된 id는 update(upsert), 새 항목은 새 uuid insert, 빠진 id는 delete.
@@ -648,7 +648,7 @@ async function syncHomeworkAssignments(
   const hasGradeColumn = !gradeProbeError;
   if (!hasGradeColumn && items.some((item) => item.school?.trim() && item.grade)) {
     throw new Error(
-      "학년별 시험 대비 숙제를 저장하려면 데이터베이스 변경(migration)이 필요해요. Supabase SQL Editor에서 20261110_add_exam_grade_scope.sql을 실행한 뒤 다시 저장해주세요.",
+      "학년별 시험 대비 숙제를 저장하려면 데이터베이스 변경(migration)이 필요해요. Supabase SQL Editor에서 20261110000001_add_exam_grade_scope.sql을 실행한 뒤 다시 저장해주세요.",
     );
   }
   // 완료 상태까지 함께 읽어 그대로 다시 써 넣는다 — 일지를 다시 저장한다고
@@ -1583,7 +1583,7 @@ export async function saveDailyLog(input: DailyLogFormInput) {
   // 오답을 입력했다면 조용히 사라지지 않게 명확한 안내로 실패시킨다.
   const MISSING_TABLE = new Set(["42P01", "PGRST205"]);
   const mistakeMigrationMessage =
-    "틀린 단어 저장에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260906_create_vocab_mistakes.sql을 실행한 뒤 다시 저장해주세요.";
+    "틀린 단어 저장에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260906000005_create_vocab_mistakes.sql을 실행한 뒤 다시 저장해주세요.";
 
   const { error: mistakeDeleteError } = await supabase
     .from("vocab_mistakes")

@@ -443,7 +443,7 @@ export function ExamPlanner({
       {plansFailed ? (
         <div className="mb-3 rounded-2xl border border-[#f0d9d5] bg-[#fff9f7] px-4 py-2.5 text-sm leading-5 text-[#7f5d57]">
           시험 대비 계획을 불러오지 못했어요. 새로고침해도 계속되면 Supabase SQL Editor에서{" "}
-          <code>20260907_create_exam_prep_plans.sql</code> 적용 여부를 확인해주세요.
+          <code>20260907000002_create_exam_prep_plans.sql</code> 적용 여부를 확인해주세요.
         </div>
       ) : null}
 

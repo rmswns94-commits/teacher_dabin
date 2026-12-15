@@ -22,13 +22,13 @@ function isMissingTable(error: { code?: string } | null | undefined) {
 }
 
 export const RETEST_ATTEMPT_MIGRATION_MESSAGE =
-  "재시험 점수 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261020_create_student_retest_attempts.sql을 실행한 뒤 다시 시도해주세요.";
+  "재시험 점수 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261020000001_create_student_retest_attempts.sql을 실행한 뒤 다시 시도해주세요.";
 
 // 함수(RPC)가 아직 없을 때의 코드 (PostgREST / Postgres)
 const MISSING_FUNCTION_CODES = new Set(["PGRST202", "42883"]);
 
 export const RETEST_MIGRATION_MESSAGE =
-  "재시험 관리에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261019_create_student_retests.sql을 실행한 뒤 다시 시도해주세요.";
+  "재시험 관리에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261019000001_create_student_retests.sql을 실행한 뒤 다시 시도해주세요.";
 
 type ServerSupabase = NonNullable<Awaited<ReturnType<typeof createServerSupabaseClient>>>;
 
@@ -254,7 +254,7 @@ export async function recordRetestFailure(input: {
 }
 
 export const RETEST_PASS_SCORE_MIGRATION_MESSAGE =
-  "통과 점수 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261207_record_retest_pass_scores.sql을 실행한 뒤 다시 시도해주세요. ([점수 없이 통과]는 지금도 쓸 수 있어요)";
+  "통과 점수 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261207000001_record_retest_pass_scores.sql을 실행한 뒤 다시 시도해주세요. ([점수 없이 통과]는 지금도 쓸 수 있어요)";
 
 // [성적 저장 및 통과] — 통과 시도 1개(점수) 추가 + 재시험 status=passed (DB 함수 한 번 = 한 트랜잭션).
 // requestId가 같으면 두 번 와도 시도는 1개 (같은 시도를 돌려받는다).

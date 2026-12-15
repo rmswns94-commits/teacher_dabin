@@ -91,7 +91,7 @@ export async function uploadTeachingImage(
   if (error) {
     throw new Error(
       /bucket|not found/i.test(error.message)
-        ? "이미지 저장소가 아직 준비되지 않았어요. migration(20261216_create_teaching_methods.sql)을 적용해 주세요."
+        ? "이미지 저장소가 아직 준비되지 않았어요. migration(20261216000002_create_teaching_methods.sql)을 적용해 주세요."
         : "이미지를 올리지 못했어요. 다시 시도해주세요.",
     );
   }

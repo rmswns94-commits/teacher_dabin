@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // 학원 정보(노션 "학원 기본 정보 시트")의 입력 규칙 — 화면과 서버 action이 같은 스키마를 쓴다.
-// 영역(section)마다 DB의 jsonb 컬럼 하나에 대응한다 (supabase/migrations/20261215_create_academy_profiles.sql).
+// 영역(section)마다 DB의 jsonb 컬럼 하나에 대응한다 (supabase/migrations/20261215000001_create_academy_profiles.sql).
 // 입력 중에는 값을 다듬지 않는다 (한글 조합이 끊기지 않게) — trim은 저장할 때 여기서 한다.
 
 export const ACADEMY_LABEL_MAX = 60;

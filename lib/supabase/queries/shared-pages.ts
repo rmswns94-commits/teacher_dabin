@@ -17,7 +17,7 @@ function isMissingSchema(error: { code?: string } | null | undefined) {
 }
 
 export const SHARED_PAGES_MIGRATION_MESSAGE =
-  "보기 전용 링크에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216_create_shared_pages.sql을 실행한 뒤 다시 시도해주세요. (예전에 실행했다면 최신 파일로 한 번 더 실행해주세요)";
+  "보기 전용 링크에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20261216000001_create_shared_pages.sql을 실행한 뒤 다시 시도해주세요. (예전에 실행했다면 최신 파일로 한 번 더 실행해주세요)";
 
 // 만료 후 이 기간이 지난 내 링크는 새 링크를 만들 때 정리한다 (어차피 열람 불가 — 저장 공간만 차지).
 // 만료 없는 링크(expires_at null)는 정리 대상이 아니다 — 해제해야만 지워진다.

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // 수업 방식(강사 기록 > 수업 방식) — 노션처럼 "구역 > 페이지 > 블록"으로 적는 매뉴얼.
-// 화면(편집기)과 서버 action이 같은 스키마를 쓴다 (supabase/migrations/20261216_create_teaching_methods.sql).
+// 화면(편집기)과 서버 action이 같은 스키마를 쓴다 (supabase/migrations/20261216000002_create_teaching_methods.sql).
 // 입력 중에는 값을 다듬지 않는다 (한글 조합이 끊기지 않게) — trim·빈 블록 정리는 저장할 때 여기서 한다.
 
 export const TM_SECTION_TITLE_MAX = 40;

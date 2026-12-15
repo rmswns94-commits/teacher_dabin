@@ -7,7 +7,7 @@
 // - 현재 roster 제외의 마스터 플래그는 기존 students.archived다 (작성 roster/그룹 상세/
 //   성장노트/브리핑/숙제 선택 전부가 이미 !archived 필터를 쓴다). status 컬럼은
 //   "왜 제외됐는가"(휴원 vs 퇴원)만 구분한다.
-// - migration(20260917_add_student_lifecycle_status.sql) 미적용 환경에서는 status가
+// - migration(20260917000001_add_student_lifecycle_status.sql) 미적용 환경에서는 status가
 //   없을 수 있다 — 그 경우 archived 학생은 퇴원으로 표시한다 (기존 '보관'과 동일 의미).
 
 import type { StudentLifecycleStatus } from "@/lib/supabase/types";

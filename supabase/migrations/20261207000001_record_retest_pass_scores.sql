@@ -22,7 +22,7 @@
 -- - record_retest_failure()는 그대로다. 성장왕/단어왕/연속 만점 계산은 재시험 테이블을 읽지 않는다.
 --
 -- 이전 앱 버전과의 호환: 이전 앱은 이 함수를 부르지 않으므로 통과 시도가 생기지 않는다 (CHECK 확장만으로는 동작 변화 없음).
--- 선행: 20261020_create_student_retest_attempts.sql
+-- 선행: 20261020000001_create_student_retest_attempts.sql
 
 -- 1) result CHECK 확장 — result 컬럼을 검사하는 CHECK만 찾아 교체 (몇 번 실행해도 결과가 같다)
 do $$

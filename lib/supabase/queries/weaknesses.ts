@@ -16,7 +16,7 @@ const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
 function missingTableMessage(error: { code?: string } | null | undefined) {
   return error?.code && MISSING_TABLE_CODES.has(error.code)
-    ? "약점 노트 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260906_create_student_weaknesses.sql을 실행한 뒤 다시 시도해주세요."
+    ? "약점 노트 기능의 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260906000004_create_student_weaknesses.sql을 실행한 뒤 다시 시도해주세요."
     : null;
 }
 

@@ -15,7 +15,7 @@ function isMissingTable(error: { code?: string } | null | undefined) {
 }
 
 export const CONSULTATION_MIGRATION_MESSAGE =
-  "상담 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260923_create_student_consultations.sql을 실행한 뒤 다시 시도해주세요.";
+  "상담 기록에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요. Supabase SQL Editor에서 20260923000001_create_student_consultations.sql을 실행한 뒤 다시 시도해주세요.";
 
 export type ConsultationRecord = {
   id: string;

@@ -1,5 +1,5 @@
 -- Phase 3: daily lesson logs, per-student lesson records, makeup lessons.
--- Depends on 20260831_create_student_group_schema.sql (students, class_groups).
+-- Depends on 20260831000002_create_student_group_schema.sql (students, class_groups).
 
 create type public.attendance_status as enum ('present', 'late', 'absent');
 create type public.daily_log_status as enum ('draft', 'completed');

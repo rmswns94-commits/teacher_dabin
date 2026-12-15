@@ -37,7 +37,7 @@
 --
 -- 기존 데이터: 새 테이블 + 초기화 함수 갱신 + 기존 "재시험 필요" 표시의 backfill(pending).
 -- 기존 row 변경/삭제 없음.
--- 선행: 20260920_create_workspaces.sql, 20260920_scope_data_to_workspaces.sql, 20261010_add_assessment_categories.sql
+-- 선행: 20260920000001_create_workspaces.sql, 20260920000002_scope_data_to_workspaces.sql, 20261010000001_add_assessment_categories.sql
 
 create table if not exists public.student_retests (
   id uuid primary key default gen_random_uuid(),
