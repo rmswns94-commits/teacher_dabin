@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpenText,
   Building2,
+  Eye,
   ListTodo,
   Settings,
   CalendarCheck,
@@ -28,6 +29,7 @@ import {
 import { useState, useSyncExternalStore } from "react";
 
 import { ExamPeriodMark } from "@/components/exam-period-mark";
+import { LiveViewerBanner } from "@/components/live-viewer-banner";
 import { PageShareButton } from "@/components/page-share-button";
 import { groupIconOf } from "@/lib/group-icons";
 import { cn } from "@/lib/utils";
@@ -189,14 +191,27 @@ function NavLink({
   );
 }
 
+// 앱 둘러보기 링크(보기 전용)로 들어온 사람 — 잠근 메뉴는 숨기고, 설정·공유는 보이지 않는다.
+export type SidebarViewer = {
+  ownerName: string;
+  lockedMenus: string[];
+};
+
 export function Sidebar({
   groups,
   pendingMakeupCount = 0,
+  viewer = null,
 }: {
   groups: SidebarGroup[];
   pendingMakeupCount?: number;
+  viewer?: SidebarViewer | null;
 }) {
   const pathname = usePathname();
+  // 보기 모드에서는 잠근 메뉴를 숨긴다 (메뉴 키 = href에서 "/"를 뺀 값, lib/share/live-menus.ts와 같다)
+  const isMenuVisible = (href: string) => !viewer || !viewer.lockedMenus.includes(href.replace(/^\//, ""));
+  const visibleSections = navSections
+    .map((section) => ({ ...section, items: section.items.filter((item) => isMenuVisible(item.href)) }))
+    .filter((section) => section.items.length > 0);
   const inGroupsSection = pathname === "/groups" || pathname.startsWith("/groups/");
   const [groupsOpen, setGroupsOpen] = useState(inGroupsSection);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -318,7 +333,21 @@ export function Sidebar({
         </button>
         <span className="card-title whitespace-nowrap text-[#232327]">강사 일지</span>
         <BetaBadge />
-        <PageShareButton variant="topbar" />
+        {viewer ? (
+          <>
+            {/* 전체 페이지 이동이어야 한다 — 보기 모드에서 받아 둔 화면 캐시를 버리고 cookie를 지운다 */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/v/exit"
+              className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-[#eef3ff] px-2.5 py-1 text-xs font-semibold text-[#3d5a99]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden />
+              보기 전용 · 나가기
+            </a>
+          </>
+        ) : (
+          <PageShareButton variant="topbar" />
+        )}
       </div>
 
       {mobileOpen ? (
@@ -341,7 +370,7 @@ export function Sidebar({
         </button>
       ) : null}
       {/* 접힌 상태에서도 공유는 바로 — 펼치기 버튼 아래 (lg+ 전용) */}
-      {collapsed ? <PageShareButton variant="floating" /> : null}
+      {collapsed && !viewer ? <PageShareButton variant="floating" /> : null}
 
       <aside
         className={cn(
@@ -384,17 +413,19 @@ export function Sidebar({
         </button>
       </div>
 
-      <PageShareButton variant="sidebar" />
+      {viewer ? <LiveViewerBanner ownerName={viewer.ownerName} /> : <PageShareButton variant="sidebar" />}
 
       {/* 섹션 사이는 divide-y의 아주 연한 구분선 — 오늘(최상단)과 설정(최하단)은 heading 없는 독립 항목 */}
       <nav className="flex-1 divide-y divide-[#ececf0] overflow-y-auto px-3">
-        <ul className="space-y-1 py-3.5">
-          <li>
-            <NavLink {...topItem} isActive={isActive(topItem.href)} />
-          </li>
-        </ul>
+        {isMenuVisible(topItem.href) ? (
+          <ul className="space-y-1 py-3.5">
+            <li>
+              <NavLink {...topItem} isActive={isActive(topItem.href)} />
+            </li>
+          </ul>
+        ) : null}
 
-        {navSections.map((section) => (
+        {visibleSections.map((section) => (
           <div key={section.label} className="py-3.5">
             <div className="caption-text mb-2 px-2 font-semibold uppercase tracking-[0.06em] text-[#9a9aa3]">
               {section.label}
@@ -419,11 +450,13 @@ export function Sidebar({
           </div>
         ))}
 
-        <ul className="space-y-1 py-3.5">
-          <li>
-            <NavLink {...bottomItem} isActive={isActive(bottomItem.href)} />
-          </li>
-        </ul>
+        {viewer ? null : (
+          <ul className="space-y-1 py-3.5">
+            <li>
+              <NavLink {...bottomItem} isActive={isActive(bottomItem.href)} />
+            </li>
+          </ul>
+        )}
       </nav>
 
       </aside>

@@ -2,6 +2,7 @@
 
 import { monthRange, parseMonthParam } from "@/lib/calendar";
 import { getRedDatesInRange } from "@/lib/red-dates";
+import { isBlockedForViewer } from "@/lib/supabase/server";
 
 // 시험 대비 플래너는 client에서 달을 넘기므로, 보이는 달의 "빨간 날짜"만 그때 한 번 읽는다.
 // 달마다 1회 batch 조회이고 client가 이미 읽은 달은 다시 묻지 않는다 — 날짜 칸별 조회(N+1) 없음.
@@ -9,7 +10,8 @@ import { getRedDatesInRange } from "@/lib/red-dates";
 export async function getMonthRedDatesAction(month: string): Promise<string[]> {
   const safeMonth = parseMonthParam(month, "");
 
-  if (!safeMonth) {
+  // 보기 전용 링크에서 시험 대비 메뉴를 잠갔으면 읽지 않는다
+  if (!safeMonth || (await isBlockedForViewer("exams"))) {
     return [];
   }
 

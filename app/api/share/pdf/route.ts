@@ -5,7 +5,7 @@ import { contentDisposition, pdfFileName } from "@/lib/share/constants";
 import { buildSharePdfDocument } from "@/lib/share/document";
 import { renderSnapshotPdf } from "@/lib/share/pdf";
 import { pdfRequestSchema, prepareSnapshot } from "@/lib/share/snapshot-payload";
-import { getServerUser } from "@/lib/supabase/server";
+import { getOwnerUser } from "@/lib/supabase/server";
 
 // PDF 만들기 (링크 없이 바로 파일) — 로그인한 교사만. 스냅샷은 저장하지 않는다.
 // 헤드리스 Chrome 첫 실행(콜드 스타트)은 몇 초 걸릴 수 있다.
@@ -19,7 +19,8 @@ function errorResponse(status: number, message: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await getServerUser();
+  // 보기 전용 링크로 들어온 사람(보기 모드)은 공유를 만들 수 없다 — 실제 로그인한 본인만
+  const user = await getOwnerUser();
   if (!user) {
     return errorResponse(401, "로그인이 필요해요. 다시 로그인한 뒤 시도해주세요.");
   }

@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { getLessonImportCandidates } from "@/lib/supabase/queries/daily-logs";
+import { isBlockedForViewer } from "@/lib/supabase/server";
 import type { LessonImportCandidates } from "@/lib/lesson-import";
 
 // [지난 수업에서 가져오기] 후보 조회 — 다이얼로그를 열 때 현재 폼의 (group, lesson_date) 기준으로 호출한다.
@@ -16,6 +17,10 @@ const inputSchema = z.object({
 export async function getLessonImportCandidatesAction(
   input: unknown,
 ): Promise<{ candidates: LessonImportCandidates } | { error: string }> {
+  // 일지 작성 화면 전용 — 보기 전용 링크에서는 열 수 없는 화면이다
+  if (await isBlockedForViewer()) {
+    return { error: "보기 전용 링크에서는 쓸 수 없어요." };
+  }
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
     return { error: "가져올 수업 정보를 확인해주세요." };

@@ -140,6 +140,12 @@ window.__mounted = true;
 
 const stubs = {
   "next/navigation": "export const usePathname = () => window.__pathname;",
+  // 앱 둘러보기 링크 서버 액션 — 브라우저 번들에서는 호출 기록만 남기고 토큰을 돌려준다
+  "@/app/settings/live-share-actions": `export async function createLiveShareAction(input) {
+    window.__liveCalls = window.__liveCalls || [];
+    window.__liveCalls.push(input);
+    return { token: "LiveTokenLiveTokenLiveTokenLive0", expiresAt: null };
+  }`,
 };
 
 async function main() {
@@ -274,6 +280,27 @@ async function main() {
     // 다이얼로그는 body 포털 — 본문 <main> 밖
     assert.equal(await page.evaluate(() => Boolean(document.querySelector(".app-main [role=dialog]"))), false);
     pass("lg 사이드바 [이 페이지 공유] → 다이얼로그(페이지 제목, 기본 계속(만료 없음)·A4, body 포털)");
+
+    // ── 앱 둘러보기 링크 (메뉴 잠금) ─────────────────────────────
+    const liveSection = await page.waitForSelector("section[aria-label='앱 둘러보기 링크']");
+    assert.ok((await liveSection.evaluate((el) => el.textContent)).includes("보여줄 메뉴 14/14"));
+    await page.click("::-p-text(메뉴 잠그기)");
+    const lockButtons = await page.$$("[role=group][aria-label='보여줄 메뉴'] button");
+    assert.equal(lockButtons.length, 14);
+    await page.click("::-p-aria([name='학원 정보 (보여줌)'])");
+    await page.click("::-p-aria([name='수업 회고 (보여줌)'])");
+    assert.equal(await page.$eval("::-p-aria([name='학원 정보 (잠금)'])", (el) => el.getAttribute("aria-pressed")), "false");
+    assert.ok((await liveSection.evaluate((el) => el.textContent)).includes("2개 잠금"));
+    await page.click("::-p-text(둘러보기 링크 만들기)");
+    const liveInput = await page.waitForSelector("input[aria-label='앱 둘러보기 링크 주소']");
+    assert.equal(await liveInput.evaluate((el) => el.value), `${base}/v/LiveTokenLiveTokenLiveTokenLive0`);
+    const liveCalls = await page.evaluate(() => window.__liveCalls);
+    assert.equal(liveCalls.length, 1);
+    assert.deepEqual(liveCalls[0].lockedMenus, ["reflections", "academy"]);
+    assert.equal(liveCalls[0].expiresInDays, null);
+    assert.equal(liveCalls[0].title, "학생 성장 기록 📈");
+    assert.equal(typeof liveCalls[0].startPath, "string");
+    pass("앱 둘러보기 링크: 메뉴 14개 잠금 선택(학원 정보·수업 회고) → /v/<토큰>, 기본 계속");
 
     await page.click("::-p-text(링크 만들기)");
     const linkInput = await page.waitForSelector("input[aria-label='공유 링크']");
@@ -459,12 +486,17 @@ async function main() {
     pass("페이지 스크립트 오류 0");
   } finally {
     await browser.close();
+    server.closeAllConnections();
     server.close();
   }
   console.log(`\n${checks} checks passed · artifacts: ${artifacts}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+// Windows에서는 닫은 Chrome·fetch keep-alive 핸들이 남아 node가 끝나지 않는 일이 있어 직접 끝낸다
+main().then(
+  () => process.exit(0),
+  (error) => {
+    console.error(error);
+    process.exit(1);
+  },
+);

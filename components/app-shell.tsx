@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { LiveViewerGuard } from "@/components/live-viewer-guard";
 import { ScrollJumpControls } from "@/components/scroll-jump-controls";
 import { Sidebar } from "@/components/sidebar";
 import { getGroupNextOccurrences } from "@/lib/schedule";
@@ -14,13 +15,18 @@ import { getCurrentUserSchedulesWithGroup } from "@/lib/supabase/queries/schedul
 import { getKoreanHolidaysInRange } from "@/lib/korean-holidays";
 import { getSupplementsInRange } from "@/lib/supabase/queries/supplements";
 import { ensureActiveWorkspace } from "@/lib/supabase/queries/workspaces";
+import { getViewerSession } from "@/lib/supabase/server";
 
 export async function AppShell({ children }: { children: ReactNode }) {
   const today = todayDateString();
   // 학원(Workspace) 보장 — 신규 가입자는 아직 학원이 없다. 업무 데이터의 workspace_id 기본값이
   // 활성 학원이라, 학원이 없으면 첫 저장이 실패한다. 앱 진입 시 한 번만 만들어 둔다
   // (이미 있으면 조회 1회로 끝나고, 학원 migration 전에는 아무 일도 하지 않는다).
-  await ensureActiveWorkspace();
+  // 앱 둘러보기 링크(보기 전용)로 들어온 사람은 링크 주인의 학원을 읽기만 한다 — 아무것도 만들지 않는다.
+  const viewer = await getViewerSession();
+  if (!viewer) {
+    await ensureActiveWorkspace();
+  }
 
   const [
     groups,
@@ -62,19 +68,22 @@ export async function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen text-[#2d2928]">
       <Sidebar
-        groups={sortedGroups.map((group) => ({
+        // 잠근 메뉴의 내용(그룹 이름·보충 대기 수)은 보기 모드 화면으로 보내지 않는다
+        groups={(viewer?.lockedMenus.includes("groups") ? [] : sortedGroups).map((group) => ({
           id: group.id,
           name: group.name,
           icon: group.icon ?? null,
           // 이미 조회한 그룹 row의 필드 그대로 — 그룹별 추가 쿼리 없음
           isExamPeriod: group.is_exam_period,
         }))}
-        pendingMakeupCount={pendingMakeupCount}
+        pendingMakeupCount={viewer?.lockedMenus.includes("makeups") ? 0 : pendingMakeupCount}
+        viewer={viewer ? { ownerName: viewer.ownerName, lockedMenus: viewer.lockedMenus } : null}
       />
       <div className="app-main flex-1 overflow-hidden max-lg:pt-14">
         {children}
         <ScrollJumpControls />
       </div>
+      {viewer ? <LiveViewerGuard /> : null}
     </div>
   );
 }
