@@ -263,10 +263,13 @@ async function main() {
     assert.equal(constants.salvageShareToken("short"), null);
     assert.equal(constants.salvageShareToken(`${token.slice(0, 31)}!https:`), null, "앞 32자가 토큰 형식이 아니면 포기");
     assert.equal(constants.salvageShareToken("%E0%A4%A"), null, "잘못된 % 인코딩도 오류 없이");
-    for (const dir of ["v", "s"]) {
-      assert.ok(fs.existsSync(path.join(root, `app/${dir}/[token]/[...rest]/route.ts`)), `/${dir}/<토큰>/… 경로`);
-      assert.match(read(`app/${dir}/[token]/route.ts`), /salvageShareToken\(token\)/);
-    }
+    assert.ok(fs.existsSync(path.join(root, "app/v/[token]/[...rest]/route.ts")), "/v/<토큰>/… 경로");
+    assert.match(read("app/v/[token]/route.ts"), /salvageShareToken\(token\)/);
+    // 예전 보기 전용 화면 링크(/s/...)는 어떤 모양으로 와도 DB 없이 종료 안내만
+    const retired = read("app/s/[...path]/route.ts");
+    assert.match(retired, /buildShareRetiredDocument\(\)/);
+    assert.doesNotMatch(retired, /supabase|shared_pages|getPublicSharedPage/);
+    assert.ok(!fs.existsSync(path.join(root, "app/s/[token]")), "/s/[token] 라우트는 없어졌다");
   });
 
   await check("proxy: 백그라운드 요청은 보기 모드를 끝내지 않고, 페이지 이동은 Sec-Fetch-Mode로 판단", () => {

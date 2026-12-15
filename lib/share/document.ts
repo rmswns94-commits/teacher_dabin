@@ -1,11 +1,9 @@
-import { PDF_FORMAT_LABELS, type PdfFormat } from "@/lib/share/constants";
 import { PDF_FONT_ORIGIN, PDF_FONT_STACK, pdfFontFaceCss } from "@/lib/share/pdf-fonts";
 import { APP_TIMEZONE } from "@/lib/schedule";
 
-// 저장된 스냅샷(정화 완료)을 완전한 HTML 문서로 조립한다.
-// - view: 공개 링크(/s/[token])로 보여줄 문서 — 상단에 "보기 전용" 안내 바와 PDF 받기 링크
-// - pdf : 헤드리스 Chrome이 PDF로 찍을 문서 — 안내 바 대신 작은 기준 시각 줄, 한글/이모지 웹폰트
+// 정화된 스냅샷을 헤드리스 Chrome이 PDF로 찍을 완전한 HTML 문서로 조립한다 — 작은 기준 시각 줄, 한글/이모지 웹폰트.
 // 스냅샷 HTML/CSS는 반드시 lib/share/sanitize.ts를 거친 값만 넣는다.
+// (예전 보기 전용 화면 링크 /s/<token>은 없어졌고, 그 주소에는 buildShareRetiredDocument 안내만 나온다.)
 
 export type ShareSnapshotRecord = {
   title: string;
@@ -36,33 +34,9 @@ const dateTimeFormatter = new Intl.DateTimeFormat("ko-KR", {
   minute: "2-digit",
 });
 
-const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: APP_TIMEZONE,
-  month: "long",
-  day: "numeric",
-  weekday: "short",
-});
-
 export function formatShareDateTime(value: string | Date): string {
   return dateTimeFormatter.format(new Date(value));
 }
-
-export function formatShareDate(value: string | Date): string {
-  return dateFormatter.format(new Date(value));
-}
-
-// 공개 링크 응답 헤더용 CSP. 스크립트·폼·외부 요청을 전부 막고, sandbox로 앱 세션과도 분리한다
-// (allow-same-origin은 같은 출처의 웹폰트/이미지 로드용 — allow-scripts가 없으므로 안전하다).
-export const SHARE_VIEW_CSP = [
-  "default-src 'none'",
-  "style-src 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self' data:",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-  "sandbox allow-same-origin allow-downloads",
-].join("; ");
 
 // PDF 문서 안 CSP — 렌더러가 요청을 가로채 막기도 하지만, 스크립트 실행은 문서 차원에서도 끈다.
 const PDF_DOCUMENT_CSP = [
@@ -97,57 +71,9 @@ body{background-image:none!important;}
 .dbs-pdf-caption{margin:0 auto;padding:14px 20px 0;font-size:12px;line-height:1.5;color:#8a8a93;}
 `;
 
-const VIEW_CHROME_CSS = `
-.dbs-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:rgba(255,255,255,.96);border-bottom:1px solid #e6e6ea;font-size:14px;line-height:1.4;color:#33333b;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
-.dbs-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#f0edfa;color:#5b4b9a;font-weight:600;font-size:12.5px;white-space:nowrap;}
-.dbs-title{font-weight:600;color:#232327;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(52vw,520px);}
-.dbs-meta{color:#8a8a93;font-size:12.5px;white-space:nowrap;}
-.dbs-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
-.dbs-btn{display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:10px;border:1px solid #dcdce2;background:#fff;color:#33333b;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;}
-.dbs-btn:hover{background:#f4f4f6;}
-.dbs-foot{padding:18px 16px 28px;text-align:center;color:#9a9aa3;font-size:12.5px;line-height:1.6;}
-@media print{.dbs-bar,.dbs-foot{display:none!important;}}
-`;
-
 function htmlOpenTag(record: ShareSnapshotRecord): string {
   const fontSize = record.fontSize ? ` data-font-size="${record.fontSize}"` : "";
   return `<html lang="ko" class="${escapeHtml(record.htmlClass)}"${fontSize}>`;
-}
-
-export function buildShareViewDocument(
-  record: ShareSnapshotRecord,
-  // expiresAt null = 만료 없음
-  options: { token: string; expiresAt: string | null },
-): string {
-  const title = escapeHtml(record.title);
-  const availability = options.expiresAt
-    ? `${escapeHtml(formatShareDate(options.expiresAt))}까지 볼 수 있어요.`
-    : "공유한 사람이 링크를 해제하기 전까지 볼 수 있어요.";
-  const pdfLink = (format: PdfFormat) =>
-    `<a class="dbs-btn" href="/s/${options.token}/pdf?format=${format}" rel="nofollow">PDF · ${PDF_FORMAT_LABELS[format]}</a>`;
-
-  return `<!DOCTYPE html>
-${htmlOpenTag(record)}
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<title>${title} · 강사 일지 (보기 전용)</title>
-<style>${record.css}</style>
-<style>${BASE_OVERRIDE_CSS}${VIEW_CHROME_CSS}</style>
-</head>
-<body class="${escapeHtml(record.bodyClass)}">
-<div class="dbs-bar" role="banner">
-<span class="dbs-badge">👀 보기 전용</span>
-<span class="dbs-title">${title}</span>
-<span class="dbs-meta">${escapeHtml(formatShareDateTime(record.createdAt))} 기준</span>
-<span class="dbs-actions">${pdfLink("a4")}${pdfLink("long")}</span>
-</div>
-${record.contentHtml}
-<div class="dbs-foot">강사 일지에서 공유한 화면이에요. 내용은 수정할 수 없어요.<br>${availability}</div>
-</body>
-</html>`;
 }
 
 export function buildSharePdfDocument(record: ShareSnapshotRecord): string {
@@ -169,8 +95,8 @@ ${record.contentHtml}
 </html>`;
 }
 
-// 만료/해제/없는 링크 — 이유를 구분하지 않는다 (토큰 존재 여부를 알려주지 않기 위해)
-export function buildShareUnavailableDocument(): string {
+// 없어진 보기 전용 화면 링크(/s/...)를 연 사람에게 보여줄 안내 — 예전 링크는 전부 이 화면이 된다.
+export function buildShareRetiredDocument(): string {
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -189,8 +115,8 @@ p{margin:0;font-size:14px;line-height:1.6;color:#6b6b74;}
 <body>
 <div class="box">
 <div class="icon">🔒</div>
-<h1>볼 수 없는 링크예요</h1>
-<p>공유 기간이 끝났거나 공유한 분이 링크를 해제했어요.<br>필요하면 새 링크를 요청해 주세요.</p>
+<h1>이 링크는 더 이상 볼 수 없어요</h1>
+<p>화면 링크 공유가 종료됐어요.<br>필요하면 공유한 분께 새 링크나 PDF를 요청해 주세요.</p>
 </div>
 </body>
 </html>`;

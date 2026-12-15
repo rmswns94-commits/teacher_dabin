@@ -19,7 +19,7 @@ function errorResponse(status: number, message: string) {
 }
 
 export async function POST(request: NextRequest) {
-  // 보기 전용 링크로 들어온 사람(보기 모드)은 공유를 만들 수 없다 — 실제 로그인한 본인만
+  // 앱 둘러보기 링크로 들어온 사람(보기 모드)은 PDF를 만들 수 없다 — 실제 로그인한 본인만
   const user = await getOwnerUser();
   if (!user) {
     return errorResponse(401, "로그인이 필요해요. 다시 로그인한 뒤 시도해주세요.");

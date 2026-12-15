@@ -8,8 +8,6 @@ import {
   MAX_SNAPSHOT_HTML_BYTES,
   MIN_CAPTURE_WIDTH,
   PDF_FORMATS,
-  SHARE_EXPIRY_OPTIONS,
-  type ShareExpiryDays,
 } from "@/lib/share/constants";
 import type { ShareSnapshotRecord } from "@/lib/share/document";
 import {
@@ -20,7 +18,7 @@ import {
 } from "@/lib/share/sanitize";
 
 // 브라우저가 보낸 스냅샷(lib/share/capture.ts의 PageSnapshot) 검증 + 정화.
-// API 두 곳(링크 만들기 / PDF 만들기)이 같은 규칙을 쓴다.
+// PDF 만들기 API(/api/share/pdf)가 쓴다.
 
 const snapshotSchema = z.object({
   title: z.string().max(1000),
@@ -32,17 +30,6 @@ const snapshotSchema = z.object({
   htmlClass: z.string().max(10_000),
   bodyClass: z.string().max(10_000),
   fontSize: z.enum(["large", "xlarge"]).nullable(),
-});
-
-// expiresInDays: null(또는 생략) = 만료 없음
-export const createLinkRequestSchema = snapshotSchema.extend({
-  expiresInDays: z
-    .number()
-    .refine((days): days is Exclude<ShareExpiryDays, null> =>
-      (SHARE_EXPIRY_OPTIONS as readonly (number | null)[]).includes(days),
-    )
-    .nullable()
-    .default(null),
 });
 
 export const pdfRequestSchema = snapshotSchema.extend({

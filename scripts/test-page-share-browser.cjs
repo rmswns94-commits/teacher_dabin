@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Optional standalone browser harness, no application dependencies added. */
 // 페이지 공유 브라우저 검증 — 실제 공유 버튼·다이얼로그(esbuild 번들)와 실제 캡처(lib/share/capture) →
-// 서버 정화(snapshot-payload) → 보기 문서(공개 라우트와 같은 CSP 헤더) → PDF(lib/share/pdf, 로컬 Chrome).
-// Supabase/Next 라우팅 대신 같은 lib 함수로 /api/share, /api/share/pdf, /s/<token>, /s/<token>/pdf 를 흉내 낸다.
+// 서버 정화(snapshot-payload) → PDF(lib/share/pdf, 로컬 Chrome). 다이얼로그는 앱 둘러보기 링크 + PDF 두 칸이다.
+// Supabase/Next 라우팅 대신 같은 lib 함수로 /api/share/pdf 를 흉내 낸다 (둘러보기 링크 만들기는 stub).
 //
 // 준비: `next build` (CSS: .next/static/chunks/*.css), esbuild 런타임
 //   SHARE_TEST_RUNTIME (기본 <tmp>/teacher-dabin-share-browser/node_modules — `npm i esbuild`),
@@ -11,7 +11,6 @@ const path = require("node:path");
 const os = require("node:os");
 const http = require("node:http");
 const vm = require("node:vm");
-const crypto = require("node:crypto");
 const assert = require("node:assert/strict");
 const ts = require("typescript");
 
@@ -174,10 +173,9 @@ async function main() {
   const html = `<!doctype html><html lang="ko" class="h-full antialiased"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head>
 <body class="min-h-full text-base text-[#2d2928]"><div id="root"></div><script>window.__content=${JSON.stringify(content)};</script><script src="/app.js"></script></body></html>`;
 
-  // 흉내 서버: 링크 저장소 + 마지막 PDF
-  const links = new Map();
+  // 흉내 서버: 만든 PDF와 그때 받은 스냅샷(정화 후)
   const pdfs = [];
-  let failLinks = false;
+  let failPdf = false;
   const readBody = (req) => new Promise((resolve) => { const chunks = []; req.on("data", (c) => chunks.push(c)); req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8"))); });
   const json = (res, status, body) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(body)); };
 
@@ -187,48 +185,17 @@ async function main() {
       if (url.pathname === "/") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(html); return; }
       if (url.pathname === "/app.js") { res.writeHead(200, { "Content-Type": "text/javascript" }); res.end(bundled.outputFiles[0].text); return; }
       if (url.pathname === "/icons/apple-touch-icon.png") { res.writeHead(200, { "Content-Type": "image/png" }); res.end(fs.readFileSync(path.join(root, "public/icons/apple-touch-icon.png"))); return; }
-      if (url.pathname === "/api/share" && req.method === "POST") {
-        if (failLinks) { json(res, 503, { error: "보기 전용 링크에 필요한 데이터베이스 변경(migration)이 아직 적용되지 않았어요." }); return; }
-        const parsed = payload.createLinkRequestSchema.safeParse(JSON.parse(await readBody(req)));
+      if (url.pathname === "/api/share/pdf" && req.method === "POST") {
+        if (failPdf) { json(res, 503, { error: "PDF 서버가 잠시 바빠요. 잠시 후 다시 시도해주세요." }); return; }
+        const rawBody = await readBody(req);
+        const parsed = payload.pdfRequestSchema.safeParse(JSON.parse(rawBody));
         if (!parsed.success) { json(res, 400, { error: "bad" }); return; }
         const prepared = payload.prepareSnapshot(parsed.data);
         if (!prepared.ok) { json(res, 413, { error: prepared.reason }); return; }
-        const token = crypto.randomBytes(24).toString("base64url");
-        const createdAt = new Date().toISOString();
-        const days = parsed.data.expiresInDays;
-        const expiresAt = days === null ? null : new Date(Date.now() + days * 86400000).toISOString();
-        links.set(token, { ...prepared.snapshot, createdAt, expiresAt, expiresInDays: parsed.data.expiresInDays, rawBytes: JSON.stringify(parsed.data).length });
-        json(res, 200, { token, expiresAt, title: prepared.snapshot.title });
-        return;
-      }
-      if (url.pathname === "/api/share/pdf" && req.method === "POST") {
-        const parsed = payload.pdfRequestSchema.safeParse(JSON.parse(await readBody(req)));
-        if (!parsed.success) { json(res, 400, { error: "bad" }); return; }
-        const prepared = payload.prepareSnapshot(parsed.data);
         const pdf = await renderSnapshotPdf(shareDoc.buildSharePdfDocument({ ...prepared.snapshot, createdAt: new Date().toISOString() }), { format: parsed.data.format, captureWidth: prepared.snapshot.captureWidth });
-        pdfs.push({ format: parsed.data.format, bytes: pdf.length });
+        pdfs.push({ format: parsed.data.format, bytes: pdf.length, snapshot: prepared.snapshot, rawBytes: rawBody.length });
         fs.writeFileSync(path.join(artifacts, `dialog-${parsed.data.format}.pdf`), pdf);
         res.writeHead(200, { "Content-Type": "application/pdf" }); res.end(Buffer.from(pdf));
-        return;
-      }
-      const viewMatch = url.pathname.match(/^\/s\/([A-Za-z0-9_-]{32})(\/pdf)?$/);
-      if (viewMatch) {
-        const record = links.get(viewMatch[1]);
-        const headers = { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": shareDoc.SHARE_VIEW_CSP, "X-Robots-Tag": "noindex, nofollow, noarchive", "Referrer-Policy": "no-referrer", "Cache-Control": "private, no-store" };
-        if (!record) { res.writeHead(404, headers); res.end(shareDoc.buildShareUnavailableDocument()); return; }
-        if (viewMatch[2]) {
-          const format = url.searchParams.get("format") === "long" ? "long" : "a4";
-          const pdf = await renderSnapshotPdf(shareDoc.buildSharePdfDocument(record), { format, captureWidth: record.captureWidth });
-          fs.writeFileSync(path.join(artifacts, `link-${format}.pdf`), pdf);
-          res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": "attachment; filename=\"x.pdf\"" }); res.end(Buffer.from(pdf));
-          return;
-        }
-        let documentHtml = shareDoc.buildShareViewDocument(record, { token: viewMatch[1], expiresAt: record.expiresAt });
-        if (url.searchParams.has("inject")) {
-          // 정화를 우회해 스크립트가 섞였다고 가정 — CSP만으로 막히는지
-          documentHtml = documentHtml.replace("</body>", '<script>document.title="XSS";window.__xss=1</script><img src="/x" onerror="document.title=\'XSS2\'"><form action="https://evil.example/"><button id="evil-submit">전송</button></form></body>');
-        }
-        res.writeHead(200, headers); res.end(documentHtml);
         return;
       }
       res.writeHead(404); res.end("not found");
@@ -279,7 +246,11 @@ async function main() {
     assert.equal(await checked("A4 여러 장"), "true");
     // 다이얼로그는 body 포털 — 본문 <main> 밖
     assert.equal(await page.evaluate(() => Boolean(document.querySelector(".app-main [role=dialog]"))), false);
-    pass("lg 사이드바 [이 페이지 공유] → 다이얼로그(페이지 제목, 기본 계속(만료 없음)·A4, body 포털)");
+    // 보기 전용 화면 링크 칸은 없어졌다 — 앱 둘러보기 링크 + PDF 두 칸뿐
+    assert.deepEqual(await dialog.$$eval("section", (els) => els.map((el) => el.getAttribute("aria-label"))), ["앱 둘러보기 링크", "PDF 파일"]);
+    assert.equal(await page.$("input[aria-label='공유 링크']"), null);
+    assert.ok(!(await dialog.evaluate((el) => el.textContent)).includes("보기 전용 링크"));
+    pass("lg 사이드바 [이 페이지 공유] → 다이얼로그(페이지 제목, 둘러보기 링크·PDF 두 칸, 기본 계속·A4, body 포털)");
 
     // ── 앱 둘러보기 링크 (메뉴 잠금) ─────────────────────────────
     const liveSection = await page.waitForSelector("section[aria-label='앱 둘러보기 링크']");
@@ -302,17 +273,28 @@ async function main() {
     assert.equal(typeof liveCalls[0].startPath, "string");
     pass("앱 둘러보기 링크: 메뉴 14개 잠금 선택(학원 정보·수업 회고) → /v/<토큰>, 기본 계속");
 
-    await page.click("::-p-text(링크 만들기)");
-    const linkInput = await page.waitForSelector("input[aria-label='공유 링크']");
-    const linkUrl = await linkInput.evaluate((el) => el.value);
-    const token = linkUrl.split("/s/")[1];
-    assert.ok(linkUrl.startsWith(`${base}/s/`) && /^[A-Za-z0-9_-]{32}$/.test(token), linkUrl);
-    const record = links.get(token);
-    assert.equal(record.expiresInDays, null);
-    assert.equal(record.expiresAt, null);
-    assert.ok((await dialog.evaluate((el) => el.textContent)).includes("만료 없이 계속 열려요"));
-    pass("기본(계속) → [링크 만들기] → /s/<32자 토큰> 만료 없는 링크와 안내");
+    // ── PDF (다이얼로그) ──────────────────────────────────────────
+    const cdp = await page.createCDPSession();
+    await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: path.join(artifacts, "downloads") });
+    await page.click("::-p-aria([name='긴 한 장'][role='radio'])");
+    await page.click("::-p-text(PDF 만들기)");
+    await page.waitForSelector("::-p-text(PDF 만드는 중)");
+    await page.waitForSelector("::-p-text(_긴한장.pdf)", { timeout: 60_000 });
+    await page.click("::-p-aria([name='저장'][role='button'])");
+    const waitDownload = async (suffix) => {
+      for (let i = 0; i < 50; i += 1) {
+        const files = fs.readdirSync(path.join(artifacts, "downloads")).filter((f) => f.endsWith(suffix) && !f.endsWith(".crdownload"));
+        if (files.length) return files[0];
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      throw new Error(`download ${suffix} not found`);
+    };
+    const longFile = await waitDownload("_긴한장.pdf");
+    assert.ok(longFile.startsWith("학생 성장 기록"), longFile);
+    pass("PDF 긴 한 장: [PDF 만들기] → 진행 표시 → 파일 이름 표시 → [저장] 다운로드");
 
+    // ── PDF에 담긴 스냅샷 (서버 정화 후) ─────────────────────────────
+    const record = pdfs[0].snapshot;
     const snap = record.contentHtml;
     fs.writeFileSync(path.join(artifacts, "snapshot.html"), snap);
     for (const secret of ["realpassword123", "pw-attr-secret", "pw-password-field", "-typed"]) {
@@ -350,90 +332,7 @@ async function main() {
     }));
     assert.deepEqual(original, { textarea: "첫 줄\n둘째 줄 — 숙제 확인\n셋째 줄", link: "김민지 학생 보기", secret: "realpassword123", addButton: true, fixedBar: true });
     pass("원본 화면은 그대로 (사본만 수정)");
-    console.log(`  · 요청 크기 ${(record.rawBytes / 1024).toFixed(0)}KB, 저장 HTML ${(Buffer.byteLength(snap) / 1024).toFixed(0)}KB, CSS ${(Buffer.byteLength(record.css) / 1024).toFixed(0)}KB, 캡처 폭 ${record.captureWidth}px`);
-
-    // ── 보기 전용 링크 열기 ───────────────────────────────────────
-    const viewer = await browser.newPage();
-    await viewer.setViewport({ width: 1280, height: 900 });
-    const response = await viewer.goto(linkUrl);
-    assert.equal(response.status(), 200);
-    assert.equal(response.headers()["content-security-policy"], shareDoc.SHARE_VIEW_CSP);
-    const view = await viewer.evaluate(() => ({
-      badge: document.querySelector(".dbs-badge")?.textContent,
-      foot: document.querySelector(".dbs-foot")?.textContent,
-      title: document.title,
-      score: document.querySelector("#score")?.value,
-      scoreReadonly: document.querySelector("#score")?.readOnly,
-      agree: document.querySelector("#agree")?.checked,
-      month: document.querySelector("#month")?.value,
-      memo: document.querySelector("[data-share-textarea]")?.textContent,
-      buttonPointer: getComputedStyle(document.querySelector("[role=switch]")).pointerEvents,
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
-      pdfLinks: [...document.querySelectorAll(".dbs-btn")].map((a) => a.getAttribute("href")),
-    }));
-    assert.equal(view.badge, "👀 보기 전용");
-    assert.ok(view.foot.includes("해제하기 전까지 볼 수 있어요"), view.foot);
-    assert.ok(view.title.startsWith("학생 성장 기록 📈"));
-    assert.deepEqual([view.score, view.scoreReadonly, view.agree, view.month], ["92", true, true, "11"]);
-    assert.ok(view.memo.includes("둘째 줄 — 숙제 확인"));
-    assert.equal(view.buttonPointer, "none");
-    assert.ok(view.overflow <= 1, `가로 넘침 ${view.overflow}px`);
-    assert.deepEqual(view.pdfLinks, [`/s/${token}/pdf?format=a4`, `/s/${token}/pdf?format=long`]);
-    pass("보기 전용 링크: CSP 헤더, 배지·제목, 고정된 값(읽기 전용), 버튼 무반응, PDF 두 형식 링크");
-
-    await viewer.click("#closed-details summary");
-    assert.equal(await viewer.$eval("#closed-details", (el) => el.open), true);
-    pass("보기 화면에서도 접힌 상세(<summary>)는 스크립트 없이 펼쳐짐");
-    await viewer.screenshot({ path: path.join(artifacts, "view-1280.png"), fullPage: true });
-
-    await viewer.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-    await viewer.reload();
-    const mobileOverflow = await viewer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert.ok(mobileOverflow <= 1, `390px 가로 넘침 ${mobileOverflow}px`);
-    const chartWidth = await viewer.$eval("svg[data-share-fluid]", (el) => el.getBoundingClientRect().width);
-    assert.ok(chartWidth < 390, `차트가 화면 폭에 맞게 줄어야 함 (${chartWidth}px)`);
-    await viewer.screenshot({ path: path.join(artifacts, "view-390.png"), fullPage: true });
-    pass("390px 휴대폰 폭: 가로 넘침 없음, 차트(svg)가 비율대로 축소 (표는 자체 가로 스크롤)");
-
-    const injected = await browser.newPage();
-    await injected.goto(`${linkUrl}?inject=1`);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    assert.ok(!(await injected.title()).startsWith("XSS"));
-    await injected.click("#evil-submit").catch(() => {});
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    assert.ok(injected.url().startsWith(base), "폼 전송 차단");
-    await injected.close();
-    pass("CSP: 정화를 우회해 섞인 <script>·onerror·<form>도 실행/전송되지 않음");
-
-    const missing = await browser.newPage();
-    const missingResponse = await missing.goto(`${base}/s/${"Z".repeat(32)}`);
-    assert.equal(missingResponse.status(), 404);
-    assert.ok((await missing.content()).includes("볼 수 없는 링크예요"));
-    await missing.close();
-    pass("없는/만료 토큰 → 404 '볼 수 없는 링크예요'");
-
-    // ── PDF (다이얼로그) ──────────────────────────────────────────
-    // 다른 탭을 연 뒤에는 원래 탭이 백그라운드라 requestAnimationFrame이 멈춘다 — 앞으로 가져온다
-    await viewer.close();
-    await page.bringToFront();
-    const cdp = await page.createCDPSession();
-    await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: path.join(artifacts, "downloads") });
-    await page.click("::-p-aria([name='긴 한 장'][role='radio'])");
-    await page.click("::-p-text(PDF 만들기)");
-    await page.waitForSelector("::-p-text(PDF 만드는 중)");
-    await page.waitForSelector("::-p-text(_긴한장.pdf)", { timeout: 60_000 });
-    await page.click("::-p-aria([name='저장'][role='button'])");
-    const waitDownload = async (suffix) => {
-      for (let i = 0; i < 50; i += 1) {
-        const files = fs.readdirSync(path.join(artifacts, "downloads")).filter((f) => f.endsWith(suffix) && !f.endsWith(".crdownload"));
-        if (files.length) return files[0];
-        await new Promise((resolve) => setTimeout(resolve, 200));
-      }
-      throw new Error(`download ${suffix} not found`);
-    };
-    const longFile = await waitDownload("_긴한장.pdf");
-    assert.ok(longFile.startsWith("학생 성장 기록"), longFile);
-    pass("PDF 긴 한 장: [PDF 만들기] → 진행 표시 → 파일 이름 표시 → [저장] 다운로드");
+    console.log(`  · 요청 크기 ${(pdfs[0].rawBytes / 1024).toFixed(0)}KB, 저장 HTML ${(Buffer.byteLength(snap) / 1024).toFixed(0)}KB, CSS ${(Buffer.byteLength(record.css) / 1024).toFixed(0)}KB, 캡처 폭 ${record.captureWidth}px`);
 
     await page.click("::-p-aria([name='A4 여러 장'][role='radio'])");
     await page.waitForSelector("::-p-text(PDF 만들기)");
@@ -446,23 +345,15 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector("[role=dialog]"));
     pass("Esc로 다이얼로그 닫힘");
 
-    // 링크 받은 사람의 PDF 받기 (두 형식)
-    for (const format of ["a4", "long"]) {
-      const res = await fetch(`${base}/s/${token}/pdf?format=${format}`);
-      assert.equal(res.status, 200);
-      assert.equal(res.headers.get("content-type"), "application/pdf");
-    }
-    pass("받은 사람 PDF 받기(/s/<token>/pdf?format=a4|long) 생성");
-
     // ── 실패 안내 / 숨김 경로 / 모바일 ─────────────────────────────
-    failLinks = true;
+    failPdf = true;
     await page.click("::-p-aria([name='이 페이지 공유'][role='button'])");
-    await page.click("::-p-text(링크 만들기)");
+    await page.click("::-p-text(PDF 만들기)");
     const alertText = await (await page.waitForSelector("[role=dialog] [role=alert]")).evaluate((el) => el.textContent);
-    assert.ok(alertText.includes("migration"), alertText);
-    failLinks = false;
+    assert.ok(alertText.includes("PDF 서버가 잠시 바빠요"), alertText);
+    failPdf = false;
     await page.click("::-p-text(닫기)");
-    pass("서버 오류(예: migration 미적용) 메시지를 다이얼로그에 그대로 안내");
+    pass("서버 오류 메시지를 다이얼로그에 그대로 안내");
 
     for (const hidden of ["/settings", "/daily-logs/new", "/daily-logs/abc/edit"]) {
       await page.goto(`${base}/?path=${encodeURIComponent(hidden)}`);

@@ -17,9 +17,9 @@ const inputSchema = z.object({
 export async function getLessonImportCandidatesAction(
   input: unknown,
 ): Promise<{ candidates: LessonImportCandidates } | { error: string }> {
-  // 일지 작성 화면 전용 — 보기 전용 링크에서는 열 수 없는 화면이다
+  // 일지 작성 화면 전용 — 앱 둘러보기 링크에서는 열 수 없는 화면이다
   if (await isBlockedForViewer()) {
-    return { error: "보기 전용 링크에서는 쓸 수 없어요." };
+    return { error: "둘러보기 링크에서는 쓸 수 없어요." };
   }
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {

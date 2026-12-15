@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS harness; no new application dependencies. */
-// 페이지 공유(보기 전용 링크 · PDF) 순수 로직 검증 — 서버 정화(lib/share/sanitize), 스냅샷 검증(snapshot-payload),
-// 문서 조립(document), 공용 규칙(constants). 브라우저 캡처·PDF 렌더링·공개 라우트 CSP는 브라우저 하네스로,
-// shared_pages migration(RLS·RPC)은 로컬 PostgreSQL에서 따로 검증한다.
+// 페이지 공유(PDF) 순수 로직 검증 — 서버 정화(lib/share/sanitize), 스냅샷 검증(snapshot-payload),
+// 문서 조립(document), 공용 규칙(constants). 브라우저 캡처·PDF 렌더링은 브라우저 하네스로 따로 검증한다.
+// (앱 둘러보기 링크는 scripts/test-live-share.cjs)
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -173,16 +173,10 @@ check("prepareSnapshot: 정화 후 비면 empty, 바이트 상한 초과면 too-
   assert.deepEqual(payload.prepareSnapshot({ ...baseSnapshot, html: big }), { ok: false, reason: "too-large" });
 });
 
-check("요청 스키마: 공개 기간은 만료 없음(null·생략)/1/7/30일만, PDF 형식은 a4/long만", () => {
+check("요청 스키마: PDF 형식은 a4/long만, 경로는 앱 안 경로만 · 공개 기간 선택지(둘러보기 링크용)", () => {
   assert.equal(constants.DEFAULT_SHARE_EXPIRY_DAYS, null);
   assert.deepEqual(constants.SHARE_EXPIRY_OPTIONS.map(constants.shareExpiryLabel), ["계속", "30일", "7일", "1일"]);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: null }).data.expiresInDays, null);
-  assert.equal(payload.createLinkRequestSchema.safeParse(baseSnapshot).data.expiresInDays, null);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 7 }).data.expiresInDays, 7);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 0 }).success, false);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: "never" }).success, false);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 3 }).success, false);
-  assert.equal(payload.createLinkRequestSchema.safeParse({ ...baseSnapshot, expiresInDays: 365 }).success, false);
+  assert.equal(payload.createLinkRequestSchema, undefined, "화면 링크 요청 스키마는 없어졌다");
   assert.equal(payload.pdfRequestSchema.safeParse({ ...baseSnapshot, format: "long" }).success, true);
   assert.equal(payload.pdfRequestSchema.safeParse({ ...baseSnapshot, format: "letter" }).success, false);
   assert.equal(payload.pdfRequestSchema.safeParse({ ...baseSnapshot, sourcePath: "https://evil", format: "a4" }).success, false);
@@ -198,23 +192,6 @@ const record = {
   fontSize: "xlarge",
   createdAt: "2026-12-15T06:30:00.000Z",
 };
-const TOKEN = "A".repeat(32);
-
-check("보기 문서: 제목 이스케이프, 보기 전용 배지, PDF 두 형식 링크, 만료일, 글씨 크기 유지", () => {
-  const html = doc.buildShareViewDocument(record, { token: TOKEN, expiresAt: "2026-12-22T06:30:00.000Z" });
-  assert.ok(html.startsWith("<!DOCTYPE html>"));
-  assert.ok(!html.includes("<b>학생</b>"));
-  assert.ok(html.includes("&lt;b&gt;학생&lt;/b&gt; &quot;관리&quot;"));
-  assert.ok(html.includes("보기 전용"));
-  assert.ok(html.includes(`href="/s/${TOKEN}/pdf?format=a4"`) && html.includes(`href="/s/${TOKEN}/pdf?format=long"`));
-  assert.ok(html.includes('data-font-size="xlarge"'));
-  assert.ok(html.includes("12월 15일") && html.includes("오후 3:30")); // KST 기준 시각
-  assert.ok(html.includes("12월 22일") && html.includes("까지 볼 수 있어요"));
-  const forever = doc.buildShareViewDocument(record, { token: TOKEN, expiresAt: null });
-  assert.ok(forever.includes("해제하기 전까지 볼 수 있어요") && !forever.includes("Invalid"));
-  assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
-  assert.ok(!html.includes("<script"));
-});
 
 check("PDF 문서: 문서 CSP(script-src 'none'), 한글·이모지 웹폰트, 배너 없음", () => {
   const html = doc.buildSharePdfDocument(record);
@@ -226,18 +203,13 @@ check("PDF 문서: 문서 CSP(script-src 'none'), 한글·이모지 웹폰트, �
   assert.ok(html.includes("강사 일지 · &lt;b&gt;학생"));
 });
 
-check("공개 라우트 CSP: 스크립트 차단(default-src none) + sandbox(스크립트·폼 불가) + 프레임 금지", () => {
-  const csp = doc.SHARE_VIEW_CSP;
-  assert.ok(csp.includes("default-src 'none'"));
-  assert.ok(!csp.includes("script-src"), "script-src 없음 = default-src 'none'으로 전부 차단");
-  assert.ok(/sandbox [^;]*allow-same-origin/.test(csp) && !csp.includes("allow-scripts") && !csp.includes("allow-forms"));
-  assert.ok(csp.includes("form-action 'none'") && csp.includes("frame-ancestors 'none'"));
-});
-
-check("볼 수 없는 링크 문서: 만료/해제/없음을 구분하지 않는 안내", () => {
-  const html = doc.buildShareUnavailableDocument();
-  assert.ok(html.includes("볼 수 없는 링크예요"));
+check("예전 화면 링크 안내 문서: 종료 안내만, 스크립트 없음 · 화면 링크용 문서 조립기는 없어짐", () => {
+  const html = doc.buildShareRetiredDocument();
+  assert.ok(html.includes("이 링크는 더 이상 볼 수 없어요"));
+  assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
   assert.ok(!html.includes("<script"));
+  assert.equal(doc.buildShareViewDocument, undefined);
+  assert.equal(doc.buildShareUnavailableDocument, undefined);
 });
 
 // ── 공용 규칙 ───────────────────────────────────────────────────────────────

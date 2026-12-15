@@ -5,12 +5,11 @@ import type { NextConfig } from "next";
 //   · assets/pdf-fonts: 서버에 없는 한글(Pretendard)·컬러 이모지(Noto Color Emoji) 웹폰트
 const pdfRuntimeFiles = ["./node_modules/@sparticuz/chromium/bin/**", "./assets/pdf-fonts/**"];
 
-// 키는 picomatch glob이라 동적 경로의 대괄호는 이스케이프해야 한다 ("/s/[token]/pdf"는 문자 클래스로 해석돼
-// 아무 라우트에도 맞지 않는다 — .next/server/app/s/[token]/pdf/route.js.nft.json에서 확인).
+// 키는 picomatch glob이라 동적 경로를 추가할 때는 대괄호를 이스케이프해야 한다 ("/x/[token]"은 문자 클래스로 해석돼
+// 아무 라우트에도 맞지 않는다 — .next/server/app/.../route.js.nft.json에서 확인).
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/share/pdf": pdfRuntimeFiles,
-    "/s/\\[token\\]/pdf": pdfRuntimeFiles,
   },
 };
 

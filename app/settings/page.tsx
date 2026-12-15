@@ -7,14 +7,12 @@ import { FontSizeControl } from "@/components/font-size-control";
 import { ThemeModeControl } from "@/components/theme-mode-control";
 import { WorkspaceReset } from "@/components/workspace-reset";
 import { LiveSharesManager } from "@/components/live-shares-manager";
-import { SharedLinksManager } from "@/components/shared-links-manager";
 import { Card, CardContent } from "@/components/ui/card";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { getDisplayName } from "@/lib/supabase/auth";
 import { isLiveShareConfigured } from "@/lib/share/live-session";
 import { getServerUser } from "@/lib/supabase/server";
 import { listMyLiveShares } from "@/lib/supabase/queries/live-shares";
-import { listMySharedPages } from "@/lib/supabase/queries/shared-pages";
 import { getWorkspaces } from "@/lib/supabase/queries/workspaces";
 
 // 설정 — 사이드바 하단에 상시 노출되던 계정/앱 기능을 한곳에 모은 페이지.
@@ -26,9 +24,8 @@ export default async function SettingsPage() {
   // 학원 목록은 activated_at 최신순 — 첫 항목이 현재 학원이다 (DB의 current_workspace_id()와 같은 규칙)
   const workspaces = await getWorkspaces();
   const activeWorkspace = workspaces[0] ?? null;
-  // 공유한 보기 전용 링크 (migration 적용 전에는 섹션을 숨긴다)
-  // 공유한 링크 (migration 적용 전에는 해당 목록을 숨긴다)
-  const [sharedPages, liveShares] = await Promise.all([listMySharedPages(), listMyLiveShares()]);
+  // 공유한 앱 둘러보기 링크 (migration 적용 전에는 섹션을 숨긴다)
+  const liveShares = await listMyLiveShares();
   const now = new Date();
 
   return (
@@ -76,57 +73,33 @@ export default async function SettingsPage() {
             </section>
           ) : null}
 
-          {sharedPages.status === "ok" || liveShares.status === "ok" ? (
+          {liveShares.status === "ok" ? (
             <section className="mt-6">
               <h2 className="card-title text-[#8f5470]">공유한 링크</h2>
-              {liveShares.status === "ok" ? (
-                <Card className="mt-2">
-                  <CardContent className="p-4">
-                    <div className="text-base font-medium text-[#2d2928]">앱 둘러보기 링크</div>
-                    <p className="secondary-text mb-3 mt-0.5 text-[#8a7b77]">
-                      받은 사람이 실제 앱을 보기 전용으로 둘러봐요 (지금 데이터). 잠근 메뉴는 열 수 없어요.
-                    </p>
-                    {!isLiveShareConfigured() ? (
-                      <p role="alert" className="mb-3 rounded-xl border border-[#f0e2c8] bg-[#fffaf0] px-3 py-2 text-sm text-[#7a5c2e]">
-                        서버 설정(SHARE_VIEW_SECRET)이 없어 지금은 링크가 열리지 않아요. Vercel 환경 변수에 추가한 뒤 다시 배포해주세요.
-                      </p>
-                    ) : null}
-                    <LiveSharesManager
-                      now={now.getTime()}
-                      items={liveShares.items.map((item) => ({
-                        id: item.id,
-                        token: item.token,
-                        title: item.title,
-                        lockedMenus: item.lockedMenus,
-                        createdAt: item.createdAt,
-                        expiresAt: item.expiresAt,
-                      }))}
-                    />
-                  </CardContent>
-                </Card>
-              ) : null}
-              {sharedPages.status === "ok" ? (
               <Card className="mt-2">
                 <CardContent className="p-4">
-                  {liveShares.status === "ok" ? (
-                    <div className="text-base font-medium text-[#2d2928]">화면 링크</div>
-                  ) : null}
-                  <p className="secondary-text mb-3 text-[#8a7b77]">
-                    보기 전용 링크는 링크를 가진 누구나 볼 수 있어요. 더 이상 보여주지 않으려면 해제하세요.
+                  <div className="text-base font-medium text-[#2d2928]">앱 둘러보기 링크</div>
+                  <p className="secondary-text mb-3 mt-0.5 text-[#8a7b77]">
+                    받은 사람이 실제 앱을 보기 전용으로 둘러봐요 (지금 데이터). 잠근 메뉴는 열 수 없어요.
                   </p>
-                  <SharedLinksManager
+                  {!isLiveShareConfigured() ? (
+                    <p role="alert" className="mb-3 rounded-xl border border-[#f0e2c8] bg-[#fffaf0] px-3 py-2 text-sm text-[#7a5c2e]">
+                      서버 설정(SHARE_VIEW_SECRET)이 없어 지금은 링크가 열리지 않아요. Vercel 환경 변수에 추가한 뒤 다시 배포해주세요.
+                    </p>
+                  ) : null}
+                  <LiveSharesManager
                     now={now.getTime()}
-                    items={sharedPages.items.map((item) => ({
+                    items={liveShares.items.map((item) => ({
                       id: item.id,
                       token: item.token,
                       title: item.title,
+                      lockedMenus: item.lockedMenus,
                       createdAt: item.createdAt,
                       expiresAt: item.expiresAt,
                     }))}
                   />
                 </CardContent>
               </Card>
-              ) : null}
             </section>
           ) : null}
 

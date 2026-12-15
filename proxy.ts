@@ -93,7 +93,7 @@ async function handleViewerRequest(request: NextRequest, token: string): Promise
   }
   const { session } = check;
   if (method !== "GET" && method !== "HEAD" && !isServerAction) {
-    return new NextResponse("보기 전용 링크에서는 바꿀 수 없어요.", {
+    return new NextResponse("둘러보기 링크에서는 바꿀 수 없어요.", {
       status: 403,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     });

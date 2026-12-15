@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 // (읽기용 서버 액션 — 기록 더 보기 등 — 에는 표시가 없어 안내가 뜨지 않는다)
 
 const BLOCKED_COOKIE = "dabin_view_blocked";
-const MESSAGE = "보기 전용 링크라 저장되지 않았어요. 둘러보기만 할 수 있어요.";
+const MESSAGE = "둘러보기 링크라 저장되지 않았어요. 보기만 할 수 있어요.";
 
 function isServerActionRequest(input: RequestInfo | URL, init?: RequestInit): boolean {
   try {

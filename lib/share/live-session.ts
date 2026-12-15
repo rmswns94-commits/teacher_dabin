@@ -22,7 +22,7 @@ export const LIVE_SIGNATURE_HEADER = "x-dabin-live";
 export const LIVE_VIEWER_ENDED = "ended";
 export const LIVE_VIEWER_ENDED_MAX_AGE = 60 * 60 * 24;
 
-export const LIVE_WRITE_BLOCKED_MESSAGE = "보기 전용 링크에서는 저장하거나 바꿀 수 없어요.";
+export const LIVE_WRITE_BLOCKED_MESSAGE = "둘러보기 링크에서는 저장하거나 바꿀 수 없어요.";
 
 // 보는 사람 cookie 유지 기간 — 링크가 유효한지는 요청마다 DB에서 다시 확인한다.
 export const LIVE_VIEWER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;

@@ -31,12 +31,12 @@ export default async function LiveLockedPage({
           <Lock className="h-5 w-5" aria-hidden />
         </span>
         <div className="card-title text-[#2a2323]">
-          {menuLabel ? `'${menuLabel}' 메뉴는 잠겨 있어요` : "보기 전용 링크에서는 열 수 없는 화면이에요"}
+          {menuLabel ? `'${menuLabel}' 메뉴는 잠겨 있어요` : "둘러보기 링크에서는 열 수 없는 화면이에요"}
         </div>
         <p className="text-sm leading-5 text-[#655d5d]">
           {menuLabel
             ? "공유한 분이 이 메뉴는 보여주지 않기로 했어요."
-            : "설정이나 작성·수정 화면은 보기 전용 링크에서 열리지 않아요."}
+            : "설정이나 작성·수정 화면은 둘러보기 링크에서 열리지 않아요."}
         </p>
         {viewer ? (
           <Button variant="secondary" size="sm" asChild>

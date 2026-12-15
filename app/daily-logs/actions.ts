@@ -169,7 +169,7 @@ export async function loadGroupHistoryAction(input: {
   before: string;
   offset: number;
 }) {
-  // 일지 작성 화면 전용 — 보기 전용 링크에서는 열 수 없는 화면이다
+  // 일지 작성 화면 전용 — 앱 둘러보기 링크에서는 열 수 없는 화면이다
   if (await isBlockedForViewer()) {
     return { error: "이전 수업 기록을 불러오지 못했어요." };
   }
@@ -193,7 +193,7 @@ export async function loadGroupHistoryAction(input: {
 
 // 선택한 이전 일지의 학생 기록 + 칭찬 lazy 조회 (daily_log_id 기준 batch — N+1 없음)
 export async function loadHistoryRecordsAction(dailyLogId: string) {
-  // 일지 작성 화면 전용 — 보기 전용 링크에서는 열 수 없는 화면이다
+  // 일지 작성 화면 전용 — 앱 둘러보기 링크에서는 열 수 없는 화면이다
   if (await isBlockedForViewer()) {
     return { error: "수업 기록을 찾지 못했어요." };
   }

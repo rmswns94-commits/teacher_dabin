@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, ChevronRight, Compass, Copy, Download, Link2, Loader2, Share2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Compass, Copy, Download, Loader2, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { createLiveShareAction } from "@/app/settings/live-share-actions";
@@ -22,22 +22,15 @@ import {
 import { LIVE_MENUS, type LiveMenuKey } from "@/lib/share/live-menus";
 import { cn } from "@/lib/utils";
 
-// "이 페이지 공유" 다이얼로그 — 지금 보이는 본문 화면을 굳혀서
-//   1) 보기 전용 링크(/s/<token>, 로그인 없이 열람·수정 불가)로 공유하거나
-//   2) 앱 둘러보기 링크(/v/<token>) — 실제 앱을 읽기 전용으로 열어준다 (지금 데이터, 잠근 메뉴 제외)
-//   3) PDF 파일(A4 여러 장 / 긴 한 장)로 만들어 공유·저장한다.
-// 스냅샷은 [링크 만들기]/[PDF 만들기]를 누른 "그 순간"의 화면이다 (다이얼로그는 body 포털이라 찍히지 않음).
+// "이 페이지 공유" 다이얼로그
+//   1) 앱 둘러보기 링크(/v/<token>) — 실제 앱을 읽기 전용으로 열어준다 (지금 데이터, 잠근 메뉴 제외)
+//   2) PDF 파일(A4 여러 장 / 긴 한 장) — [PDF 만들기]를 누른 "그 순간"의 본문 화면을 굳혀서 만든다
+//      (다이얼로그는 body 포털이라 찍히지 않음).
 // 파일/링크 공유(navigator.share)는 생성이 끝난 뒤 별도 버튼으로 — iOS는 비동기 작업 뒤의 공유를
 // 사용자 탭 없이 허용하지 않기 때문이다.
 
-type LinkState =
-  | { status: "idle" }
-  | { status: "busy" }
-  // expiresAt null = 만료 없음
-  | { status: "done"; url: string; expiresAt: string | null }
-  | { status: "error"; message: string };
-
 type LiveState =
+  // expiresAt null = 만료 없음
   | { status: "idle" }
   | { status: "busy" }
   | { status: "done"; url: string; expiresAt: string | null }
@@ -86,9 +79,7 @@ function takeSnapshot(): PageSnapshot | null {
 
 export function PageShareDialog({ onClose }: { onClose: () => void }) {
   const [pageTitle] = useState(readPageTitle);
-  const [expiryDays, setExpiryDays] = useState<ShareExpiryDays>(DEFAULT_SHARE_EXPIRY_DAYS);
   const [format, setFormat] = useState<PdfFormat>("a4");
-  const [link, setLink] = useState<LinkState>({ status: "idle" });
   const [pdf, setPdf] = useState<PdfState>({ status: "idle" });
   const [live, setLive] = useState<LiveState>({ status: "idle" });
   const [liveLocked, setLiveLocked] = useState<LiveMenuKey[]>([]);
@@ -97,8 +88,6 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
   const [liveCopied, setLiveCopied] = useState(false);
   const liveInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const linkInputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
 
   const { attachPanel, handleProps } = useDraggableDialog();
@@ -130,57 +119,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const busy = link.status === "busy" || pdf.status === "busy" || live.status === "busy";
-
-  const createLink = async () => {
-    if (busy) return;
-    setNotice(null);
-    setLink({ status: "busy" });
-    await nextFrame();
-    const snapshot = takeSnapshot();
-    if (!snapshot) {
-      setLink({ status: "error", message: "화면을 읽지 못했어요. 페이지를 새로고침한 뒤 다시 시도해주세요." });
-      return;
-    }
-    try {
-      const response = await fetch("/api/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...snapshot, expiresInDays: expiryDays }),
-      });
-      if (!response.ok) {
-        setLink({ status: "error", message: await errorMessageOf(response, "링크를 만들지 못했어요. 잠시 후 다시 시도해주세요.") });
-        return;
-      }
-      const data = (await response.json()) as { token: string; expiresAt: string | null };
-      setLink({ status: "done", url: `${window.location.origin}/s/${data.token}`, expiresAt: data.expiresAt });
-    } catch {
-      setLink({ status: "error", message: "인터넷 연결을 확인한 뒤 다시 시도해주세요." });
-    }
-  };
-
-  const copyLink = async () => {
-    if (link.status !== "done") return;
-    try {
-      await navigator.clipboard.writeText(link.url);
-      setCopied(true);
-      setNotice("링크를 복사했어요. 카카오톡 등에 붙여넣어 보내세요.");
-    } catch {
-      // 클립보드 권한이 없으면 직접 복사할 수 있게 선택해 둔다
-      linkInputRef.current?.select();
-      setNotice("링크를 길게 눌러 복사해주세요.");
-    }
-  };
-
-  const shareLink = async () => {
-    if (link.status !== "done") return;
-    try {
-      await navigator.share({ title: `${pageTitle} · 강사 일지`, url: link.url });
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
-      await copyLink();
-    }
-  };
+  const busy = pdf.status === "busy" || live.status === "busy";
 
   const createLive = async () => {
     if (busy) return;
@@ -313,82 +252,11 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
           이 페이지 공유
         </div>
         <p className="secondary-text mt-1 text-[#6b6b74]">
-          <span className="font-medium text-[#33333b]">{pageTitle}</span> 화면을 지금 보이는 그대로 공유해요.
-          접힌 내용은 펼친 뒤 공유하면 함께 담겨요.
+          <span className="font-medium text-[#33333b]">{pageTitle}</span> 화면을 둘러보기 링크나 PDF로 공유해요.
         </p>
 
-        {/* 1) 보기 전용 링크 */}
-        <section className="mt-4 rounded-2xl border border-[#ececf0] bg-[#fafafb] p-4" aria-label="보기 전용 링크">
-          <div className="flex items-center gap-2 text-base font-semibold text-[#232327]">
-            <Link2 className="h-4 w-4 text-[#6d5aa8]" aria-hidden />
-            보기 전용 링크
-          </div>
-          <p className="caption-text mt-1 text-[#8a8a93]">
-            지금 이 화면 그대로 굳혀서 보여줘요. 링크를 가진 누구나 로그인 없이 볼 수 있고, 수정할 수 없어요.
-          </p>
-
-          {link.status === "done" ? (
-            <div className="mt-3">
-              <input
-                ref={linkInputRef}
-                readOnly
-                value={link.url}
-                aria-label="공유 링크"
-                onFocus={(event) => event.currentTarget.select()}
-                className="h-10 w-full rounded-xl border border-[#dcdce2] bg-white px-3 font-mono text-sm text-[#33333b] outline-none"
-              />
-              <div className="mt-2 flex gap-2">
-                <Button type="button" variant="outline" size="sm" className="flex-1" onClick={copyLink}>
-                  {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-                  {copied ? "복사됨" : "링크 복사"}
-                </Button>
-                {typeof navigator !== "undefined" && typeof navigator.share === "function" ? (
-                  <Button type="button" size="sm" className="flex-1" onClick={shareLink}>
-                    <Share2 className="h-4 w-4" aria-hidden />
-                    링크 보내기
-                  </Button>
-                ) : null}
-              </div>
-              <p className="caption-text mt-2 text-[#8a8a93]">
-                {link.expiresAt ? `${expiryFormatter.format(new Date(link.expiresAt))}까지 열려요` : "만료 없이 계속 열려요"} · 설정
-                &gt; 공유한 링크에서 언제든 해제할 수 있어요.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="caption-text shrink-0 text-[#6b6b74]">공개 기간</span>
-                <div className="flex flex-1 gap-1 rounded-xl bg-[#ececf0] p-1" role="radiogroup" aria-label="공개 기간">
-                  {SHARE_EXPIRY_OPTIONS.map((days) => (
-                    <button
-                      key={days ?? "never"}
-                      type="button"
-                      role="radio"
-                      aria-checked={expiryDays === days}
-                      disabled={busy}
-                      onClick={() => setExpiryDays(days)}
-                      className={segmentClass(expiryDays === days)}
-                    >
-                      {shareExpiryLabel(days)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <Button type="button" className="mt-3 w-full" disabled={busy} onClick={createLink}>
-                {link.status === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
-                {link.status === "busy" ? "링크 만드는 중…" : "링크 만들기"}
-              </Button>
-            </>
-          )}
-          {link.status === "error" ? (
-            <p role="alert" className="mt-2 rounded-xl border border-[#f0d9d5] bg-[#fff9f7] px-3 py-2 text-sm text-[#7f5d57]">
-              {link.message}
-            </p>
-          ) : null}
-        </section>
-
-        {/* 2) 앱 둘러보기 링크 (실시간 · 읽기 전용) */}
-        <section className="mt-3 rounded-2xl border border-[#ececf0] bg-[#fafafb] p-4" aria-label="앱 둘러보기 링크">
+        {/* 1) 앱 둘러보기 링크 (실시간 · 읽기 전용) */}
+        <section className="mt-4 rounded-2xl border border-[#ececf0] bg-[#fafafb] p-4" aria-label="앱 둘러보기 링크">
           <div className="flex items-center gap-2 text-base font-semibold text-[#232327]">
             <Compass className="h-4 w-4 text-[#6d5aa8]" aria-hidden />
             앱 둘러보기 링크
@@ -476,7 +344,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                 학생 이름·연락처·기록이 보일 수 있어요. 보여주고 싶지 않은 메뉴는 잠가주세요. 학원 정보의 비밀번호도 그대로
                 보여요.
               </p>
-              <Button type="button" variant="outline" className="mt-3 w-full" disabled={busy} onClick={createLive}>
+              <Button type="button" className="mt-3 w-full" disabled={busy} onClick={createLive}>
                 {live.status === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Compass className="h-4 w-4" aria-hidden />}
                 {live.status === "busy" ? "링크 만드는 중…" : "둘러보기 링크 만들기"}
               </Button>
@@ -489,7 +357,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
           ) : null}
         </section>
 
-        {/* 3) PDF 파일 */}
+        {/* 2) PDF 파일 */}
         <section className="mt-3 rounded-2xl border border-[#ececf0] bg-[#fafafb] p-4" aria-label="PDF 파일">
           <div className="flex items-center gap-2 text-base font-semibold text-[#232327]">
             <Download className="h-4 w-4 text-[#6d5aa8]" aria-hidden />
@@ -515,7 +383,9 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
               </button>
             ))}
           </div>
-          <p className="caption-text mt-1.5 text-[#8a8a93]">{PDF_FORMAT_HINTS[format]}</p>
+          <p className="caption-text mt-1.5 text-[#8a8a93]">
+            {PDF_FORMAT_HINTS[format]} · 지금 보이는 화면 그대로 담겨요 (접힌 내용은 펼친 뒤 만들면 함께 담겨요)
+          </p>
 
           {pdf.status === "done" ? (
             <div className="mt-3">

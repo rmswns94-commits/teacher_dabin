@@ -10,7 +10,7 @@ import { isBlockedForViewer } from "@/lib/supabase/server";
 export async function getMonthRedDatesAction(month: string): Promise<string[]> {
   const safeMonth = parseMonthParam(month, "");
 
-  // 보기 전용 링크에서 시험 대비 메뉴를 잠갔으면 읽지 않는다
+  // 앱 둘러보기 링크에서 시험 대비 메뉴를 잠갔으면 읽지 않는다
   if (!safeMonth || (await isBlockedForViewer("exams"))) {
     return [];
   }
