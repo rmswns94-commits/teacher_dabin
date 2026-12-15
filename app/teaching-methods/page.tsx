@@ -6,6 +6,7 @@ import {
   TEACHING_METHODS_MIGRATION_MESSAGE,
   getTeachingMethodsOverview,
 } from "@/lib/supabase/queries/teaching-methods";
+import { getViewerSession } from "@/lib/supabase/server";
 import { resolveNotebookView } from "@/lib/teaching-methods/notebooks";
 
 // 수업 방식 — 노션에 적어 두던 교재 수업 방식·프로그램 사용법·업무 매뉴얼을
@@ -17,7 +18,10 @@ export default async function TeachingMethodsPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const view = resolveNotebookView("methods", (await searchParams).view);
-  const result = await getTeachingMethodsOverview("methods", { full: view === "read" });
+  const [result, viewer] = await Promise.all([
+    getTeachingMethodsOverview("methods", { full: view === "read" }),
+    getViewerSession(),
+  ]);
 
   return (
     <AppShell>
@@ -36,6 +40,7 @@ export default async function TeachingMethodsPage({
               pages={result.pages}
               imageUrls={result.imageUrls}
               workspaceId={result.workspaceId}
+              readOnly={Boolean(viewer)}
             />
           ) : (
             <Card className="p-6 text-sm leading-6 text-[#7f5d57]">

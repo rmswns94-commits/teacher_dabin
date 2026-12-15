@@ -526,12 +526,22 @@ function PageCard({
 function EmptyStart({
   notebook,
   workspaceId,
+  readOnly,
   onNewSection,
 }: {
   notebook: NotebookKey;
   workspaceId: string | null;
+  readOnly: boolean;
   onNewSection: () => void;
 }) {
+  // 앱 둘러보기 링크(보기 전용) — 처음 설정용 버튼(노션 가져오기·구역 만들기)은 보여주지 않는다
+  if (readOnly) {
+    return (
+      <Card className="p-6 sm:p-8">
+        <h2 className="card-title text-[#232327]">아직 {notebooks[notebook].label} 페이지가 없어요</h2>
+      </Card>
+    );
+  }
   if (notebook !== "methods") {
     return (
       <Card className="p-6 sm:p-8">
@@ -817,6 +827,7 @@ export function TeachingMethodsBoard({
   pages: serverPages,
   imageUrls,
   workspaceId,
+  readOnly = false,
   extraNav = [],
 }: {
   notebook: NotebookKey;
@@ -825,6 +836,8 @@ export function TeachingMethodsBoard({
   pages: TeachingPageSummary[];
   imageUrls: Record<string, string>;
   workspaceId: string | null;
+  // 앱 둘러보기 링크로 보는 중 (쓰기는 서버·DB가 막는다 — 여기서는 처음 설정용 화면만 숨긴다)
+  readOnly?: boolean;
   // 구역 칩 옆에 붙일 같은 화면의 다른 영역 (예: 교육 철학의 "마음에 남은 문장 ♥")
   extraNav?: { href: string; label: string }[];
 }) {
@@ -903,7 +916,12 @@ export function TeachingMethodsBoard({
   if (sections.length === 0) {
     return (
       <>
-        <EmptyStart notebook={notebook} workspaceId={workspaceId} onNewSection={() => setNewSectionOpen(true)} />
+        <EmptyStart
+          notebook={notebook}
+          workspaceId={workspaceId}
+          readOnly={readOnly}
+          onNewSection={() => setNewSectionOpen(true)}
+        />
         {newSectionDialog}
       </>
     );

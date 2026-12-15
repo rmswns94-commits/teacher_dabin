@@ -12,6 +12,7 @@ import {
   TEACHING_METHODS_MIGRATION_MESSAGE,
   getTeachingMethodsOverview,
 } from "@/lib/supabase/queries/teaching-methods";
+import { getViewerSession } from "@/lib/supabase/server";
 import { resolveNotebookView } from "@/lib/teaching-methods/notebooks";
 import {
   prettyWordCategoryLabels,
@@ -30,10 +31,13 @@ export default async function PhilosophyPage({
   // 교육 철학 본문은 노트 엔진(구역 > 페이지 > 블록)이 그린다. 기본은 펼쳐 읽기.
   const view = resolveNotebookView("philosophy", params.view);
 
-  const [words, notebook] = await Promise.all([
+  const [words, notebook, viewer] = await Promise.all([
     getCurrentUserPrettyWords(),
     getTeachingMethodsOverview("philosophy", { full: view === "read" }),
+    getViewerSession(),
   ]);
+  // 앱 둘러보기 링크(보기 전용)로 보는 중 — 옮기기 안내 같은 설정용 화면은 숨긴다
+  const readOnly = Boolean(viewer);
   // 요청마다 서버에서 한 번만 고르므로 페이지 내 상태 변화에 영향받지 않는다.
   const heroIndex = pickRandomHeroIndex(words.length);
 
@@ -81,11 +85,12 @@ export default async function PhilosophyPage({
               pages={notebook.pages}
               imageUrls={notebook.imageUrls}
               workspaceId={notebook.workspaceId}
+              readOnly={readOnly}
               extraNav={[{ href: "#my-words", label: "마음에 남은 문장 ♥" }]}
             />
           ) : (
             <>
-              {notebook.status === "ok" ? (
+              {readOnly ? null : notebook.status === "ok" ? (
                 <PhilosophyImportBanner />
               ) : notebook.status === "missing-table" ? (
                 <p className="mb-6 rounded-2xl bg-[#f7f7f9] px-4 py-3 text-sm leading-6 text-[#6b6b74]">
