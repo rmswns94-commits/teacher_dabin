@@ -3,9 +3,11 @@
 import { ChevronRight, ExternalLink, ImageOff, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { FileAttachment } from "@/components/teaching-methods/file-card";
 import { InlineText } from "@/components/teaching-methods/inline-text";
 import { calloutToneClass } from "@/components/teaching-methods/shared";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
+import { storedFileId } from "@/lib/teaching-methods/file-types";
 import { cn } from "@/lib/utils";
 import type { BlockOf, TeachingBlock } from "@/lib/validation/teaching-methods";
 
@@ -13,6 +15,7 @@ import type { BlockOf, TeachingBlock } from "@/lib/validation/teaching-methods";
 // - 번호 목록은 이어지는 번호를 매기고, 사이에 이미지(단계별 스크린샷)가 끼어도 번호가 이어진다.
 // - 반쪽 너비 이미지가 연달아 있으면 두 장씩 나란히 놓는다 (폰 화면 스크린샷).
 // - 이미지를 누르면 크게 본다.
+// - 첨부 파일은 카드로 — [열기] [다운로드] (filesHref가 있을 때).
 
 export function headingAnchorId(blockId: string) {
   return `tm-h-${blockId}`;
@@ -188,11 +191,14 @@ function hostOf(url: string) {
 export function BlockList({
   blocks,
   imageUrls,
+  filesHref,
   onToggleTodo,
   onImageBroken,
 }: {
   blocks: TeachingBlock[];
   imageUrls: Record<string, string>;
+  // 이 페이지 첨부 파일 주소의 앞부분 ("/teaching-methods/{페이지 id}/files") — 뒤에 /{파일 id}
+  filesHref?: string;
   // 보기 화면에서 체크리스트를 바로 체크 (없으면 읽기 전용)
   onToggleTodo?: (blockId: string, checked: boolean) => void;
   // signed URL이 만료돼 이미지가 깨지면 새로 받아 온다
@@ -302,6 +308,10 @@ export function BlockList({
       case "image":
         return (
           <ImageFigure block={block} url={imageUrls[block.path]} onOpen={open} onBroken={onImageBroken} />
+        );
+      case "file":
+        return (
+          <FileAttachment block={block} href={filesHref ? `${filesHref}/${storedFileId(block.path)}` : null} />
         );
       case "link":
         return (

@@ -1,8 +1,11 @@
+import { fileDownloadName, storedFileId } from "@/lib/teaching-methods/file-types";
 import type { NotebookKey } from "@/lib/teaching-methods/notebooks";
 import { getActiveWorkspace } from "@/lib/supabase/queries/workspaces";
 import { createServerSupabaseClient, getServerUser } from "@/lib/supabase/server";
 import {
+  TEACHING_METHOD_FILE_BUCKET,
   TEACHING_METHOD_IMAGE_BUCKET,
+  blockFilePaths,
   blockImagePaths,
   pagePreview,
   parseStoredBlocks,
@@ -15,7 +18,9 @@ import {
 // - 구역의 notebook 값으로 메뉴를 나눈다 (20261217000001_add_teaching_notebooks.sql). 페이지는 구역을 따라간다.
 // - 현재 학원으로의 격리와 소유 확인은 RLS가 강제한다 (supabase/migrations/20261216000002_create_teaching_methods.sql).
 // - 이미지는 비공개 bucket에 {학원 id}/{파일} 로 있고, 화면에는 1시간짜리 signed URL로만 내려준다.
-// - 페이지 저장/삭제 때 더 이상 쓰지 않는 이미지 파일은 같이 지운다.
+// - 첨부 파일은 비공개 bucket teaching-method-files에 같은 경로 규칙으로 있고, 앱 주소(/…/{페이지}/files/{파일})를
+//   열 때마다 그 자리에서 signed URL을 만든다 (getTeachingFileUrl).
+// - 페이지 저장/삭제 때 더 이상 쓰지 않는 이미지·첨부 파일은 같이 지운다.
 
 // 42P01/PGRST205: 테이블 없음 (20261216 미적용) · 42703/PGRST204: notebook 칸 없음 (20261217 미적용)
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "42703", "PGRST204"]);
@@ -45,6 +50,7 @@ export type TeachingPageSummary = {
   preview: string;
   blockCount: number;
   imageCount: number;
+  fileCount: number;
   coverUrl: string | null;
   // 펼쳐 읽기 화면일 때만 채운다 (카드 화면은 미리보기 글만 필요)
   blocks: TeachingBlock[] | null;
@@ -125,16 +131,34 @@ async function signImageUrls(supabase: Supabase, paths: string[]) {
 }
 
 // 지금 학원 폴더 안의 파일만 지운다. 실패해도 저장 자체는 성공으로 둔다 (남은 파일은 용량만 차지).
-async function removeImages(supabase: Supabase, paths: string[]) {
+async function removeStoredFiles(supabase: Supabase, bucket: string, paths: string[]) {
   const workspace = await getActiveWorkspace();
   const targets = [...new Set(paths)].filter((path) => workspace && path.startsWith(`${workspace.id}/`));
   if (targets.length === 0) {
     return;
   }
-  const { error } = await supabase.storage.from(TEACHING_METHOD_IMAGE_BUCKET).remove(targets);
+  const { error } = await supabase.storage.from(bucket).remove(targets);
   if (error) {
-    console.error("removeImages error", { message: error.message, count: targets.length });
+    console.error("removeStoredFiles error", { bucket, message: error.message, count: targets.length });
   }
+}
+
+// 이전 블록에는 있었는데 남은 블록에는 없는 이미지·첨부 파일을 지운다
+async function removeDroppedUploads(supabase: Supabase, previous: TeachingBlock[], kept: TeachingBlock[]) {
+  const keptImages = new Set(blockImagePaths(kept));
+  const keptFiles = new Set(blockFilePaths(kept));
+  await Promise.all([
+    removeStoredFiles(
+      supabase,
+      TEACHING_METHOD_IMAGE_BUCKET,
+      blockImagePaths(previous).filter((path) => !keptImages.has(path)),
+    ),
+    removeStoredFiles(
+      supabase,
+      TEACHING_METHOD_FILE_BUCKET,
+      blockFilePaths(previous).filter((path) => !keptFiles.has(path)),
+    ),
+  ]);
 }
 
 /* ------------------------------------------------------------------ */
@@ -225,6 +249,7 @@ export async function getTeachingMethodsOverview(
         preview: pagePreview(blocks),
         blockCount: blocks.length,
         imageCount: blockImagePaths(blocks).length,
+        fileCount: blockFilePaths(blocks).length,
         coverUrl: cover ? (urls[cover] ?? null) : null,
         blocks: options.full ? blocks : null,
       };
@@ -298,6 +323,97 @@ export async function getTeachingMethodPage(
     sections,
     imageUrls: await signImageUrls(supabase, blockImagePaths(blocks)),
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* 첨부 파일 열기                                                        */
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export type TeachingFileUrlResult =
+  | { status: "ok"; url: string }
+  | { status: "not-found" }
+  | { status: "failed" };
+
+// 페이지의 첨부 파일 하나를 여는 signed URL — 앱 주소 /{노트}/{페이지 id}/files/{파일 id}에서 부른다.
+// - 페이지는 RLS로 읽는다 (로그인 사용자 = 현재 학원, 보기 링크 = 링크 주인의 학원).
+// - 그 페이지가 이 노트(수업 방식/교육 철학)의 구역에 있고, 블록에 그 파일이 있을 때만 만든다
+//   → 보기 링크에서 잠긴 노트의 파일을 다른 노트 주소로 우회해 열 수 없다.
+// - download면 원래 이름으로 저장되게 download=이름을 붙인다. supabase-js의 download 옵션은 한글 이름을
+//   두 번 인코딩해(%25ED…) 이름이 깨지므로 직접 붙인다 (Storage가 filename*=UTF-8''로 내려 준다).
+export async function getTeachingFileUrl(
+  pageId: string,
+  fileId: string,
+  notebook: NotebookKey,
+  options: { download: boolean },
+): Promise<TeachingFileUrlResult> {
+  if (!UUID_RE.test(pageId) || !UUID_RE.test(fileId)) {
+    return { status: "not-found" };
+  }
+
+  const { supabase, user } = await getContext();
+  if (!supabase || !user) {
+    return { status: "not-found" };
+  }
+
+  const { data: page, error: pageError } = await supabase
+    .from("teaching_method_pages")
+    .select("section_id, blocks")
+    .eq("id", pageId)
+    .maybeSingle();
+  if (pageError) {
+    if (isMissingTable(pageError) || pageError.code === "22P02") {
+      return { status: "not-found" };
+    }
+    console.error("getTeachingFileUrl page error", { code: pageError.code });
+    return { status: "failed" };
+  }
+  if (!page) {
+    return { status: "not-found" };
+  }
+
+  const row = page as { section_id: string; blocks: unknown };
+  const { data: section, error: sectionError } = await supabase
+    .from("teaching_method_sections")
+    .select("id")
+    .eq("id", row.section_id)
+    .eq("notebook", notebook)
+    .maybeSingle();
+  if (sectionError) {
+    if (isMissingTable(sectionError)) {
+      return { status: "not-found" };
+    }
+    console.error("getTeachingFileUrl section error", { code: sectionError.code });
+    return { status: "failed" };
+  }
+  if (!section) {
+    return { status: "not-found" };
+  }
+
+  const block = parseStoredBlocks(row.blocks).find(
+    (item): item is Extract<TeachingBlock, { type: "file" }> =>
+      item.type === "file" && storedFileId(item.path) === fileId,
+  );
+  if (!block) {
+    return { status: "not-found" };
+  }
+
+  const { data, error } = await supabase.storage
+    .from(TEACHING_METHOD_FILE_BUCKET)
+    .createSignedUrl(block.path, SIGNED_URL_SECONDS);
+  if (error || !data?.signedUrl) {
+    // 파일이 지워졌거나(Object not found) bucket이 아직 없음
+    if (error && /not.?found/i.test(error.message)) {
+      return { status: "not-found" };
+    }
+    console.error("getTeachingFileUrl sign error", { message: error?.message });
+    return { status: "failed" };
+  }
+
+  const url = options.download
+    ? `${data.signedUrl}${data.signedUrl.includes("?") ? "&" : "?"}download=${encodeURIComponent(fileDownloadName(block.name, block.path))}`
+    : data.signedUrl;
+  return { status: "ok", url };
 }
 
 /* ------------------------------------------------------------------ */
@@ -466,12 +582,8 @@ export async function updatePage(pageId: string, input: PageInput) {
     fail(error, "updatePage error", "페이지를 저장하지 못했어요. 다시 시도해주세요.");
   }
 
-  // 이번 저장으로 빠진 이미지 파일 정리
-  const kept = new Set(blockImagePaths(input.blocks));
-  await removeImages(
-    supabase,
-    blockImagePaths(previous).filter((path) => !kept.has(path)),
-  );
+  // 이번 저장으로 빠진 이미지·첨부 파일 정리
+  await removeDroppedUploads(supabase, previous, input.blocks);
 }
 
 export async function movePageToSection(pageId: string, sectionId: string) {
@@ -530,7 +642,7 @@ export async function deletePage(pageId: string) {
     fail(error, "deletePage error", "페이지를 지우지 못했어요. 다시 시도해주세요.");
   }
 
-  await removeImages(supabase, blockImagePaths(previous));
+  await removeDroppedUploads(supabase, previous, []);
 }
 
 // 보기 화면에서 체크리스트 칸만 바로 바꾼다 (편집 모드 없이)

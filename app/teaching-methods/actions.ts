@@ -27,6 +27,7 @@ import {
 } from "@/lib/supabase/queries/teaching-methods";
 import {
   TM_IMAGE_PATH_RE,
+  blockFilePaths,
   blockImagePaths,
   pageInputSchema,
   pageTemplateKeys,
@@ -58,15 +59,20 @@ function revalidate() {
   }
 }
 
-// 이미지 경로는 지금 학원 폴더의 것만 받는다 (다른 학원 파일을 가리키는 블록 방지)
+// 이미지·첨부 파일 경로는 지금 학원 폴더의 것만 받는다 (다른 학원 파일을 가리키는 블록 방지)
 async function checkImagePaths(input: PageInput) {
-  const paths = blockImagePaths(input.blocks);
-  if (paths.length === 0) {
+  const images = blockImagePaths(input.blocks);
+  const files = blockFilePaths(input.blocks);
+  if (images.length === 0 && files.length === 0) {
     return null;
   }
   const workspace = await getActiveWorkspace();
-  if (!workspace || paths.some((path) => !path.startsWith(`${workspace.id}/`))) {
+  const outside = (paths: string[]) => !workspace || paths.some((path) => !path.startsWith(`${workspace.id}/`));
+  if (outside(images)) {
     return "이미지를 다시 올려주세요. (현재 학원의 이미지가 아니에요)";
+  }
+  if (outside(files)) {
+    return "파일을 다시 올려주세요. (현재 학원의 파일이 아니에요)";
   }
   return null;
 }

@@ -8,6 +8,7 @@ import {
   FolderPlus,
   ImageIcon,
   ListOrdered,
+  Paperclip,
   Pencil,
   Plus,
   SquarePen,
@@ -475,6 +476,11 @@ function PageCard({
               <ImageIcon className="h-3.5 w-3.5" aria-hidden /> {page.imageCount}
             </span>
           ) : null}
+          {page.fileCount > 0 ? (
+            <span className="inline-flex items-center gap-1" title="첨부 파일">
+              <Paperclip className="h-3.5 w-3.5" aria-hidden /> {page.fileCount}
+            </span>
+          ) : null}
           <span>{formatUpdatedAt(page.updatedAt)} 수정</span>
         </div>
       </div>
@@ -781,7 +787,13 @@ function ReadPage({
         </div>
       ) : null}
       {blocks.length > 0 ? (
-        <BlockList blocks={blocks} imageUrls={imageUrls} onToggleTodo={toggleTodo} onImageBroken={onImageBroken} />
+        <BlockList
+          blocks={blocks}
+          imageUrls={imageUrls}
+          filesHref={`${basePath}/${page.id}/files`}
+          onToggleTodo={toggleTodo}
+          onImageBroken={onImageBroken}
+        />
       ) : (
         <p className="text-sm text-[#b4b4bc]">아직 내용이 없어요. ✏️ 를 눌러 적어 보세요.</p>
       )}

@@ -8,6 +8,7 @@ import {
   Highlighter,
   ImagePlus,
   MoreVertical,
+  Paperclip,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -17,11 +18,19 @@ import {
   useRef,
   useState,
   type ClipboardEvent,
+  type DragEvent,
   type KeyboardEvent,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
 
+import { FileBadge } from "@/components/teaching-methods/file-card";
+import {
+  FILE_TYPES_HINT,
+  checkUploadableFile,
+  uploadTeachingFile,
+  type UploadedFile,
+} from "@/components/teaching-methods/file-upload";
 import { uploadTeachingImage, type UploadedImage } from "@/components/teaching-methods/image-upload";
 import { numberedIndexes } from "@/components/teaching-methods/block-view";
 import {
@@ -30,9 +39,17 @@ import {
   iconButtonClass,
   inputClass,
 } from "@/components/teaching-methods/shared";
+import {
+  TM_FILE_ACCEPT,
+  TM_FILE_MAX_BYTES,
+  fileKindMeta,
+  fileKindOfPath,
+  formatFileSize,
+} from "@/lib/teaching-methods/file-types";
 import { cn } from "@/lib/utils";
 import {
   TM_CELL_MAX,
+  TM_FILE_NAME_MAX,
   TM_SHORT_MAX,
   TM_TABLE_MAX_COLS,
   TM_TABLE_MAX_ROWS,
@@ -45,6 +62,7 @@ import {
   emptyBlock,
   newBlockId,
   type BlockOf,
+  type EmptyBlockType,
   type TeachingBlock,
   type TeachingBlockType,
 } from "@/lib/validation/teaching-methods";
@@ -55,9 +73,11 @@ import {
 // - 빈 본문 블록에 "- ", "1. ", "[] ", "# ", "> " 를 치면 그 종류로 바뀐다
 // - 글 일부를 선택하고 [굵게]/[강조]를 누르면 **…** / ==…== 로 감싼다
 // - 스크린샷을 붙여넣기(⌘V)하면 그 자리에 이미지 블록이 생긴다
+// - [파일]·끌어놓기·붙여넣기로 한글·워드·엑셀 등을 첨부 파일 블록으로 올린다 (끌어놓은 사진은 이미지 블록)
 
 type Field = "text" | "title";
-type TextKind = Exclude<TeachingBlockType, "image">;
+type TextKind = EmptyBlockType;
+type FileUpload = { key: string; name: string; ratio: number };
 
 const LIST_TYPES = new Set<TeachingBlockType>(["bulleted", "numbered", "todo"]);
 const CONVERTIBLE: TextKind[] = ["text", "heading", "bulleted", "numbered", "todo", "callout", "toggle", "quote"];
@@ -277,6 +297,8 @@ export function BlockEditor({
   imageUrls,
   workspaceId,
   onImageUploaded,
+  onFileUploaded,
+  onBusyChange,
 }: {
   blocks: TeachingBlock[];
   // 함수형 갱신만 받는다 — 이미지 업로드처럼 기다리는 동안 고친 내용을 덮어쓰지 않게
@@ -285,19 +307,31 @@ export function BlockEditor({
   workspaceId: string | null;
   // 부모가 이번 편집에서 올린 파일(취소 시 정리)과 미리보기 주소를 기억한다
   onImageUploaded: (image: UploadedImage) => void;
+  onFileUploaded: (file: UploadedFile) => void;
+  // 올리는 중에는 부모가 [저장]을 막는다 (다 올라가기 전에 저장하면 파일이 빠진다)
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const [addAt, setAddAt] = useState<number | "end" | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [uploading, setUploading] = useState(0);
+  const [fileUploads, setFileUploads] = useState<FileUpload[]>([]);
   const [uploadError, setUploadError] = useState("");
+  const [dragging, setDragging] = useState(false);
 
   // 입력칸은 data-field="{블록 id}:{칸}" 로 찾는다 (렌더 중에 ref를 만지지 않게)
   const container = useRef<HTMLDivElement | null>(null);
   const pendingFocus = useRef<{ id: string; field: Field; atStart?: boolean } | null>(null);
   const lastFocus = useRef<{ id: string; field: Field } | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
+  const attachInput = useRef<HTMLInputElement | null>(null);
   const insertImagesAt = useRef<number>(0);
+  const insertFilesAt = useRef<number>(0);
   const numbers = numberedIndexes(blocks);
+  const busy = uploading > 0 || fileUploads.length > 0;
+
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
 
   // 새로 만든 블록으로 커서 옮기기 (state 대신 ref — 렌더 후 한 번만)
   useEffect(() => {
@@ -366,6 +400,11 @@ export function BlockEditor({
       fileInput.current?.click();
       return;
     }
+    if (type === "file") {
+      insertFilesAt.current = index;
+      attachInput.current?.click();
+      return;
+    }
     const block = emptyBlock(type);
     const focusField: Field | undefined =
       type === "divider" || type === "table" || type === "link" ? undefined : type === "toggle" ? "title" : "text";
@@ -402,6 +441,50 @@ export function BlockEditor({
     if (created.length > 0) {
       insertAt(index, created);
     }
+  };
+
+  // 첨부 파일 올리기 — 하나씩 차례로 (진행률 표시), 다 끝나면 그 자리에 블록으로 넣는다
+  const uploadAttachments = async (files: File[], index: number) => {
+    if (files.length === 0) return;
+    if (!workspaceId) {
+      setUploadError("현재 학원을 찾지 못해 파일을 올릴 수 없어요. 새로고침 후 다시 시도해주세요.");
+      return;
+    }
+    const problems = files.map(checkUploadableFile).filter((problem): problem is string => Boolean(problem));
+    const accepted = files.filter((file) => !checkUploadableFile(file));
+    setUploadError(problems.join("\n"));
+    if (accepted.length === 0) return;
+
+    const queue = accepted.map((file) => ({ file, key: newBlockId() }));
+    setFileUploads((prev) => [...prev, ...queue.map(({ file, key }) => ({ key, name: file.name, ratio: 0 }))]);
+    const created: TeachingBlock[] = [];
+    const failures: string[] = [];
+    for (const { file, key } of queue) {
+      try {
+        const uploaded = await uploadTeachingFile(file, workspaceId, (ratio) =>
+          setFileUploads((prev) => prev.map((item) => (item.key === key ? { ...item, ratio } : item))),
+        );
+        onFileUploaded(uploaded);
+        created.push({ id: newBlockId(), type: "file", path: uploaded.path, name: uploaded.name, size: uploaded.size });
+      } catch (error) {
+        failures.push(error instanceof Error ? error.message : `"${file.name}"을(를) 올리지 못했어요.`);
+      }
+      setFileUploads((prev) => prev.filter((item) => item.key !== key));
+    }
+    if (failures.length > 0) {
+      setUploadError([...problems, ...failures].join("\n"));
+    }
+    if (created.length > 0) {
+      insertAt(index, created);
+    }
+  };
+
+  // 끌어놓기·붙여넣기: 사진은 이미지 블록, 나머지는 첨부 파일 블록
+  const routeFiles = (files: File[], index: number) => {
+    const images = files.filter((file) => /^image\/(?:png|jpe?g|gif|webp)$/.test(file.type));
+    const others = files.filter((file) => !images.includes(file));
+    if (images.length > 0) void uploadFiles(images, index);
+    if (others.length > 0) void uploadAttachments(others, index);
   };
 
   // 선택한 글을 **…** / ==…== 로 감싸기 (마지막으로 커서가 있던 칸)
@@ -695,6 +778,27 @@ export function BlockEditor({
           </div>
         );
       }
+      case "file": {
+        const meta = fileKindMeta[fileKindOfPath(block.path)];
+        return (
+          <div className="flex items-center gap-3 rounded-xl border border-[#e6e6ea] bg-white px-3 py-2.5">
+            <FileBadge path={block.path} />
+            <div className="min-w-0 flex-1">
+              <input
+                value={block.name}
+                onChange={(event) => setAt(index, { ...block, name: event.target.value })}
+                maxLength={TM_FILE_NAME_MAX}
+                placeholder="파일 이름"
+                aria-label="파일 이름"
+                className={cn(inputClass, "py-1.5 text-sm")}
+              />
+              <div className="mt-1 text-xs text-[#8a8a93]">
+                {meta.label} · {formatFileSize(block.size)}
+              </div>
+            </div>
+          </div>
+        );
+      }
       case "link":
         return (
           <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr]">
@@ -724,17 +828,45 @@ export function BlockEditor({
   };
 
   const onPaste = (event: ClipboardEvent<HTMLDivElement>) => {
-    const files = [...event.clipboardData.files].filter((file) => file.type.startsWith("image/"));
+    const files = [...event.clipboardData.files];
     if (files.length === 0) return;
     event.preventDefault();
     const focusedIndex = lastFocus.current ? blocks.findIndex((block) => block.id === lastFocus.current?.id) : -1;
-    void uploadFiles(files, focusedIndex >= 0 ? focusedIndex + 1 : blocks.length);
+    routeFiles(files, focusedIndex >= 0 ? focusedIndex + 1 : blocks.length);
+  };
+
+  const hasFiles = (event: DragEvent<HTMLDivElement>) => [...event.dataTransfer.types].includes("Files");
+
+  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(event)) return;
+    // 막지 않으면 브라우저가 파일을 열어 편집 화면을 떠난다
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setDragging(true);
+  };
+
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    setDragging(false);
+    const files = [...event.dataTransfer.files];
+    if (files.length === 0) return;
+    // 놓은 블록 바로 아래 (블록 밖이면 맨 끝)
+    const target = (event.target as HTMLElement).closest<HTMLElement>("[data-block-id]");
+    const targetIndex = target ? blocks.findIndex((block) => block.id === target.dataset.blockId) : -1;
+    routeFiles(files, targetIndex >= 0 ? targetIndex + 1 : blocks.length);
   };
 
   return (
     <div
       ref={container}
       onPaste={onPaste}
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={onDrop}
+      className={cn("rounded-xl transition", dragging && "bg-[#f4f6fb] outline-dashed outline-2 outline-offset-4 outline-[#9db3dc]")}
       // 마지막으로 커서가 있던 칸 (서식 버튼·붙여넣기 위치용)
       onFocusCapture={(event) => {
         const key = (event.target as HTMLElement).dataset?.field;
@@ -772,8 +904,18 @@ export function BlockEditor({
         >
           <ImagePlus className="h-3.5 w-3.5" aria-hidden /> 이미지
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            insertFilesAt.current = blocks.length;
+            attachInput.current?.click();
+          }}
+          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm text-[#33333b] transition hover:bg-[#f4f4f6]"
+        >
+          <Paperclip className="h-3.5 w-3.5" aria-hidden /> 파일
+        </button>
         <span className="ml-auto hidden text-xs text-[#9a9aa3] md:inline">
-          <code>- </code> 목록 · <code>1. </code> 번호 · <code>[] </code> 체크 · <code># </code> 제목 · 스크린샷 붙여넣기 가능
+          <code>- </code> 목록 · <code>1. </code> 번호 · <code>[] </code> 체크 · <code># </code> 제목 · 스크린샷 붙여넣기 · 파일 끌어놓기
         </span>
       </div>
 
@@ -781,6 +923,7 @@ export function BlockEditor({
         {blocks.map((block, index) => (
           <div
             key={block.id}
+            data-block-id={block.id}
             className="group relative flex items-start gap-1 rounded-xl border border-transparent px-1 py-1 transition focus-within:border-[#e6e6ea] focus-within:bg-[#fcfcfd] hover:border-[#f0f0f3]"
           >
             <div className="relative flex shrink-0 items-center pt-0.5 opacity-60 transition group-focus-within:opacity-100 group-hover:opacity-100">
@@ -893,8 +1036,36 @@ export function BlockEditor({
           <AddMenu placement="above" onPick={(type) => pickType(blocks.length, type)} onClose={() => setAddAt(null)} />
         ) : null}
         {uploading > 0 ? <span className="text-sm text-[#6b6b74]">이미지 올리는 중… ({uploading}장 남음)</span> : null}
-        {uploadError ? <span className="text-sm text-[#a2564d]">{uploadError}</span> : null}
       </div>
+
+      {fileUploads.length > 0 ? (
+        <ul className="mt-3 space-y-2" aria-label="올리는 중인 파일">
+          {fileUploads.map((item) => (
+            <li key={item.key} className="rounded-xl border border-[#ececf0] bg-white px-3 py-2">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate text-[#33333b]">{item.name}</span>
+                <span className="shrink-0 tabular-nums text-[#6b6b74]">
+                  {item.ratio > 0 ? `${Math.round(item.ratio * 100)}%` : "기다리는 중"}
+                </span>
+              </div>
+              <div
+                className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#ececf0]"
+                role="progressbar"
+                aria-label={`${item.name} 올리는 중`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(item.ratio * 100)}
+              >
+                <div className="h-full rounded-full bg-[#4c6ea8] transition-[width]" style={{ width: `${item.ratio * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {uploadError ? <p className="mt-2 whitespace-pre-line text-sm text-[#a2564d]">{uploadError}</p> : null}
+      <p className="mt-2 text-xs text-[#9a9aa3]">
+        📎 파일 첨부: {FILE_TYPES_HINT} · 한 파일 {formatFileSize(TM_FILE_MAX_BYTES)}까지
+      </p>
 
       <input
         ref={fileInput}
@@ -906,6 +1077,18 @@ export function BlockEditor({
           const files = [...(event.target.files ?? [])];
           event.target.value = "";
           void uploadFiles(files, insertImagesAt.current);
+        }}
+      />
+      <input
+        ref={attachInput}
+        type="file"
+        accept={TM_FILE_ACCEPT}
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = [...(event.target.files ?? [])];
+          event.target.value = "";
+          void uploadAttachments(files, insertFilesAt.current);
         }}
       />
     </div>

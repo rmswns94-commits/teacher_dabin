@@ -13,6 +13,7 @@ import {
 } from "@/app/teaching-methods/actions";
 import { BlockEditor } from "@/components/teaching-methods/block-editor";
 import { BlockList, headingAnchorId } from "@/components/teaching-methods/block-view";
+import { removeTeachingFiles, type UploadedFile } from "@/components/teaching-methods/file-upload";
 import { removeTeachingImages, type UploadedImage } from "@/components/teaching-methods/image-upload";
 import {
   ErrorNote,
@@ -34,13 +35,14 @@ import { notebooks, type NotebookKey } from "@/lib/teaching-methods/notebooks";
 import { cn } from "@/lib/utils";
 import {
   TM_PAGE_TITLE_MAX,
+  blockFilePaths,
   blockImagePaths,
   type TeachingBlock,
 } from "@/lib/validation/teaching-methods";
 import type { TeachingPageRecord, TeachingSectionRecord } from "@/lib/supabase/queries/teaching-methods";
 
 // 노트 페이지 하나 (수업 방식 · 교육 철학 공용) — 읽기 화면 ↔ [수정] 편집. 페이지 단위로 저장한다.
-// 편집은 사본으로 하고, 취소하면 이번 편집에서 올린 이미지 파일도 지운다.
+// 편집은 사본으로 하고, 취소하면 이번 편집에서 올린 이미지·첨부 파일도 지운다.
 
 type Draft = { title: string; icon: string; blocks: TeachingBlock[] };
 
@@ -73,6 +75,8 @@ export function TeachingMethodPageDetail({
   const [menuOpen, setMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const sessionUploads = useRef<string[]>([]);
+  const sessionFiles = useRef<string[]>([]);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
   const refreshedForBrokenImage = useRef(false);
 
   // 서버가 새로 그려 준 내용(저장 후 refresh, 다른 기기에서 수정)으로 보기 화면을 맞춘다
@@ -104,12 +108,21 @@ export function TeachingMethodPageDetail({
     setLocalUrls((prev) => ({ ...prev, [image.path]: image.previewUrl }));
   };
 
+  const onFileUploaded = (file: UploadedFile) => {
+    sessionFiles.current.push(file.path);
+  };
+
   // 이번 편집에서 올렸지만 최종 블록에 없는 파일 정리
   const cleanupUploads = (keptBlocks: TeachingBlock[]) => {
     const kept = new Set(blockImagePaths(keptBlocks));
     const orphans = sessionUploads.current.filter((path) => !kept.has(path));
     sessionUploads.current = [];
     void removeTeachingImages(orphans);
+
+    const keptFiles = new Set(blockFilePaths(keptBlocks));
+    const orphanFiles = sessionFiles.current.filter((path) => !keptFiles.has(path));
+    sessionFiles.current = [];
+    void removeTeachingFiles(orphanFiles);
   };
 
   const close = () => {
@@ -217,8 +230,8 @@ export function TeachingMethodPageDetail({
             <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={requestCancel}>
               취소
             </Button>
-            <Button type="button" size="sm" disabled={isPending || !isDirty} onClick={save}>
-              {isPending ? "저장 중..." : "저장"}
+            <Button type="button" size="sm" disabled={isPending || !isDirty || uploadingFiles} onClick={save}>
+              {isPending ? "저장 중..." : uploadingFiles ? "올리는 중..." : "저장"}
             </Button>
           </div>
         ) : (
@@ -317,6 +330,8 @@ export function TeachingMethodPageDetail({
               imageUrls={imageUrls}
               workspaceId={workspaceId}
               onImageUploaded={onImageUploaded}
+              onFileUploaded={onFileUploaded}
+              onBusyChange={setUploadingFiles}
             />
             <p className="mt-4 text-xs leading-5 text-[#8a8a93]">
               글 서식: <code>**굵게**</code> · <code>==빨간 강조==</code> · 주소(https://…)는 자동으로 링크가 돼요. 비어 있는
@@ -349,6 +364,7 @@ export function TeachingMethodPageDetail({
               <BlockList
                 blocks={saved.blocks}
                 imageUrls={imageUrls}
+                filesHref={`${basePath}/${page.id}/files`}
                 onToggleTodo={toggleTodo}
                 onImageBroken={() => {
                   // signed URL은 1시간 뒤 만료 — 한 번만 새로 받아 온다
@@ -372,8 +388,8 @@ export function TeachingMethodPageDetail({
           <Button type="button" variant="outline" disabled={isPending} onClick={requestCancel}>
             취소
           </Button>
-          <Button type="button" disabled={isPending || !isDirty} onClick={save}>
-            {isPending ? "저장 중..." : "저장"}
+          <Button type="button" disabled={isPending || !isDirty || uploadingFiles} onClick={save}>
+            {isPending ? "저장 중..." : uploadingFiles ? "파일 올리는 중..." : "저장"}
           </Button>
         </div>
       ) : null}
@@ -395,7 +411,7 @@ export function TeachingMethodPageDetail({
             <div className="w-full max-w-xs rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 text-center shadow-[0_22px_60px_rgba(60,48,90,0.3)]">
               <div className="card-title text-[#2a2323]">이 페이지를 지울까요?</div>
               <p className="mt-2 text-sm leading-5 text-[#655d5d]">
-                “{saved.title}”와 안에 넣은 이미지가 모두 지워져요. 되돌릴 수 없어요.
+                “{saved.title}”와 안에 넣은 이미지·파일이 모두 지워져요. 되돌릴 수 없어요.
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Button type="button" autoFocus disabled={isPending} onClick={() => setConfirmDelete(false)}>

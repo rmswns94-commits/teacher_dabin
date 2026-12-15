@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  TM_FILE_EXTENSIONS,
+  TM_FILE_MAX_BYTES,
+  fileKindMeta,
+  fileKindOfPath,
+} from "@/lib/teaching-methods/file-types";
+
 // 수업 방식(강사 기록 > 수업 방식) — 노션처럼 "구역 > 페이지 > 블록"으로 적는 매뉴얼.
 // 화면(편집기)과 서버 action이 같은 스키마를 쓴다 (supabase/migrations/20261216000002_create_teaching_methods.sql).
 // 입력 중에는 값을 다듬지 않는다 (한글 조합이 끊기지 않게) — trim·빈 블록 정리는 저장할 때 여기서 한다.
@@ -17,6 +24,13 @@ export const TM_CELL_MAX = 500;
 export const TEACHING_METHOD_IMAGE_BUCKET = "teaching-method-images";
 export const TM_IMAGE_PATH_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:webp|png|jpe?g|gif)$/;
+
+// 첨부 파일 bucket (migration 20261220000001과 같은 이름). 경로 = {학원 id}/{파일 id}.{확장자}
+export const TEACHING_METHOD_FILE_BUCKET = "teaching-method-files";
+export const TM_FILE_PATH_RE = new RegExp(
+  `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:${TM_FILE_EXTENSIONS.join("|")})$`,
+);
+export const TM_FILE_NAME_MAX = 200;
 
 export const calloutTones = ["gray", "yellow", "blue", "green", "pink", "purple"] as const;
 export type CalloutTone = (typeof calloutTones)[number];
@@ -89,6 +103,15 @@ export const imageBlockSchema = z.object({
   width: z.enum(imageWidths).default("full"),
 });
 
+// 첨부 파일: 파일은 Storage에, 원래 이름·크기는 블록에. 이름은 화면에서 고칠 수 있다 (다운로드 이름).
+export const fileBlockSchema = z.object({
+  id: blockId,
+  type: z.literal("file"),
+  path: z.string().regex(TM_FILE_PATH_RE, "파일을 다시 올려주세요."),
+  name: text(TM_FILE_NAME_MAX).default(""),
+  size: z.number().int().min(0).max(TM_FILE_MAX_BYTES),
+});
+
 export const linkBlockSchema = z.object({
   id: blockId,
   type: z.literal("link"),
@@ -108,6 +131,7 @@ export const teachingBlockSchema = z.discriminatedUnion("type", [
   dividerBlockSchema,
   tableBlockSchema,
   imageBlockSchema,
+  fileBlockSchema,
   linkBlockSchema,
 ]);
 
@@ -134,6 +158,7 @@ function isEmptyBlock(block: TeachingBlock) {
   switch (block.type) {
     case "divider":
     case "image":
+    case "file":
       return false;
     case "toggle":
       return !block.title && !block.text;
@@ -169,6 +194,12 @@ export const teachingBlocksSchema = z
           id,
           rows: block.rows.map((row) => [...row, ...Array(cols - row.length).fill("")]),
         });
+        continue;
+      }
+
+      if (block.type === "file") {
+        // 이름을 다 지웠으면 파일 종류로 ("한글 파일")
+        result.push({ ...block, id, name: block.name || `${fileKindMeta[fileKindOfPath(block.path)].label} 파일` });
         continue;
       }
 
@@ -223,6 +254,7 @@ export const blockTypeMeta: Record<
   toggle: { label: "토글", hint: "▸ 눌러서 펼치기", emoji: "▸" },
   table: { label: "표(시트)", hint: "칸과 줄", emoji: "📊" },
   image: { label: "이미지", hint: "사진·스크린샷", emoji: "🖼️" },
+  file: { label: "파일", hint: "한글·워드·엑셀·PDF", emoji: "📎" },
   link: { label: "링크", hint: "사이트 바로가기", emoji: "🔗" },
   divider: { label: "구분선", hint: "──", emoji: "➖" },
 };
@@ -239,6 +271,7 @@ export const blockTypeOrder: TeachingBlockType[] = [
   "quote",
   "table",
   "image",
+  "file",
   "link",
   "divider",
 ];
@@ -256,8 +289,11 @@ export function newBlockId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-// image는 파일을 올린 뒤에 만들어지므로 여기서 만들지 않는다
-export function emptyBlock(type: Exclude<TeachingBlockType, "image">, id = newBlockId()): TeachingBlock {
+// 파일을 올린 뒤에 만들어지는 블록(이미지·첨부 파일)은 여기서 만들지 않는다
+export type UploadBlockType = "image" | "file";
+export type EmptyBlockType = Exclude<TeachingBlockType, UploadBlockType>;
+
+export function emptyBlock(type: EmptyBlockType, id = newBlockId()): TeachingBlock {
   switch (type) {
     case "heading":
       return { id, type, level: 2, text: "" };
@@ -288,7 +324,7 @@ export function emptyBlock(type: Exclude<TeachingBlockType, "image">, id = newBl
 }
 
 // 블록 종류 바꾸기 — 글이 있는 블록끼리는 내용을 옮긴다
-export function convertBlock(block: TeachingBlock, type: Exclude<TeachingBlockType, "image">): TeachingBlock {
+export function convertBlock(block: TeachingBlock, type: EmptyBlockType): TeachingBlock {
   const next = emptyBlock(type, block.id);
   const carried = blockPlainText(block);
   // 토글은 첫 줄을 제목, 나머지를 펼친 내용으로 (토글도 text 칸이 있어 먼저 본다)
@@ -317,6 +353,8 @@ export function blockPlainText(block: TeachingBlock) {
       return block.rows.map((row) => row.join(" ")).join("\n");
     case "image":
       return block.caption;
+    case "file":
+      return block.name;
     case "link":
       return block.label || block.url;
     case "divider":
@@ -347,6 +385,10 @@ export function pagePreview(blocks: TeachingBlock[], max = 90) {
 
 export function blockImagePaths(blocks: TeachingBlock[]) {
   return blocks.flatMap((block) => (block.type === "image" ? [block.path] : []));
+}
+
+export function blockFilePaths(blocks: TeachingBlock[]) {
+  return blocks.flatMap((block) => (block.type === "file" ? [block.path] : []));
 }
 
 // DB에서 읽은 jsonb를 화면이 믿고 쓸 수 있게 — 모양이 안 맞는 블록은 조용히 뺀다
