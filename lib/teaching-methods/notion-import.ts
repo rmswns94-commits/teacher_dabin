@@ -60,7 +60,6 @@ const img = (asset: NotionImportAssetKey, width: ImageWidth = "full", caption = 
   width,
   caption,
 });
-const link = (label: string, url: string): ImportBlock => ({ id: id(), type: "link", label, url });
 
 const ENGLISH_SOFTWARE_RULE =
   "==당일에 배운 Chapter을 선택==하여 Thought Unit과 Role Play의 정해진 횟수를 채우면 ==당근 10p==를 얻게 됩니다.\n\n(당일에 배운 Chapter을 학습하여도 할당량이 채워지지 않으면 그 전 시간에 배운 Chapter을 복습하거나 다음 시간에 배울 Chapter을 예습하여 채웁니다.)";
@@ -121,7 +120,6 @@ const sections: ImportSection[] = [
           ol("Let’s Review"),
           ol("저번 과 Dictation"),
           callout("📋", "blue", "이 때 결석자 체크 + 결석자 보충, 교차수업 친구들 관리"),
-          link("노션 원본 보기", "https://app.notion.com/p/diveintodavin/GnB-affdcc06df02439ea3f66c267230cb52"),
         ],
       },
     ],
@@ -146,7 +144,6 @@ const sections: ImportSection[] = [
           ol("==구글 플레이 스토어/앱스토어== 들어가기"),
           ol("“GnB English-GnB영어학원생용”, “GnB Voca Race” 2개 ==다운로드== 받기"),
           img("install-04"),
-          link("노션 원본 보기", "https://diveintodavin.notion.site/0721d3206308451197191c86687ccfc8"),
         ],
       },
       {
@@ -186,7 +183,6 @@ const sections: ImportSection[] = [
           img("progress-11", "half"),
           img("progress-12", "half"),
           p(VOCA_RACE_RULE),
-          link("노션 원본 보기", "https://diveintodavin.notion.site/ff64d6face1548d6a7c0fca5792033a4"),
         ],
       },
     ],
@@ -208,7 +204,6 @@ const sections: ImportSection[] = [
           h(2, "성적 우수자"),
           ul("Final Test 100점 + 당근 B등급 이상"),
           ul("Final Test 90점 + 당근 B등급 이상"),
-          link("노션 원본 보기", "https://app.notion.com/p/diveintodavin/35e4ae827e6b46d196bb2cd009ca0452"),
         ],
       },
     ],
