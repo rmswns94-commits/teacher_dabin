@@ -1,4 +1,4 @@
-import { createServerSupabaseClient, getServerUser, getViewerSession } from "@/lib/supabase/server";
+import { createServerSupabaseClient, getServerUser } from "@/lib/supabase/server";
 import {
   emptyAcademyInfo,
   normalizeAcademyInfo,
@@ -22,20 +22,7 @@ export const ACADEMY_INFO_MIGRATION_MESSAGE =
 
 const COLUMNS = "basics, facility, accounts, grade_tables, procedures, updated_at";
 
-// 앱 둘러보기 링크(보기 전용)로 볼 때는 비밀 항목 값과 계정 비밀번호를 서버에서 가린다
-// — 원래 값은 보는 사람의 브라우저로 아예 보내지 않는다.
-const MASKED_VALUE = "●●●●●●";
-
-function maskAcademySecrets(info: AcademyInfo): AcademyInfo {
-  const maskRow = <T extends { value: string; secret: boolean }>(row: T): T =>
-    row.secret && row.value ? { ...row, value: MASKED_VALUE } : row;
-  return {
-    ...info,
-    basics: info.basics.map(maskRow),
-    facility: info.facility.map(maskRow),
-    accounts: info.accounts.map((account) => (account.password ? { ...account, password: MASKED_VALUE } : account)),
-  };
-}
+// 앱 둘러보기 링크(보기 전용)로 볼 때도 비밀번호를 가리지 않는다 — 원장 화면과 똑같이 보인다.
 
 export type AcademyInfoResult =
   | { status: "ok"; info: AcademyInfo; saved: boolean; updatedAt: string | null }
@@ -73,7 +60,7 @@ export async function getCurrentAcademyInfo(): Promise<AcademyInfoResult> {
   const info = normalizeAcademyInfo(data);
   return {
     status: "ok",
-    info: (await getViewerSession()) ? maskAcademySecrets(info) : info,
+    info,
     saved: true,
     updatedAt: (data as { updated_at?: string }).updated_at ?? null,
   };

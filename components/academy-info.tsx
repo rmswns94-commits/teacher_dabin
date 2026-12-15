@@ -5,8 +5,6 @@ import {
   ArrowUp,
   Check,
   Copy,
-  Eye,
-  EyeOff,
   Plus,
   SquarePen,
   Trash2,
@@ -38,7 +36,7 @@ import { cn } from "@/lib/utils";
 
 // 학원 정보 — 노션 "학원 기본 정보 시트"의 5개 영역을 그대로 옮긴 화면.
 // 영역마다 [수정] → 그 자리에서 편집 → [저장]. 한 영역을 저장해도 다른 영역은 그대로다.
-// 비밀번호·출입 비번은 기본으로 가려 보여주고, 눈 아이콘으로 잠깐 보거나 복사한다.
+// 비밀번호·출입 비번도 가리지 않고 그대로 보여주고, 복사 버튼을 붙인다.
 
 export const ACADEMY_SECTION_ICONS: Record<AcademySection, string> = {
   basics: "🏢",
@@ -72,7 +70,7 @@ function splitLines(text: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 공용: 복사 버튼 / 가려진 값                                          */
+/* 공용: 복사 버튼 / 복사할 값                                          */
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -93,7 +91,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 1500);
         } catch {
-          // 클립보드를 못 쓰는 환경(권한 거부 등)이면 조용히 둔다 — 값은 눈 아이콘으로 볼 수 있다
+          // 클립보드를 못 쓰는 환경(권한 거부 등)이면 조용히 둔다 — 값은 화면에 그대로 보인다
         }
       }}
     >
@@ -103,35 +101,14 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 function SecretValue({ value, label }: { value: string; label: string }) {
-  const [shown, setShown] = useState(false);
-
   if (!value) {
     return <span className="text-[#b4b4bc]">—</span>;
   }
 
+  // 비밀번호도 가리지 않고 그대로 보여준다 (페이지 공유 링크·PDF·둘러보기 링크도 마찬가지)
   return (
     <span className="flex min-w-0 items-center gap-0.5">
-      {/* data-share-secret: 페이지 공유(링크/PDF) 스냅샷에서는 "보기"를 눌러 둔 상태여도 가린다 */}
-      <span
-        data-share-secret
-        className={cn(
-          "min-w-0 break-all font-mono text-sm",
-          shown ? "text-[#232327]" : "tracking-[0.2em] text-[#8a8a93]",
-        )}
-      >
-        {shown ? value : "••••••"}
-      </span>
-      <button
-        type="button"
-        data-share-exclude
-        aria-label={shown ? `${label} 가리기` : `${label} 보기`}
-        aria-pressed={shown}
-        title={shown ? "가리기" : "보기"}
-        className={iconButtonClass}
-        onClick={() => setShown((prev) => !prev)}
-      >
-        {shown ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-      </button>
+      <span className="min-w-0 break-all font-mono text-sm text-[#232327]">{value}</span>
       <CopyButton value={value} label={label} />
     </span>
   );
@@ -394,23 +371,13 @@ function KeyValueEditor({
             <textarea
               value={row.value}
               onChange={(event) => update(index, { value: event.target.value })}
-              data-share-secret={row.secret ? "" : undefined}
               maxLength={ACADEMY_VALUE_MAX}
               rows={Math.min(4, Math.max(1, row.value.split("\n").length))}
               placeholder="내용"
               aria-label={`${row.label || `${index + 1}번째 항목`} 내용`}
               className={cn(inputClass, "resize-y leading-6")}
             />
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <label className="flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap px-1 text-sm text-[#4c4c55]">
-                <input
-                  type="checkbox"
-                  checked={row.secret}
-                  onChange={(event) => update(index, { secret: event.target.checked })}
-                  className="h-4 w-4 accent-[#2b2b31]"
-                />
-                가리기
-              </label>
+            <div className="flex items-center justify-end gap-2">
               <RowControls
                 index={index}
                 count={rows.length}
@@ -427,7 +394,7 @@ function KeyValueEditor({
         onClick={() => onChange([...rows, { label: "", value: "", secret: false }])}
       />
       <p className="mt-1 text-xs text-[#8a8a93]">
-        비밀번호처럼 남에게 보이면 안 되는 값은 [가리기]를 켜 두세요. 비어 있는 줄은 저장할 때 빠져요.
+        비어 있는 줄은 저장할 때 빠져요.
       </p>
     </div>
   );
@@ -509,7 +476,6 @@ function AccountsEditor({
                     onChange={(event) => update(index, { [field.key]: event.target.value })}
                     maxLength={field.key === "site" || field.key === "purpose" ? ACADEMY_LABEL_MAX : 200}
                     placeholder={field.placeholder}
-                    data-share-secret={field.key === "password" ? "" : undefined}
                     autoComplete="off"
                     spellCheck={false}
                     className={cn(inputClass, field.mono && "font-mono text-sm")}

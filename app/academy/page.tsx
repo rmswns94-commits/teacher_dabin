@@ -29,8 +29,8 @@ export default async function AcademyInfoPage() {
             <ShieldAlert className="mt-1 h-4 w-4 shrink-0" aria-hidden />
             <p>
               <span className="font-semibold">보안 주의.</span> 비밀번호·계정 정보가 들어 있어요. 화면을
-              공유할 때 조심하고, 퇴사·이직할 때는 다른 곳에 복사본을 남기지 마세요. 가려 둔 값은 눈
-              아이콘으로 잠깐 볼 수 있어요.
+              공유할 때 조심하고, 퇴사·이직할 때는 다른 곳에 복사본을 남기지 마세요. 비밀번호는 가리지
+              않고 그대로 보여요 — 공유 링크·PDF에도 그대로 담겨요.
             </p>
           </div>
 

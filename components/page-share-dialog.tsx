@@ -473,8 +473,8 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
               <p className="caption-text mt-2 text-[#8f6b4f]">
-                학생 이름·연락처·기록이 보일 수 있어요. 보여주고 싶지 않은 메뉴는 잠가주세요. 학원 정보의 비밀번호는 항상
-                가려져요.
+                학생 이름·연락처·기록이 보일 수 있어요. 보여주고 싶지 않은 메뉴는 잠가주세요. 학원 정보의 비밀번호도 그대로
+                보여요.
               </p>
               <Button type="button" variant="outline" className="mt-3 w-full" disabled={busy} onClick={createLive}>
                 {live.status === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Compass className="h-4 w-4" aria-hidden />}
