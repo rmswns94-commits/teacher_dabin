@@ -39,6 +39,20 @@ export function isShareToken(value: string): boolean {
   return SHARE_TOKEN_PATTERN.test(value);
 }
 
+// 메신저로 보내거나 붙여넣는 과정에서 링크 뒤에 다른 글자(같은 주소가 한 번 더 붙는 등)가 이어 온 경우,
+// 앞 32자가 토큰 형식이면 그 토큰으로 본다. 토큰은 정확히 32자라 뒤에 붙은 글자는 토큰의 일부일 수 없다.
+// 정상 토큰(정확히 32자)이나 살릴 수 없는 값이면 null.
+export function salvageShareToken(value: string): string | null {
+  let raw = value;
+  try {
+    raw = decodeURIComponent(value);
+  } catch {
+    // 잘못된 % 인코딩은 그대로 본다
+  }
+  const head = raw.slice(0, 32);
+  return raw.length > 32 && isShareToken(head) ? head : null;
+}
+
 // 공유 버튼을 숨기는 화면 — 계정 설정과 "작성/수정 중인 화면"은 공유 대상이 아니다
 // (작성 중인 일지는 저장 후 상세 화면에서 공유한다).
 const UNSHAREABLE_PATTERNS: readonly RegExp[] = [

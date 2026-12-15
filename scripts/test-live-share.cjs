@@ -253,6 +253,22 @@ async function main() {
     }
   });
 
+  await check("링크 뒤에 글자가 붙어 와도(주소 두 번 붙음 등) 앞의 토큰만 살린다", () => {
+    const constants = load("lib/share/constants");
+    const token = "h4PoP6Ca4nYuEeQ3rTYu3KIuvVFy6p2O".replace(/./g, (c, i) => "AbC9_-xY"[i % 8]);
+    assert.equal(constants.salvageShareToken(token), null, "정상 토큰은 그대로 (살릴 필요 없음)");
+    assert.equal(constants.salvageShareToken(`${token}https:`), token);
+    assert.equal(constants.salvageShareToken(`${token}https%3A`), token);
+    assert.equal(constants.salvageShareToken(`${token})`), token);
+    assert.equal(constants.salvageShareToken("short"), null);
+    assert.equal(constants.salvageShareToken(`${token.slice(0, 31)}!https:`), null, "앞 32자가 토큰 형식이 아니면 포기");
+    assert.equal(constants.salvageShareToken("%E0%A4%A"), null, "잘못된 % 인코딩도 오류 없이");
+    for (const dir of ["v", "s"]) {
+      assert.ok(fs.existsSync(path.join(root, `app/${dir}/[token]/[...rest]/route.ts`)), `/${dir}/<토큰>/… 경로`);
+      assert.match(read(`app/${dir}/[token]/route.ts`), /salvageShareToken\(token\)/);
+    }
+  });
+
   await check("proxy: 백그라운드 요청은 보기 모드를 끝내지 않고, 페이지 이동은 Sec-Fetch-Mode로 판단", () => {
     const proxy = read("proxy.ts");
     assert.match(proxy, /request\.headers\.get\("sec-fetch-mode"\)/);

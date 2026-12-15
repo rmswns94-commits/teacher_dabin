@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { salvageShareToken } from "@/lib/share/constants";
 import {
   buildShareUnavailableDocument,
   buildShareViewDocument,
@@ -21,8 +22,15 @@ const BASE_HEADERS = {
   "Cache-Control": "private, no-store",
 };
 
-export async function GET(_request: NextRequest, context: RouteContext<"/s/[token]">) {
+export async function GET(request: NextRequest, context: RouteContext<"/s/[token]">) {
   const { token } = await context.params;
+
+  // 링크 뒤에 글자가 더 붙어 온 경우(주소가 두 번 이어 붙는 등) → 깨끗한 링크로
+  const salvaged = salvageShareToken(token);
+  if (salvaged) {
+    return Response.redirect(new URL(`/s/${salvaged}`, request.url), 307);
+  }
+
   const page = await getPublicSharedPage(token);
 
   if (!page) {

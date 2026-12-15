@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { salvageShareToken } from "@/lib/share/constants";
 import { resolveLiveStartPath } from "@/lib/share/live-menus";
 import { checkLiveShareSession, LIVE_VIEWER_COOKIE, LIVE_VIEWER_COOKIE_MAX_AGE } from "@/lib/share/live-session";
 
@@ -11,6 +12,13 @@ const NO_STORE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noinde
 
 export async function GET(request: NextRequest, context: RouteContext<"/v/[token]">) {
   const { token } = await context.params;
+
+  // 링크 뒤에 글자가 더 붙어 온 경우(주소가 두 번 이어 붙는 등) → 깨끗한 링크로
+  const salvaged = salvageShareToken(token);
+  if (salvaged) {
+    return NextResponse.redirect(new URL(`/v/${salvaged}`, request.url), { headers: NO_STORE });
+  }
+
   const check = await checkLiveShareSession(token);
 
   if (check.status === "error") {
