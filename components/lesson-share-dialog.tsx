@@ -65,8 +65,6 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
     (includeProgress && progressAvailable) ||
     (includeHomework && shareableHomework(audienceHomework).length > 0) ||
     (includeNextPlan && nextPlanAvailable);
-  // 미리보기 = 실제 공유 텍스트와 같은 조립 (보내기 전에 카톡에 나갈 모양 확인)
-  const previewText = shareableNow ? buildLessonShareText(shareInput) : "";
 
   const copyText = async (text: string, successText: string) => {
     try {
@@ -174,18 +172,6 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
               ))}
             </select>
           </label>
-        ) : null}
-
-        {previewText ? (
-          <div className="mt-3">
-            <div className="form-label text-[#7c6d69]">미리보기</div>
-            <pre
-              aria-label="공유 미리보기"
-              className="mt-1 max-h-60 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words rounded-xl border border-[#ece4f4] bg-white px-3 py-2.5 font-sans text-sm leading-relaxed text-[#3d3450]"
-            >
-              {previewText}
-            </pre>
-          </div>
         ) : null}
 
         {notice ? (
