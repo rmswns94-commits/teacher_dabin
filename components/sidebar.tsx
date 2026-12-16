@@ -26,7 +26,14 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 
 import { ExamPeriodMark } from "@/components/exam-period-mark";
 import { LiveViewerBanner } from "@/components/live-viewer-banner";
@@ -81,6 +88,96 @@ function setCollapsedPref(next: boolean) {
   for (const listener of collapseListeners) {
     listener();
   }
+}
+
+// ── 페이지를 옮겨도 사이드바 상태 유지 ─────────────────────────────────
+// 사이드바는 layout이 아니라 페이지마다 AppShell 안에서 그려진다. 그래서 페이지를 옮기면
+// 새로 mount되어 메뉴 스크롤은 맨 위로, 수업 그룹 트리는 초기값으로 돌아갔다.
+// 둘 다 탭 단위(sessionStorage — 새로고침에도 유지, 탭을 닫으면 사라짐)로 기억해 두고 되돌린다.
+// storage를 못 쓰는 환경이면 메모리 값으로 페이지 이동 사이만 유지한다.
+const NAV_SCROLL_KEY = "dabin-sidebar-scroll-nav";
+const GROUPS_SCROLL_KEY = "dabin-sidebar-scroll-groups";
+const GROUPS_OPEN_KEY = "dabin-sidebar-groups-open";
+const memorySession = new Map<string, string>();
+
+function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return memorySession.get(key) ?? null;
+  }
+}
+
+function writeSession(key: string, value: string) {
+  memorySession.set(key, value);
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // 메모리 값만으로 동작
+  }
+}
+
+// 스크롤할 때마다 위치를 저장하고, 새로 그려진 사이드바가 화면에 나오기 직전(layout effect)에
+// 되돌린다 — 맨 위로 튀었다가 내려오는 순간이 보이지 않는다.
+// restoreWhen이 바뀌면(사이드바 펼치기·그룹 트리 열기) 다시 되돌린다: 접혀 있던(display:none)
+// 동안 브라우저가 스크롤 위치를 버리고, 트리가 열리고 닫히면 내용 높이가 달라지기 때문이다.
+function useRememberedScroll(
+  ref: RefObject<HTMLElement | null>,
+  key: string,
+  restoreWhen: string,
+) {
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return;
+    }
+    const saved = Number(readSession(key)) || 0;
+    if (element.scrollTop !== saved) {
+      element.scrollTop = saved;
+    }
+  }, [ref, key, restoreWhen]);
+
+  // 스크롤 이벤트 handler — 그 요소에 onScroll로 붙인다
+  return useCallback(() => {
+    const element = ref.current;
+    if (element) {
+      writeSession(key, String(Math.round(element.scrollTop)));
+    }
+  }, [ref, key]);
+}
+
+// 수업 그룹 트리 열림 상태: 저장값 "1" 열림, "0" 닫힘, 없음 = 아직 고른 적 없음(수업 그룹 화면에서만 펼침).
+// 서버 스냅샷은 "수업 그룹 화면이면 펼침"이라 hydration이 안전하고, 직후 저장값으로 바뀐다.
+let groupsOpenListeners: (() => void)[] = [];
+
+function subscribeGroupsOpen(listener: () => void) {
+  groupsOpenListeners.push(listener);
+  return () => {
+    groupsOpenListeners = groupsOpenListeners.filter((l) => l !== listener);
+  };
+}
+
+function setGroupsOpenPref(open: boolean) {
+  writeSession(GROUPS_OPEN_KEY, open ? "1" : "0");
+  for (const listener of groupsOpenListeners) {
+    listener();
+  }
+}
+
+// 직전에 그려진 사이드바가 수업 그룹 화면이었는지 — 사이드바가 페이지마다 새로 mount되어 state로는
+// 알 수 없다. null = 이번 페이지 로드에서 아직 그린 적 없음. layout effect에서만 쓴다.
+let lastInGroupsSection: boolean | null = null;
+
+// 트리를 펼칠지: 다른 화면에서 수업 그룹 화면으로 막 들어왔으면(새로고침 포함) 펼침, 아니면 마지막으로
+// 고른 상태, 고른 적 없으면 수업 그룹 화면에서만 펼침.
+// "막 들어옴"을 render 때 바로 판단한다 — 새로 mount된 컴포넌트는 store 구독이 화면에 그린 뒤에야
+// 붙어서, effect에서 저장값을 바꾸면 접힌 트리가 한 프레임 보인다.
+function readGroupsOpen(inGroupsSection: boolean) {
+  if (inGroupsSection && lastInGroupsSection !== true) {
+    return true;
+  }
+  const pref = readSession(GROUPS_OPEN_KEY);
+  return pref === null ? inGroupsSection : pref === "1";
 }
 
 // ── Navigation 단일 config ─────────────────────────────────────────────
@@ -213,7 +310,12 @@ export function Sidebar({
     .map((section) => ({ ...section, items: section.items.filter((item) => isMenuVisible(item.href)) }))
     .filter((section) => section.items.length > 0);
   const inGroupsSection = pathname === "/groups" || pathname.startsWith("/groups/");
-  const [groupsOpen, setGroupsOpen] = useState(inGroupsSection);
+  // 페이지를 옮겨도 사용자가 마지막으로 고른 열림/닫힘을 따른다 (readGroupsOpen 참고)
+  const groupsOpen = useSyncExternalStore(
+    subscribeGroupsOpen,
+    () => readGroupsOpen(inGroupsSection),
+    () => inGroupsSection,
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   // lg 이상에서만 의미 있는 접기 상태 (모바일 drawer는 기존 그대로)
   const collapsed = useSyncExternalStore(
@@ -222,22 +324,32 @@ export function Sidebar({
     getCollapsedServerSnapshot,
   );
 
+  // 다른 화면에서 수업 그룹 화면으로 들어오면(예: 대시보드 빠른 실행) 펼친 트리를 그대로 기억해 둔다 —
+  // 그 뒤 그룹 화면끼리 옮겨 다닐 때는 사용자가 고른 상태를 따른다.
+  useLayoutEffect(() => {
+    const wasInGroupsSection = lastInGroupsSection;
+    lastInGroupsSection = inGroupsSection;
+    if (inGroupsSection && wasInGroupsSection !== true) {
+      setGroupsOpenPref(true);
+    }
+  }, [inGroupsSection]);
+
+  // 메뉴 목록과 (그룹이 많을 때 따로 스크롤되는) 수업 그룹 목록의 스크롤 위치 기억
+  const navRef = useRef<HTMLElement>(null);
+  const groupsListRef = useRef<HTMLUListElement>(null);
+  const onNavScroll = useRememberedScroll(navRef, NAV_SCROLL_KEY, `${collapsed}:${groupsOpen}`);
+  const onGroupsListScroll = useRememberedScroll(
+    groupsListRef,
+    GROUPS_SCROLL_KEY,
+    `${collapsed}:${groupsOpen}`,
+  );
+
   // 모바일 드로어는 페이지를 이동하면 자동으로 닫는다 (render 중 상태 조정 패턴).
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
     if (mobileOpen) {
       setMobileOpen(false);
-    }
-  }
-
-  // Entering the groups section (e.g. via dashboard quick action) opens the tree.
-  // Adjust-state-during-render pattern instead of an effect.
-  const [wasInGroupsSection, setWasInGroupsSection] = useState(inGroupsSection);
-  if (inGroupsSection !== wasInGroupsSection) {
-    setWasInGroupsSection(inGroupsSection);
-    if (inGroupsSection) {
-      setGroupsOpen(true);
     }
   }
 
@@ -277,7 +389,7 @@ export function Sidebar({
         {groups.length > 0 ? (
           <button
             type="button"
-            onClick={() => setGroupsOpen((open) => !open)}
+            onClick={() => setGroupsOpenPref(!groupsOpen)}
             aria-label={groupsOpen ? "수업 그룹 목록 접기" : "수업 그룹 목록 펼치기"}
             aria-expanded={groupsOpen}
             className="mr-2 flex h-7 w-7 items-center justify-center rounded-lg text-[#7a7a84] transition hover:bg-white hover:text-[#4c4c55]"
@@ -288,7 +400,11 @@ export function Sidebar({
       </div>
 
       {groupsOpen && groups.length > 0 ? (
-        <ul className="ml-6 mt-1 max-h-48 space-y-0.5 overflow-y-auto border-l border-[#e6e6ea] pl-3">
+        <ul
+          ref={groupsListRef}
+          onScroll={onGroupsListScroll}
+          className="ml-6 mt-1 max-h-48 space-y-0.5 overflow-y-auto border-l border-[#e6e6ea] pl-3"
+        >
           {groups.map((group) => {
             const groupActive = pathname.startsWith(`/groups/${group.id}`);
 
@@ -416,7 +532,11 @@ export function Sidebar({
       {viewer ? <LiveViewerBanner ownerName={viewer.ownerName} /> : <PageShareButton variant="sidebar" />}
 
       {/* 섹션 사이는 divide-y의 아주 연한 구분선 — 오늘(최상단)과 설정(최하단)은 heading 없는 독립 항목 */}
-      <nav className="flex-1 divide-y divide-[#ececf0] overflow-y-auto px-3">
+      <nav
+        ref={navRef}
+        onScroll={onNavScroll}
+        className="flex-1 divide-y divide-[#ececf0] overflow-y-auto px-3"
+      >
         {isMenuVisible(topItem.href) ? (
           <ul className="space-y-1 py-3.5">
             <li>
