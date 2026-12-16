@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 
 import { NavHistoryTracker } from "@/components/nav-history-tracker";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { ScrollRestorer } from "@/components/scroll-restorer";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 
 const geistSans = Geist({
@@ -63,6 +65,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full text-base text-[#2d2928]">
         <ServiceWorkerRegistration />
         <NavHistoryTracker />
+        {/* useSearchParams를 쓰므로 Suspense로 감싼다 (정적 페이지가 있어도 이 부분만 클라이언트 렌더) */}
+        <Suspense fallback={null}>
+          <ScrollRestorer />
+        </Suspense>
         <PullToRefresh />
         {children}
       </body>
