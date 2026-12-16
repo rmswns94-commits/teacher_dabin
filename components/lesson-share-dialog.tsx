@@ -28,10 +28,12 @@ type Props = {
   progress: ShareContextSections;
   nextPlan: ShareContextSections;
   homeworkItems: readonly LessonShareHomeworkItem[];
+  // 수업 날짜("YYYY-MM-DD") — 공유 제목에 "12/16(수)"로 표시
+  classDate: string;
   students: readonly { studentId: string; name: string }[];
 };
 
-export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, students }: Props) {
+export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, classDate, students }: Props) {
   const progressAvailable = hasShareableContextSection(progress);
   const nextPlanAvailable = hasShareableContextSection(nextPlan);
   // 공통 숙제만으로도 섹션이 성립하는지 (기본 대상 = 공통 안내)
@@ -54,6 +56,7 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
 
   // 선택 기준의 최종 조립 입력 — 실제 공유 텍스트와 같은 판단으로 버튼 활성 여부 결정
   const shareInput = {
+    classDate,
     progress: includeProgress ? progress : null,
     homework: includeHomework ? audienceHomework : null,
     nextPlan: includeNextPlan ? nextPlan : null,
@@ -62,6 +65,8 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
     (includeProgress && progressAvailable) ||
     (includeHomework && shareableHomework(audienceHomework).length > 0) ||
     (includeNextPlan && nextPlanAvailable);
+  // 미리보기 = 실제 공유 텍스트와 같은 조립 (보내기 전에 카톡에 나갈 모양 확인)
+  const previewText = shareableNow ? buildLessonShareText(shareInput) : "";
 
   const copyText = async (text: string, successText: string) => {
     try {
@@ -169,6 +174,18 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
               ))}
             </select>
           </label>
+        ) : null}
+
+        {previewText ? (
+          <div className="mt-3">
+            <div className="form-label text-[#7c6d69]">미리보기</div>
+            <pre
+              aria-label="공유 미리보기"
+              className="mt-1 max-h-60 overflow-y-auto overscroll-contain whitespace-pre-wrap break-words rounded-xl border border-[#ece4f4] bg-white px-3 py-2.5 font-sans text-sm leading-relaxed text-[#3d3450]"
+            >
+              {previewText}
+            </pre>
+          </div>
         ) : null}
 
         {notice ? (

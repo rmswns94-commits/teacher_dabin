@@ -2970,11 +2970,13 @@ export function DailyLogForm({
         content: item.content,
         textbook: item.textbook,
         school: item.school,
+        grade: item.grade,
         assignedStudentName: homeworkShareAudienceName(item.assignedStudentId),
         // 폼의 effective 마감일 그대로 — 기본값(다음 수업일)은 addAssignment가 이미 채웠고,
         // 교사가 바꾼 날짜도 이 값에 즉시 반영되어 있다 (공유용 별도 계산 없음)
         dueDate: item.dueDate,
       })),
+      classDate,
     );
     shareBusyRef.current = true;
     try {
@@ -3018,6 +3020,7 @@ export function DailyLogForm({
     content: item.content,
     textbook: item.textbook,
     school: item.school,
+    grade: item.grade,
     dueDate: item.dueDate,
     assignedStudentId: item.assignedStudentId,
     assignedStudentName: homeworkShareAudienceName(item.assignedStudentId),
@@ -5169,6 +5172,7 @@ export function DailyLogForm({
           progress={lessonShareProgress}
           nextPlan={lessonShareNextPlan}
           homeworkItems={lessonShareHomework}
+          classDate={classDate}
           students={students.map((student) => ({ studentId: student.studentId, name: student.name }))}
         />
       ) : null}
