@@ -655,7 +655,7 @@ export default async function StudentDetailPage({
                           </div>
                         ) : null}
                         {lesson.parent_note ? (
-                          <div className="mt-1 text-sm text-[#96534c]">
+                          <div className="mt-1 whitespace-pre-line break-words text-sm text-[#96534c]">
                             학부모 전달{lesson.parent_note_status === "completed" ? " (완료)" : ""} ·{" "}
                             {lesson.parent_note}
                           </div>
@@ -667,7 +667,7 @@ export default async function StudentDetailPage({
                           <div className="mt-1 text-sm text-[#8a5d52]">보완 · {parseNoteItems(lesson.improvements).join(" · ")}</div>
                         ) : null}
                         {lesson.memo ? (
-                          <div className="mt-1 text-sm text-[#7c6d69]">메모 · {lesson.memo}</div>
+                          <div className="mt-1 whitespace-pre-line break-words text-sm text-[#7c6d69]">메모 · {lesson.memo}</div>
                         ) : null}
                       </div>
                     </Link>
@@ -884,7 +884,7 @@ export default async function StudentDetailPage({
                         <div className="font-medium text-[#8a5d52]">
                           {formatKoreanDate(item.dailyLog?.class_date)}
                         </div>
-                        <div className="mt-1 leading-5 text-[#564d4d]">{item.parent_note}</div>
+                        <div className="mt-1 whitespace-pre-wrap break-words leading-5 text-[#564d4d]">{item.parent_note}</div>
                         <form action={completeParentNoteAction.bind(null, item.id, id)} className="mt-2">
                           <PendingButton variant="secondary" size="sm" pendingText="처리 중...">
                             전달 완료
@@ -900,7 +900,7 @@ export default async function StudentDetailPage({
                       </summary>
                       <div className="mt-2 space-y-2">
                         {completedParentNotes.map((item) => (
-                          <div key={item.id} className="rounded-2xl bg-[#f8f3ef] p-3 text-sm text-[#655d5d]">
+                          <div key={item.id} className="whitespace-pre-line break-words rounded-2xl bg-[#f8f3ef] p-3 text-sm text-[#655d5d]">
                             {formatKoreanDate(item.dailyLog?.class_date)} · {item.parent_note}
                           </div>
                         ))}

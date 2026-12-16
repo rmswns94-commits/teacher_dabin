@@ -471,7 +471,7 @@ export function LessonLogDetail({
                       <div className="text-[#8a5d52]">보완 · {parseNoteItems(lessonLog.improvements).join(" · ")}</div>
                     ) : null}
                     {lessonLog.memo ? (
-                      <div className="text-[#8a7b77]">메모 · {lessonLog.memo}</div>
+                      <div className="whitespace-pre-line break-words text-[#8a7b77]">메모 · {lessonLog.memo}</div>
                     ) : null}
                   </div>
                 )}

@@ -4648,10 +4648,13 @@ export function DailyLogForm({
 
                   <label className="block">
                     <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">추가 메모</span>
-                    <input
+                    {/* 여러 줄 입력: Enter/Shift+Enter = 줄바꿈 (저장은 하단 버튼) */}
+                    <textarea
                       value={entry.memo}
                       onChange={(event) => updateEntry(student.studentId, { memo: event.target.value })}
-                      className="w-full rounded-xl border border-[#f0ddd8] bg-white px-3 py-2 text-base outline-none focus:border-[#e3bcb4]"
+                      rows={2}
+                      maxLength={1000}
+                      className="min-h-[68px] w-full min-w-0 max-w-full rounded-xl border border-[#f0ddd8] bg-white px-3 py-2 text-base leading-6 outline-none focus:border-[#e3bcb4]"
                     />
                   </label>
                 </div>
@@ -4962,12 +4965,15 @@ export function DailyLogForm({
                       {entry.parentNoteNeeded ? (
                         <label className="block">
                           <span className="form-label mb-1 block font-semibold text-[#96534c]">전달 내용</span>
-                          <input
+                          {/* 여러 줄 입력: Enter/Shift+Enter = 줄바꿈 (저장은 하단 버튼) */}
+                          <textarea
                             value={entry.parentNote}
                             onChange={(event) =>
                               updateEntry(student.studentId, { parentNote: event.target.value })
                             }
-                            className="w-full rounded-xl border border-[#f0ddd8] bg-white px-3 py-2 text-base outline-none focus:border-[#e3bcb4]"
+                            rows={2}
+                            maxLength={1000}
+                            className="min-h-[68px] w-full min-w-0 max-w-full rounded-xl border border-[#f0ddd8] bg-white px-3 py-2 text-base leading-6 outline-none focus:border-[#e3bcb4] placeholder:text-[#b5a29e]"
                             placeholder="최근 숙제 미제출이 두 번 있었습니다."
                           />
                         </label>
@@ -5005,10 +5011,13 @@ export function DailyLogForm({
                       {/* 잘한 부분/보완할 부분 입력칸은 위 [칭찬 한 표 +] / [약점 기록 +]로 합쳐졌다 */}
                       <label className="block md:col-span-2">
                         <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">추가 메모</span>
-                        <input
+                        {/* 여러 줄 입력: Enter/Shift+Enter = 줄바꿈 (저장은 하단 버튼) */}
+                        <textarea
                           value={entry.memo}
                           onChange={(event) => updateEntry(student.studentId, { memo: event.target.value })}
-                          className="w-full rounded-xl border border-[#efe4dd] bg-white px-3 py-2 text-base outline-none focus:border-[#dcc9c0]"
+                          rows={2}
+                          maxLength={1000}
+                          className="min-h-[68px] w-full min-w-0 max-w-full rounded-xl border border-[#efe4dd] bg-white px-3 py-2 text-base leading-6 outline-none focus:border-[#dcc9c0]"
                         />
                       </label>
                     </div>
