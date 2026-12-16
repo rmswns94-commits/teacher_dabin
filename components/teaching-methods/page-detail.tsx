@@ -19,6 +19,7 @@ import {
   ErrorNote,
   IconPicker,
   PAGE_ICON_CHOICES,
+  callAction,
   formatUpdatedAt,
   inputClass,
 } from "@/components/teaching-methods/shared";
@@ -149,7 +150,7 @@ export function TeachingMethodPageDetail({
     if (!draft) return;
     setError("");
     startTransition(async () => {
-      const result = await savePageAction(page.id, draft);
+      const result = await callAction(() => savePageAction(page.id, draft));
       if ("error" in result) {
         setError(result.error);
         return;
@@ -173,7 +174,7 @@ export function TeachingMethodPageDetail({
       ),
     });
     startTransition(async () => {
-      const result = await setTodoCheckedAction(page.id, blockId, checked);
+      const result = await callAction(() => setTodoCheckedAction(page.id, blockId, checked));
       if ("error" in result) {
         setSaved(previous);
         setError(result.error);
@@ -187,7 +188,7 @@ export function TeachingMethodPageDetail({
     setSectionId(nextSectionId);
     setMenuOpen(false);
     startTransition(async () => {
-      const result = await movePageAction(page.id, nextSectionId);
+      const result = await callAction(() => movePageAction(page.id, nextSectionId));
       if ("error" in result) {
         setSectionId(previous);
         setError(result.error);
@@ -197,7 +198,7 @@ export function TeachingMethodPageDetail({
 
   const remove = () => {
     startTransition(async () => {
-      const result = await deletePageAction(page.id);
+      const result = await callAction(() => deletePageAction(page.id));
       if ("error" in result) {
         setConfirmDelete(false);
         setError(result.error);

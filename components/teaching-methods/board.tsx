@@ -34,6 +34,7 @@ import { removeTeachingImages, uploadTeachingImage } from "@/components/teaching
 import {
   ErrorNote,
   IconPicker,
+  callAction,
   PAGE_ICON_CHOICES,
   SECTION_ICON_CHOICES,
   formatUpdatedAt,
@@ -104,20 +105,22 @@ function NewPageDialog({
     startTransition(async () => {
       let targetSectionId = sectionId;
       if (sectionId === NEW_SECTION) {
-        const created = await createSectionAction(notebook, { title: sectionTitle, icon: sectionIcon });
+        const created = await callAction(() => createSectionAction(notebook, { title: sectionTitle, icon: sectionIcon }));
         if ("error" in created) {
           setError(created.error);
           return;
         }
         targetSectionId = created.id;
       }
-      const result = await createPageAction({
-        notebook,
-        sectionId: targetSectionId,
-        title: title.trim() || pageTemplates[template].label,
-        icon: icon ?? pageTemplates[template].icon,
-        template,
-      });
+      const result = await callAction(() =>
+        createPageAction({
+          notebook,
+          sectionId: targetSectionId,
+          title: title.trim() || pageTemplates[template].label,
+          icon: icon ?? pageTemplates[template].icon,
+          template,
+        }),
+      );
       if ("error" in result) {
         setError(result.error);
         return;
@@ -255,6 +258,7 @@ function SectionHeader({
   index,
   total,
   arranging,
+  readOnly,
   onMove,
   onAddPage,
   onSaved,
@@ -265,6 +269,7 @@ function SectionHeader({
   index: number;
   total: number;
   arranging: boolean;
+  readOnly: boolean;
   onMove: (delta: number) => void;
   onAddPage: () => void;
   onSaved: (next: TeachingSectionRecord) => void;
@@ -280,7 +285,7 @@ function SectionHeader({
   const save = () => {
     setError("");
     startTransition(async () => {
-      const result = await updateSectionAction(section.id, { title, icon });
+      const result = await callAction(() => updateSectionAction(section.id, { title, icon }));
       if ("error" in result) {
         setError(result.error);
         return;
@@ -293,7 +298,7 @@ function SectionHeader({
   const remove = () => {
     setError("");
     startTransition(async () => {
-      const result = await deleteSectionAction(section.id);
+      const result = await callAction(() => deleteSectionAction(section.id));
       if ("error" in result) {
         setError(result.error);
         setConfirmDelete(false);
@@ -405,7 +410,7 @@ function SectionHeader({
                 </button>
               )}
             </>
-          ) : (
+          ) : readOnly ? null : (
             <button
               type="button"
               aria-label={`${section.title}에 페이지 추가`}
@@ -661,7 +666,7 @@ function NewSectionDialog({
   const submit = () => {
     setError("");
     startTransition(async () => {
-      const result = await createSectionAction(notebook, { title, icon });
+      const result = await callAction(() => createSectionAction(notebook, { title, icon }));
       if ("error" in result) {
         setError(result.error);
         return;
@@ -727,11 +732,13 @@ function ReadPage({
   basePath,
   page,
   imageUrls,
+  readOnly,
   onImageBroken,
 }: {
   basePath: string;
   page: TeachingPageSummary;
   imageUrls: Record<string, string>;
+  readOnly: boolean;
   onImageBroken: () => void;
 }) {
   const [blocks, setBlocks] = useState<TeachingBlock[]>(page.blocks ?? []);
@@ -749,7 +756,7 @@ function ReadPage({
     const previous = blocks;
     setBlocks(blocks.map((block) => (block.id === blockId && block.type === "todo" ? { ...block, checked } : block)));
     startTransition(async () => {
-      const result = await setTodoCheckedAction(page.id, blockId, checked);
+      const result = await callAction(() => setTodoCheckedAction(page.id, blockId, checked));
       if ("error" in result) {
         setBlocks(previous);
         setError(result.error);
@@ -771,15 +778,17 @@ function ReadPage({
             {page.title}
           </Link>
         </h3>
-        <Link
-          href={`${basePath}/${page.id}?edit=1`}
-          prefetch={false}
-          aria-label={`${page.title} 수정`}
-          title="수정"
-          className={cn(iconButtonClass, "shrink-0")}
-        >
-          <SquarePen className="h-4 w-4" aria-hidden />
-        </Link>
+        {readOnly ? null : (
+          <Link
+            href={`${basePath}/${page.id}?edit=1`}
+            prefetch={false}
+            aria-label={`${page.title} 수정`}
+            title="수정"
+            className={cn(iconButtonClass, "shrink-0")}
+          >
+            <SquarePen className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
       </header>
       {error ? (
         <div className="mb-3">
@@ -791,11 +800,13 @@ function ReadPage({
           blocks={blocks}
           imageUrls={imageUrls}
           filesHref={`${basePath}/${page.id}/files`}
-          onToggleTodo={toggleTodo}
+          onToggleTodo={readOnly ? undefined : toggleTodo}
           onImageBroken={onImageBroken}
         />
       ) : (
-        <p className="text-sm text-[#b4b4bc]">아직 내용이 없어요. ✏️ 를 눌러 적어 보세요.</p>
+        <p className="text-sm text-[#b4b4bc]">
+          {readOnly ? "아직 내용이 없어요." : "아직 내용이 없어요. ✏️ 를 눌러 적어 보세요."}
+        </p>
       )}
     </article>
   );
@@ -848,7 +859,8 @@ export function TeachingMethodsBoard({
   pages: TeachingPageSummary[];
   imageUrls: Record<string, string>;
   workspaceId: string | null;
-  // 앱 둘러보기 링크로 보는 중 (쓰기는 서버·DB가 막는다 — 여기서는 처음 설정용 화면만 숨긴다)
+  // 앱 둘러보기 링크로 보는 중 (쓰기는 서버·DB가 막는다 — 여기서는 처음 설정용 화면과
+  // 정리·추가·수정 버튼을 숨긴다)
   readOnly?: boolean;
   // 구역 칩 옆에 붙일 같은 화면의 다른 영역 (예: 교육 철학의 "마음에 남은 문장 ♥")
   extraNav?: { href: string; label: string }[];
@@ -889,8 +901,9 @@ export function TeachingMethodsBoard({
     if (next === sections) return;
     const previous = sections;
     setSections(next);
+    setError("");
     startTransition(async () => {
-      const result = await reorderSectionsAction(next.map((section) => section.id));
+      const result = await callAction(() => reorderSectionsAction(next.map((section) => section.id)));
       if ("error" in result) {
         setSections(previous);
         setError(result.error);
@@ -905,8 +918,9 @@ export function TeachingMethodsBoard({
     const previous = pages;
     const order = new Map(next.map((page, i) => [page.id, i]));
     setPages(pages.map((page) => (order.has(page.id) ? { ...page, sortOrder: order.get(page.id)! } : page)));
+    setError("");
     startTransition(async () => {
-      const result = await reorderPagesAction(next.map((page) => page.id));
+      const result = await callAction(() => reorderPagesAction(next.map((page) => page.id)));
       if ("error" in result) {
         setPages(previous);
         setError(result.error);
@@ -968,23 +982,28 @@ export function TeachingMethodsBoard({
         </nav>
         <div className="flex flex-wrap items-center gap-2">
           <ViewToggle basePath={basePath} view={view} />
-          <Button
-            type="button"
-            variant={arranging ? "default" : "outline"}
-            size="sm"
-            aria-pressed={arranging}
-            onClick={() => setArranging((prev) => !prev)}
-            className="gap-1.5"
-          >
-            {arranging ? <Check className="h-4 w-4" aria-hidden /> : <ListOrdered className="h-4 w-4" aria-hidden />}
-            {arranging ? "정리 끝" : "정리하기"}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setNewSectionOpen(true)} className="gap-1.5">
-            <FolderPlus className="h-4 w-4" aria-hidden /> 구역 추가
-          </Button>
-          <Button type="button" size="sm" onClick={() => setNewPageFor(null)} className="gap-1.5">
-            <Plus className="h-4 w-4" aria-hidden /> 새 페이지
-          </Button>
+          {/* 앱 둘러보기 링크(보기 전용)에서는 저장이 막히므로 정리·추가 버튼을 보여주지 않는다 */}
+          {readOnly ? null : (
+            <>
+              <Button
+                type="button"
+                variant={arranging ? "default" : "outline"}
+                size="sm"
+                aria-pressed={arranging}
+                onClick={() => setArranging((prev) => !prev)}
+                className="gap-1.5"
+              >
+                {arranging ? <Check className="h-4 w-4" aria-hidden /> : <ListOrdered className="h-4 w-4" aria-hidden />}
+                {arranging ? "정리 끝" : "정리하기"}
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setNewSectionOpen(true)} className="gap-1.5">
+                <FolderPlus className="h-4 w-4" aria-hidden /> 구역 추가
+              </Button>
+              <Button type="button" size="sm" onClick={() => setNewPageFor(null)} className="gap-1.5">
+                <Plus className="h-4 w-4" aria-hidden /> 새 페이지
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -1021,6 +1040,7 @@ export function TeachingMethodsBoard({
                 index={sectionIndex}
                 total={sections.length}
                 arranging={arranging}
+                readOnly={readOnly}
                 onMove={(delta) => moveSection(sectionIndex, delta)}
                 onAddPage={() => setNewPageFor(section.id)}
                 onSaved={(next) => setSections(sections.map((item) => (item.id === next.id ? next : item)))}
@@ -1042,7 +1062,10 @@ export function TeachingMethodsBoard({
                       onMove={(delta) => movePage(section.id, pageIndex, delta)}
                     />
                   ))}
-                  {!arranging ? (
+                  {readOnly && sectionPages.length === 0 ? (
+                    <p className="text-sm text-[#b4b4bc]">아직 페이지가 없어요</p>
+                  ) : null}
+                  {!arranging && !readOnly ? (
                     <button
                       type="button"
                       onClick={() => setNewPageFor(section.id)}
@@ -1061,17 +1084,22 @@ export function TeachingMethodsBoard({
                       basePath={basePath}
                       page={page}
                       imageUrls={imageUrls}
+                      readOnly={readOnly}
                       onImageBroken={onImageBroken}
                     />
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => setNewPageFor(section.id)}
-                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#dcdce2] text-sm text-[#6b6b74] transition hover:bg-[#f7f7f9] hover:text-[#33333b]"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden />
-                    {sectionPages.length === 0 ? "첫 페이지 만들기" : "이 구역에 페이지 추가"}
-                  </button>
+                  {readOnly ? (
+                    sectionPages.length === 0 ? <p className="text-sm text-[#b4b4bc]">아직 페이지가 없어요</p> : null
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setNewPageFor(section.id)}
+                      className="flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#dcdce2] text-sm text-[#6b6b74] transition hover:bg-[#f7f7f9] hover:text-[#33333b]"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden />
+                      {sectionPages.length === 0 ? "첫 페이지 만들기" : "이 구역에 페이지 추가"}
+                    </button>
+                  )}
                 </div>
               )}
             </section>

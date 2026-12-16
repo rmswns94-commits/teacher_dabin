@@ -131,6 +131,18 @@ export function ErrorNote({ message }: { message: string }) {
   );
 }
 
+// 서버 액션이 결과 대신 예외를 던지면(연결이 끊김, 배포 직후 옛 화면 등) 화면 전체가 오류 화면으로
+// 바뀌지 않게, 그 자리의 오류 문구로 보여줄 수 있는 결과로 바꾼다.
+export const ACTION_FAILED_MESSAGE = "서버와 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.";
+
+export async function callAction<R>(run: () => Promise<R>): Promise<R | { error: string }> {
+  try {
+    return await run();
+  } catch {
+    return { error: ACTION_FAILED_MESSAGE };
+  }
+}
+
 export function formatUpdatedAt(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { importPhilosophyAction } from "@/app/teaching-methods/actions";
-import { ErrorNote } from "@/components/teaching-methods/shared";
+import { ErrorNote, callAction } from "@/components/teaching-methods/shared";
 import { Button } from "@/components/ui/button";
 
 // 교육 철학을 노트 엔진 페이지로 옮기는 안내 — 지금 보이는 내용 그대로 구역 2개·페이지 6개가 된다.
@@ -17,7 +17,7 @@ export function PhilosophyImportBanner() {
   const run = () => {
     setError("");
     startTransition(async () => {
-      const result = await importPhilosophyAction();
+      const result = await callAction(() => importPhilosophyAction());
       if ("error" in result) {
         setError(result.error);
         return;
