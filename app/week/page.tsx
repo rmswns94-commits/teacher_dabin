@@ -256,7 +256,7 @@ export default async function WeekPage({
                                 ) : null}
                               </div>
                               <div
-                                className={`secondary-text mt-0.5 line-clamp-2 break-words ${
+                                className={`secondary-text mt-0.5 line-clamp-2 whitespace-pre-line break-words ${
                                   hw.completed ? "text-[#a79996] line-through" : "text-[#564d4d]"
                                 }`}
                               >
@@ -282,7 +282,7 @@ export default async function WeekPage({
                                 <span className="caption-text text-[#a79996]">{group.name}</span>
                               </div>
                               <div
-                                className={`secondary-text mt-0.5 line-clamp-2 break-words ${
+                                className={`secondary-text mt-0.5 line-clamp-2 whitespace-pre-line break-words ${
                                   item.completed ? "text-[#a79996] line-through" : "text-[#564d4d]"
                                 }`}
                               >

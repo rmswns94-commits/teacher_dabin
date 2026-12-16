@@ -327,7 +327,7 @@ export function LessonLogDetail({
         ) : null}
 
         {detail.memo ? (
-          <div className="body-text mt-3 rounded-2xl bg-[#f8f3ef] p-3.5 text-[#564d4d]">
+          <div className="body-text mt-3 whitespace-pre-wrap break-words rounded-2xl bg-[#f8f3ef] p-3.5 text-[#564d4d]">
             <span className="font-semibold text-[#4d3a3a]">수업 메모</span> · {detail.memo}
           </div>
         ) : null}

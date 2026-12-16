@@ -179,7 +179,7 @@ export function StudentWeaknessesCard({
                   ) : null}
                 </div>
                 {weakness.note ? (
-                  <div className="mt-1 text-sm leading-5 text-[#564d4d]">{weakness.note}</div>
+                  <div className="mt-1 whitespace-pre-wrap break-words text-sm leading-5 text-[#564d4d]">{weakness.note}</div>
                 ) : null}
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-[#8a7b77]">
                   <span>{formatKoreanDate(weakness.created_at.slice(0, 10))} 기록</span>

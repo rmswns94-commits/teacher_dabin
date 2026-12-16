@@ -25,7 +25,7 @@ export function PageHeader({
         <div className="min-w-0">
         <h1 className="page-title text-[#232327]">{title}</h1>
         {description ? (
-          <p className="secondary-text mt-1 text-[#6b6b74]">{description}</p>
+          <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#6b6b74]">{description}</p>
         ) : null}
         </div>
       </div>

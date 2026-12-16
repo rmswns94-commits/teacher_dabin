@@ -1056,7 +1056,7 @@ export default async function StudentDetailPage({
                 <CardTitle>학생 메모</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="rounded-2xl bg-[#f8f3ef] p-4 text-sm leading-5 text-[#564d4d]">
+                <div className="whitespace-pre-wrap break-words rounded-2xl bg-[#f8f3ef] p-4 text-sm leading-5 text-[#564d4d]">
                   {student.memo || "등록된 메모가 아직 없어요."}
                 </div>
               </CardContent>
