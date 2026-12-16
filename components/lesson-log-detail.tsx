@@ -10,25 +10,22 @@ import {
   studentScoreFor,
   type LessonAssessment,
 } from "@/lib/assessments";
-import { BookOpen, CheckCheck, CircleArrowRight, NotebookTabs, PencilLine } from "lucide-react";
+import { BookOpen, CheckCheck, CircleArrowRight, NotebookTabs, PencilLine, StickyNote } from "lucide-react";
 import { parseNoteItems } from "@/lib/constants/lesson-comments";
 
 import { DailyLogDeleteButton } from "@/components/daily-log-delete-button";
-import { MixedContextList, SavedLessonSections } from "@/components/mixed-context-display";
+import {
+  ContextChip,
+  HomeworkItemBody,
+  MixedContextList,
+  SavedLessonSections,
+} from "@/components/mixed-context-display";
 import { dailyLogTaskTodoId, resolveDailyLogTaskDueDate } from "@/lib/daily-log-tasks";
 import { AttendanceBadge, DailyLogStatusBadge, MakeupStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatKoreanDate } from "@/lib/dates";
-import {
-  formatHomeworkDisplay,
-  homeworkAudienceLabel,
-  isDerivedHomeworkMirror,
-} from "@/lib/homework-assignments";
-import {
-  formatTextbookLinked,
-  linkedContextLabel,
-} from "@/lib/textbooks";
+import { isDerivedHomeworkMirror } from "@/lib/homework-assignments";
 import { mergeLegacyLessonContent } from "@/lib/progress";
 import {
   effortLevelLabels,
@@ -235,14 +232,8 @@ export function LessonLogDetail({
                       <div className="text-sm font-semibold text-[#ad8c53]">
                         {formatKoreanDate(hw.due_date)}까지
                       </div>
-                      {/* 대상(공통/학생) + 교재·학교 context — 공용 formatter 하나로 조립 */}
-                      <div className="body-text mt-0.5 whitespace-pre-wrap break-words text-[#5c4a2e]">
-                        {formatHomeworkDisplay({
-                          audienceLabel: homeworkAudienceLabel(hw.assignedStudentName),
-                          contextLabel: linkedContextLabel(hw),
-                          content: hw.content,
-                        })}
-                      </div>
+                      {/* 대상(공통/학생) 칩 + 교재·학교 칩 + 내용 — 공용 표시 컴포넌트 */}
+                      <HomeworkItemBody item={hw} className="mt-1 text-[#5c4a2e]" />
                     </div>
                   )} />
                 </div>
@@ -314,9 +305,10 @@ export function LessonLogDetail({
                         >
                           {task.completed ? "완료됨" : "미완료"}
                         </span> : null}
+                        <ContextChip item={task} />
                       </div>
-                      <div className="body-text mt-0.5 whitespace-pre-wrap break-words text-[#4a4160]">
-                        {formatTextbookLinked(linkedContextLabel(task), task.text)}
+                      <div className="body-text mt-1 whitespace-pre-wrap break-words text-[#4a4160]">
+                        {task.text}
                       </div>
                     </div>
                   )} />
@@ -327,8 +319,13 @@ export function LessonLogDetail({
         ) : null}
 
         {detail.memo ? (
-          <div className="body-text mt-3 whitespace-pre-wrap break-words rounded-2xl bg-[#f8f3ef] p-3.5 text-[#564d4d]">
-            <span className="font-semibold text-[#4d3a3a]">수업 메모</span> · {detail.memo}
+          <div className="mt-3 rounded-2xl bg-[#f8f3ef] p-3.5">
+            <div className="flex items-center gap-1.5 section-title text-[#6f5f5b]">
+              <StickyNote className="h-3.5 w-3.5" aria-hidden /> 수업 메모
+            </div>
+            <div className="body-text mt-1.5 whitespace-pre-wrap break-words text-[#564d4d]">
+              {detail.memo}
+            </div>
           </div>
         ) : null}
 
@@ -338,23 +335,24 @@ export function LessonLogDetail({
             <div className="section-title text-[#6d5aa8]">
               오늘 수업 회고
             </div>
-            <div className="body-text mt-1.5 space-y-1.5 text-[#4a4160]">
+            {/* 소제목은 내용과 다른 줄·색으로 — 한 줄에 "라벨 · 내용"으로 붙이면 구분이 안 된다 */}
+            <div className="mt-2 space-y-2.5">
               {detail.reflection_good ? (
                 <div>
-                  <span className="font-medium text-[#3e7d6b]">잘된 점</span> ·{" "}
-                  <span className="whitespace-pre-line">{detail.reflection_good}</span>
+                  <div className="secondary-text font-semibold text-[#3e7d6b]">잘된 점</div>
+                  <div className="body-text mt-0.5 whitespace-pre-line text-[#4a4160]">{detail.reflection_good}</div>
                 </div>
               ) : null}
               {detail.reflection_hard ? (
                 <div>
-                  <span className="font-medium text-[#8a5d52]">아쉬웠던 점</span> ·{" "}
-                  <span className="whitespace-pre-line">{detail.reflection_hard}</span>
+                  <div className="secondary-text font-semibold text-[#8a5d52]">아쉬웠던 점</div>
+                  <div className="body-text mt-0.5 whitespace-pre-line text-[#4a4160]">{detail.reflection_hard}</div>
                 </div>
               ) : null}
               {detail.reflection_next ? (
                 <div>
-                  <span className="font-medium text-[#5c4ca8]">다음에 다르게</span> ·{" "}
-                  <span className="whitespace-pre-line">{detail.reflection_next}</span>
+                  <div className="secondary-text font-semibold text-[#5c4ca8]">다음에 다르게</div>
+                  <div className="body-text mt-0.5 whitespace-pre-line text-[#4a4160]">{detail.reflection_next}</div>
                 </div>
               ) : null}
             </div>

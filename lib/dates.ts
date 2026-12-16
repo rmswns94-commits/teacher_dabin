@@ -58,6 +58,22 @@ export function formatShortDateWithWeekday(ymd: string | null | undefined) {
   return `${m}/${d}(${weekday})`;
 }
 
+// "12월 14일 (월)" — 연도가 자명한 좁은 목록(이전 수업 기록 카드 등)용
+export function formatMonthDayWithWeekday(ymd: string | null | undefined) {
+  if (!ymd) {
+    return "날짜 미정";
+  }
+
+  const [y, m, d] = ymd.split("-").map(Number);
+
+  if (!y || !m || !d) {
+    return ymd;
+  }
+
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
+  return `${m}월 ${d}일 (${weekday})`;
+}
+
 export function formatKoreanDate(ymd: string | null | undefined, withWeekday = false) {
   if (!ymd) {
     return "날짜 미정";

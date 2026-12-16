@@ -1807,9 +1807,9 @@ export type DailyLogHistorySummary = {
   lesson_content: string | null;
   // 구조화 진도/계획 — 이전 수업 기록 패널의 가져오기가 교재/학교 칸으로 routing하는 source
   textbook_progress: { name: string; text: string }[] | null;
-  school_progress: { name: string; text: string }[] | null;
+  school_progress: { name: string; grade?: string | null; text: string }[] | null;
   textbook_plans: { name: string; text: string }[] | null;
-  school_plans: { name: string; text: string }[] | null;
+  school_plans: { name: string; grade?: string | null; text: string }[] | null;
   homework: string | null;
   homework_due_date: string | null;
   next_lesson_plan: string | null;
@@ -1820,6 +1820,8 @@ export type DailyLogHistorySummary = {
   reflection_next: string | null;
   updated_at: string;
   studentCount: number;
+  // 오늘 숙제(구조화) — 패널이 교재·대상 칩으로 나눠 보여준다 (due_date·입력 순서 정렬)
+  homeworkAssignments: HomeworkAssignmentWithAudience[];
 };
 
 // 같은 그룹의 이전(작성 날짜 미만) 일지를 가볍게 조회한다.
@@ -1840,7 +1842,8 @@ export async function getGroupHistoryLogs(
   const { data, error } = await supabase
     .from("daily_logs")
     .select(
-      "id, class_date, group_id, status, title, default_progress, lesson_content, textbook_progress, school_progress, textbook_plans, school_plans, homework, homework_due_date, next_lesson_plan, next_plan_date, memo, reflection_good, reflection_hard, reflection_next, updated_at, student_lesson_logs(count)",
+      // 숙제는 relation embed로 같은 쿼리에서 (일지 N개여도 추가 쿼리 0 — 브리핑과 같은 방식)
+      "id, class_date, group_id, status, title, default_progress, lesson_content, textbook_progress, school_progress, textbook_plans, school_plans, homework, homework_due_date, next_lesson_plan, next_plan_date, memo, reflection_good, reflection_hard, reflection_next, updated_at, student_lesson_logs(count), daily_log_homework_assignments(*, assigned_student:students(name))",
     )
     .eq("user_id", user.id)
     .eq("group_id", groupId)
@@ -1854,11 +1857,29 @@ export async function getGroupHistoryLogs(
   }
 
   const rows = (data ?? []).map((row) => {
-    const countRow = pickOne<{ count: number }>(row.student_lesson_logs);
+    const {
+      student_lesson_logs: countRows,
+      daily_log_homework_assignments: homeworkRows,
+      ...rest
+    } = row as unknown as Omit<DailyLogHistorySummary, "studentCount" | "homeworkAssignments"> & {
+      student_lesson_logs: unknown;
+      daily_log_homework_assignments:
+        | (DailyLogHomeworkAssignmentRecord & {
+            assigned_student?: { name: string } | { name: string }[] | null;
+          })[]
+        | null;
+    };
+    const countRow = pickOne<{ count: number }>(countRows);
 
     return {
-      ...(row as unknown as Omit<DailyLogHistorySummary, "studentCount">),
+      ...rest,
       studentCount: countRow?.count ?? 0,
+      homeworkAssignments: (homeworkRows ?? [])
+        .map(({ assigned_student: student, ...item }) => ({
+          ...item,
+          assignedStudentName: pickOne<{ name: string }>(student)?.name ?? null,
+        }))
+        .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.sort_order - b.sort_order),
     } as DailyLogHistorySummary;
   });
 
@@ -2074,5 +2095,5 @@ export async function updateDailyLogFields(input: {
     homeworkDate,
   );
 
-  return data as unknown as Omit<DailyLogHistorySummary, "studentCount">;
+  return data as unknown as Omit<DailyLogHistorySummary, "studentCount" | "homeworkAssignments">;
 }

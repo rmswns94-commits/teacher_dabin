@@ -23,7 +23,9 @@ export function homeworkAudienceLabel(studentName?: string | null): string {
   return studentName?.trim() || COMMON_HOMEWORK_LABEL;
 }
 
-// 숙제 한 줄의 표시 문자열 — 상세/브리핑/mirror가 전부 이 함수를 쓴다 (문구 중복 구현 금지).
+// 숙제 한 줄의 표시 문자열 — mirror·할 일·그룹 요약 등 글자로 내보내는 곳은 전부 이 함수를 쓴다
+// (문구 중복 구현 금지). 화면 카드(상세/브리핑/이전 수업 기록)는 같은 정보를 칩으로 나눠 그리는
+// HomeworkItemBody(components/mixed-context-display.tsx)를 쓴다.
 // "공통 · Grammar Inside 2 - p.42~47" / "김민지 · p.42~47"(context 없음)
 // context가 없을 때 undefined/null/"교재 없음" 같은 prefix를 절대 붙이지 않는다.
 export function formatHomeworkDisplay({

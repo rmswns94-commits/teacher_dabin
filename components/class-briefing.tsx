@@ -5,7 +5,7 @@ import { ClassBriefingCard, type ClassCardEntry } from "@/components/class-brief
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { buildStudentCheckSignals } from "@/lib/student-checks";
-import { MixedContextList, SavedLessonSections } from "@/components/mixed-context-display";
+import { HomeworkItemBody, MixedContextList, SavedLessonSections } from "@/components/mixed-context-display";
 import { addDaysStr } from "@/lib/calendar";
 import {
   buildDailyLogChecklist,
@@ -14,8 +14,7 @@ import {
   type DailyLogCompletenessSource,
 } from "@/lib/daily-log-completeness";
 import { formatKoreanDate } from "@/lib/dates";
-import { formatHomeworkDisplay, homeworkAudienceLabel, isDerivedHomeworkMirror, stripHomeworkDuePrefix } from "@/lib/homework-assignments";
-import { linkedContextLabel } from "@/lib/textbooks";
+import { isDerivedHomeworkMirror, stripHomeworkDuePrefix } from "@/lib/homework-assignments";
 import { vocabPercent } from "@/lib/elementary";
 import { EMPTY_GROUP_BRIEFING, getGroupsBriefingData, type GroupBriefingData } from "@/lib/supabase/queries/briefing";
 import { getAutosaveDraftGroupIdsOn } from "@/lib/supabase/queries/daily-log-drafts";
@@ -322,9 +321,7 @@ function BriefingBody({
           {homeworkItems.length > 0 || previousHomework ? (
             <>
               <MixedContextList items={homeworkItems} renderItem={(item) => (
-                <div className="body-text min-w-0 whitespace-pre-wrap break-words text-[#453b3b]">
-                  {formatHomeworkDisplay({ audienceLabel: homeworkAudienceLabel(item.assignedStudentName), contextLabel: linkedContextLabel(item), content: item.content })}
-                </div>
+                <HomeworkItemBody item={item} className="text-[#453b3b]" />
               )} />
               {homeworkRaw ? <div className="body-text min-w-0 whitespace-pre-wrap break-words text-[#453b3b]">{homeworkRaw}</div> : null}
               {homeworkStatusText ? (

@@ -13,13 +13,20 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  BookOpen,
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  CircleArrowRight,
   History,
+  Lightbulb,
+  NotebookTabs,
   Pencil,
   SquareArrowOutUpRight,
+  StickyNote,
+  Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -27,12 +34,20 @@ import {
   loadHistoryRecordsAction,
   updateHistoryLogAction,
 } from "@/app/daily-logs/actions";
-import { DailyLogStatusBadge } from "@/components/status-badge";
+import {
+  ContextChip,
+  HomeworkItemBody,
+  MixedContextList,
+  SavedLessonSections,
+} from "@/components/mixed-context-display";
+import { AttendanceBadge, DailyLogStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDiscardDialog, useBeforeUnloadWarning } from "@/components/unsaved-guard";
 import { dayOfWeekOf } from "@/lib/calendar";
-import { formatKoreanDate } from "@/lib/dates";
+import { formatKoreanDate, formatMonthDayWithWeekday } from "@/lib/dates";
 import { RECENT_VISIBLE_COUNT, historyPreview } from "@/lib/history-preview";
+import { isDerivedHomeworkMirror } from "@/lib/homework-assignments";
+import { savedSectionsForDisplay, type SavedContext } from "@/lib/mixed-display";
 import {
   effortLevelLabels,
   focusLevelLabels,
@@ -84,27 +99,118 @@ type EditValues = {
 
 type RecordsData = { records: StudentLessonLogWithStudent[]; praises: DailyLogPraiseRow[] };
 
-const attendanceLabels: Record<string, string> = {
-  present: "출석",
-  late: "지각",
-  early_leave: "조퇴",
-  absent: "결석",
-};
+/* ------------------------------------------------------------------ */
+/* 상세 화면 구역 — 일지 상세 화면과 같은 색·아이콘 체계로 나눠           */
+/* "어디가 진도고 어디가 숙제인지"를 글을 읽기 전에 색으로 먼저 구분한다. */
+/* ------------------------------------------------------------------ */
 
-function Section({ label, value }: { label: string; value: string | null }) {
+const zoneTones = {
+  progress: { box: "bg-[#edf9f3]", title: "text-[#3e7d6b]", meta: "text-[#5f9683]", body: "text-[#2a2323]" },
+  homework: { box: "bg-[#fdf6ec]", title: "text-[#94702f]", meta: "text-[#ad8c53]", body: "text-[#5c4a2e]" },
+  plan: { box: "bg-[#eef7f2]", title: "text-[#3e7d6b]", meta: "text-[#5f9683]", body: "text-[#33473f]" },
+  memo: { box: "bg-[#f8f3ef]", title: "text-[#6f5f5b]", meta: "text-[#8a7b77]", body: "text-[#564d4d]" },
+  reflection: { box: "bg-[#f5f2ff]", title: "text-[#6d5aa8]", meta: "text-[#8a7ba8]", body: "text-[#4a4160]" },
+} as const;
+
+function Zone({
+  tone,
+  icon: Icon,
+  title,
+  meta,
+  children,
+}: {
+  tone: keyof typeof zoneTones;
+  icon: LucideIcon;
+  title: string;
+  meta?: string | null;
+  children: ReactNode;
+}) {
+  const colors = zoneTones[tone];
+  return (
+    <section className={cn("rounded-2xl px-3.5 py-3", colors.box)}>
+      <h3 className={cn("section-title flex flex-wrap items-center gap-x-1.5", colors.title)}>
+        <Icon className="h-4 w-4 shrink-0" aria-hidden />
+        {title}
+        {meta ? <span className={cn("secondary-text font-normal", colors.meta)}>· {meta}</span> : null}
+      </h3>
+      <div className={cn("mt-2 min-w-0", colors.body)}>{children}</div>
+    </section>
+  );
+}
+
+// 구역 안 소제목 + 내용 — 소제목은 내용과 다른 줄·굵기·색 (한 줄에 "라벨 · 내용"으로 붙이지 않는다)
+function SubSection({
+  label,
+  labelClassName,
+  value,
+}: {
+  label: string;
+  labelClassName?: string;
+  value: string | null;
+}) {
   if (!value?.trim()) {
     return null;
   }
-
   return (
     <div>
-      <div className="section-title text-[#8f5470]">
-        {label}
-      </div>
-      <div className="mt-1 whitespace-pre-line text-sm leading-5 text-[#3d3450]">{value}</div>
+      <div className={cn("secondary-text font-semibold", labelClassName)}>{label}</div>
+      <div className="body-text mt-0.5 whitespace-pre-line break-words">{value}</div>
     </div>
   );
 }
+
+// 목록 카드 미리보기 — 교재/학교 칩 + 내용을 최대 N개, 나머지는 "외 N개"
+const LIST_PREVIEW_SECTION_LIMIT = 3;
+
+type PreviewItem = { key: string; context: SavedContext | null; text: string };
+
+function progressPreviewItems(row: DailyLogHistorySummary): PreviewItem[] {
+  const { entries, extra } = savedSectionsForDisplay({
+    school: row.school_progress,
+    textbook: row.textbook_progress,
+    raw: mergeLegacyLessonContent(row.default_progress, row.lesson_content),
+  });
+  const items: PreviewItem[] = entries.map((entry) => ({ key: entry.id, context: entry, text: entry.text.trim() }));
+  if (extra.trim()) {
+    items.push({ key: "extra", context: null, text: extra.trim() });
+  }
+  return items;
+}
+
+// 상세 화면 구역 표시 여부/원본 — 렌더와 분리한 순수 계산 (일지 상세 화면과 같은 규칙)
+function historyDetailView(row: DailyLogHistorySummary) {
+  const assignments = row.homeworkAssignments ?? [];
+  return {
+    progressRaw: mergeLegacyLessonContent(row.default_progress, row.lesson_content),
+    hasStructuredProgress: [...(row.school_progress ?? []), ...(row.textbook_progress ?? [])].some((item) =>
+      item.text?.trim(),
+    ),
+    assignments,
+    // 구조화 숙제에서 파생된 mirror 텍스트는 중복이라 숨긴다 (진짜 숙제 메모만 표시)
+    showHomeworkText:
+      Boolean(row.homework?.trim()) &&
+      !isDerivedHomeworkMirror(
+        row.homework ?? "",
+        assignments.map((hw) => ({
+          content: hw.content,
+          dueDate: hw.due_date,
+          textbook: hw.textbook,
+          school: hw.school,
+          grade: hw.grade ?? null,
+          assignedStudentName: hw.assignedStudentName,
+        })),
+      ),
+    hasPlan:
+      Boolean(row.next_lesson_plan?.trim()) ||
+      [...(row.school_plans ?? []), ...(row.textbook_plans ?? [])].some((item) => item.text?.trim()),
+    hasReflection: Boolean(
+      row.reflection_good?.trim() || row.reflection_hard?.trim() || row.reflection_next?.trim(),
+    ),
+  };
+}
+
+// 학생 평가 칩 — 신경 써야 할 값(숙제 미제출·재시험·산만 …)만 붉은 톤으로 눈에 띄게
+type RecordChip = { label: string; warn?: boolean };
 
 function EditField({
   label,
@@ -207,6 +313,7 @@ export function LessonHistoryWorkspace({
   const importContext = useMemo(() => ({ register, requestImport }), [register, requestImport]);
 
   const selected = rows.find((row) => row.id === selectedId) ?? null;
+  const detailView = selected ? historyDetailView(selected) : null;
   const editDirty =
     mode === "edit" &&
     editValues !== null &&
@@ -375,8 +482,9 @@ export function LessonHistoryWorkspace({
             ) : (
               <ul id="lesson-history-list" className="space-y-2">
                 {rows.slice(0, preview.visibleCount).map((row) => {
-                  const progress = mergeLegacyLessonContent(row.default_progress, row.lesson_content);
+                  const items = progressPreviewItems(row);
                   const time = timeOf(row.class_date);
+                  const title = row.title?.trim();
 
                   return (
                     <li key={row.id}>
@@ -384,27 +492,59 @@ export function LessonHistoryWorkspace({
                         type="button"
                         onClick={() => openDetail(row.id)}
                         className={cn(
-                          "flex w-full items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition",
+                          "block w-full rounded-2xl border px-3 py-2.5 text-left transition",
                           row.id === selectedId
                             ? "border-[#d9c9ef] bg-[#f5f1fb]"
                             : "border-[#f0e6e0] bg-white hover:border-[#e3d5ef] hover:bg-[#fdfaff]",
                         )}
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="text-sm font-semibold text-[#2d2928]">
-                              {formatKoreanDate(row.class_date)}
+                        {/* 1줄: 날짜·시간 | 상태 — 내용은 아래 전체 폭을 쓴다 */}
+                        <span className="flex items-center gap-2">
+                          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="body-text font-semibold text-[#2d2928]">
+                              {formatMonthDayWithWeekday(row.class_date)}
                             </span>
                             {time ? (
-                              <span className="text-sm tabular-nums text-[#8a7b77]">{time}</span>
+                              <span className="secondary-text tabular-nums text-[#8a7b77]">{time}</span>
                             ) : null}
                           </span>
-                          <span className="mt-0.5 line-clamp-2 block whitespace-pre-line text-sm leading-5 text-[#655d5d]">
-                            {progress || "기록된 진도가 없어요."}
-                          </span>
+                          <DailyLogStatusBadge status={row.status} />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#c9b6bd]" aria-hidden />
                         </span>
-                        <DailyLogStatusBadge status={row.status} />
-                        <ChevronRight className="h-4 w-4 shrink-0 text-[#c9b6bd]" aria-hidden />
+                        {title ? (
+                          <span className="secondary-text mt-0.5 block truncate font-medium text-[#5a4f4f]">
+                            {title}
+                          </span>
+                        ) : null}
+                        {/* 진도 미리보기: 교재/학교 칩 + 내용 (교재 정보 없는 옛 기록은 내용만) */}
+                        <span className="mt-2 block space-y-1.5">
+                          {items.length === 0 ? (
+                            <span className="secondary-text block text-[#a79996]">기록된 진도가 없어요.</span>
+                          ) : (
+                            items.slice(0, LIST_PREVIEW_SECTION_LIMIT).map((item) => (
+                              <span key={item.key} className="block min-w-0">
+                                {item.context ? (
+                                  <ContextChip item={item.context} />
+                                ) : items.length > 1 ? (
+                                  <span className="secondary-text block font-semibold text-[#8a7b77]">기타 메모</span>
+                                ) : null}
+                                <span
+                                  className={cn(
+                                    "secondary-text line-clamp-2 block whitespace-pre-line break-words text-[#4f4747]",
+                                    item.context && "mt-0.5",
+                                  )}
+                                >
+                                  {item.text}
+                                </span>
+                              </span>
+                            ))
+                          )}
+                          {items.length > LIST_PREVIEW_SECTION_LIMIT ? (
+                            <span className="caption-text block text-[#8a7b77]">
+                              외 {items.length - LIST_PREVIEW_SECTION_LIMIT}개 더
+                            </span>
+                          ) : null}
+                        </span>
                       </button>
                     </li>
                   );
@@ -466,56 +606,136 @@ export function LessonHistoryWorkspace({
               {mode === "edit" ? "기록 보기로 돌아가기" : "이전 수업 기록"}
             </button>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-base font-semibold text-[#2d2928]">
-                {formatKoreanDate(selected.class_date, true)}
-              </span>
-              {timeOf(selected.class_date) ? (
-                <span className="text-sm tabular-nums text-[#8a7b77]">
-                  {timeOf(selected.class_date)}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="card-title text-[#2d2928]">
+                  {formatKoreanDate(selected.class_date, true)}
                 </span>
+                {timeOf(selected.class_date) ? (
+                  <span className="secondary-text tabular-nums text-[#8a7b77]">
+                    {timeOf(selected.class_date)}
+                  </span>
+                ) : null}
+                <DailyLogStatusBadge status={selected.status} />
+              </div>
+              {mode === "detail" && selected.title?.trim() ? (
+                <div className="body-text mt-0.5 break-words font-medium text-[#5a4f4f]">
+                  {selected.title}
+                </div>
               ) : null}
-              <DailyLogStatusBadge status={selected.status} />
             </div>
 
             {mode === "detail" ? (
               <>
-                <div className="space-y-3 rounded-2xl border border-[#f0e6e0] bg-white px-3.5 py-3">
-                  <Section label="수업 제목" value={selected.title} />
-                  <Section
-                    label="공통 진도"
-                    value={
-                      mergeLegacyLessonContent(selected.default_progress, selected.lesson_content) ||
-                      "기록된 진도가 없어요."
-                    }
-                  />
-                  <Section
-                    label={
-                      selected.homework_due_date
-                        ? `오늘 숙제 · ${formatKoreanDate(selected.homework_due_date)}`
-                        : "오늘 숙제"
-                    }
-                    value={selected.homework}
-                  />
-                  <Section
-                    label={
-                      selected.next_plan_date
-                        ? `다음 수업 계획 · ${formatKoreanDate(selected.next_plan_date)}`
-                        : "다음 수업 계획"
-                    }
-                    value={selected.next_lesson_plan}
-                  />
-                  <Section label="수업 메모" value={selected.memo} />
-                  <Section label="회고 · 잘된 점" value={selected.reflection_good} />
-                  <Section label="회고 · 아쉬웠던 점" value={selected.reflection_hard} />
-                  <Section label="회고 · 다음에 다르게" value={selected.reflection_next} />
-                </div>
+                {detailView ? (
+                  <div className="space-y-3">
+                    <Zone tone="progress" icon={BookOpen} title="공통 진도">
+                      <SavedLessonSections
+                        school={selected.school_progress}
+                        textbook={selected.textbook_progress}
+                        raw={
+                          detailView.progressRaw ||
+                          (detailView.hasStructuredProgress ? "" : "기록된 진도가 없어요.")
+                        }
+                      />
+                    </Zone>
+
+                    {detailView.assignments.length > 0 || detailView.showHomeworkText ? (
+                      <Zone
+                        tone="homework"
+                        icon={NotebookTabs}
+                        title="오늘 숙제"
+                        meta={
+                          detailView.assignments.length > 0
+                            ? `${detailView.assignments.length}개`
+                            : selected.homework_due_date
+                              ? formatKoreanDate(selected.homework_due_date)
+                              : null
+                        }
+                      >
+                        <MixedContextList
+                          items={detailView.assignments}
+                          renderItem={(hw) => (
+                            <div className="min-w-0">
+                              <div className="secondary-text font-semibold text-[#ad8c53]">
+                                {formatKoreanDate(hw.due_date)}까지
+                              </div>
+                              <HomeworkItemBody item={hw} className="mt-1" />
+                            </div>
+                          )}
+                        />
+                        {detailView.showHomeworkText ? (
+                          <div className={cn(detailView.assignments.length > 0 && "mt-3")}>
+                            {detailView.assignments.length > 0 ? (
+                              <div className="secondary-text font-semibold text-[#94702f]">
+                                숙제 메모
+                                {selected.homework_due_date
+                                  ? ` · ${formatKoreanDate(selected.homework_due_date)}`
+                                  : ""}
+                              </div>
+                            ) : null}
+                            <div className="body-text whitespace-pre-line break-words">
+                              {selected.homework}
+                            </div>
+                          </div>
+                        ) : null}
+                      </Zone>
+                    ) : null}
+
+                    {detailView.hasPlan ? (
+                      <Zone
+                        tone="plan"
+                        icon={CircleArrowRight}
+                        title="다음 수업 계획"
+                        meta={selected.next_plan_date ? formatKoreanDate(selected.next_plan_date) : null}
+                      >
+                        <SavedLessonSections
+                          school={selected.school_plans}
+                          textbook={selected.textbook_plans}
+                          raw={selected.next_lesson_plan}
+                        />
+                      </Zone>
+                    ) : null}
+
+                    {selected.memo?.trim() ? (
+                      <Zone tone="memo" icon={StickyNote} title="수업 메모">
+                        <div className="body-text whitespace-pre-line break-words">{selected.memo}</div>
+                      </Zone>
+                    ) : null}
+
+                    {detailView.hasReflection ? (
+                      <Zone tone="reflection" icon={Lightbulb} title="수업 회고">
+                        <div className="space-y-2.5">
+                          <SubSection
+                            label="잘된 점"
+                            labelClassName="text-[#3e7d6b]"
+                            value={selected.reflection_good}
+                          />
+                          <SubSection
+                            label="아쉬웠던 점"
+                            labelClassName="text-[#8a5d52]"
+                            value={selected.reflection_hard}
+                          />
+                          <SubSection
+                            label="다음에 다르게"
+                            labelClassName="text-[#5c4ca8]"
+                            value={selected.reflection_next}
+                          />
+                        </div>
+                      </Zone>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {/* 학생 기록: 펼칠 때만 batch 조회 (lazy) */}
                 <div className="rounded-2xl border border-[#f0e6e0] bg-white px-3.5 py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-[#4d3a3a]">
-                      학생 기록 {selected.studentCount}명
+                    <span className="section-title flex items-center gap-1.5 text-[#4d3a3a]">
+                      <Users className="h-4 w-4 shrink-0 text-[#8a7b77]" aria-hidden />
+                      학생 기록
+                      <span className="secondary-text font-normal text-[#8a7b77]">
+                        · {selected.studentCount}명
+                      </span>
                     </span>
                     {!recordsOpen ? (
                       <Button type="button" variant="ghost" size="sm" onClick={loadRecords}>
@@ -542,66 +762,83 @@ export function LessonHistoryWorkspace({
                         {recordsCache[selected.id].records.map((record) => {
                           const chips = [
                             record.homework_status
-                              ? `숙제 ${homeworkStatusLabels[record.homework_status]}`
+                              ? {
+                                  label: `숙제 ${homeworkStatusLabels[record.homework_status]}`,
+                                  warn: record.homework_status !== "completed",
+                                }
                               : null,
-                            record.vocab_correct !== null ? `단어 ${record.vocab_correct}` : null,
-                            record.vocab_retest ? "재시험" : null,
+                            record.vocab_correct !== null ? { label: `단어 ${record.vocab_correct}` } : null,
+                            record.vocab_retest ? { label: "재시험", warn: true } : null,
                             record.focus_level
-                              ? `집중 ${focusLevelLabels[record.focus_level]}`
+                              ? {
+                                  label: `집중 ${focusLevelLabels[record.focus_level]}`,
+                                  warn: record.focus_level === "distracted",
+                                }
                               : null,
                             record.participation_level
-                              ? `참여 ${participationLevelLabels[record.participation_level]}`
+                              ? {
+                                  label: `참여 ${participationLevelLabels[record.participation_level]}`,
+                                  warn: record.participation_level === "passive",
+                                }
                               : null,
                             record.question_level
-                              ? `질문 ${questionLevelLabels[record.question_level]}`
+                              ? { label: `질문 ${questionLevelLabels[record.question_level]}` }
                               : null,
                             record.kindness_level
-                              ? `배려 ${kindnessLevelLabels[record.kindness_level]}`
+                              ? {
+                                  label: `배려 ${kindnessLevelLabels[record.kindness_level]}`,
+                                  warn: record.kindness_level === "poor",
+                                }
                               : null,
                             record.effort_level
-                              ? `노력 ${effortLevelLabels[record.effort_level]}`
+                              ? {
+                                  label: `노력 ${effortLevelLabels[record.effort_level]}`,
+                                  warn: record.effort_level === "low",
+                                }
                               : null,
-                          ].filter((chip): chip is string => Boolean(chip));
+                          ].filter((chip): chip is RecordChip => Boolean(chip));
                           const praises = recordsCache[selected.id].praises.filter(
                             (praise) => praise.student_id === record.student_id && praise.comment,
                           );
 
                           return (
-                            <li
-                              key={record.id}
-                              className="rounded-xl bg-[#fbf8f4] px-3 py-2 text-sm leading-5"
-                            >
-                              <span className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-base font-semibold text-[#2d2928]">
+                            <li key={record.id} className="rounded-xl bg-[#fbf8f4] px-3 py-2.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="body-text font-semibold text-[#2d2928]">
                                   {record.student?.name ?? "학생"}
                                 </span>
-                                <span
-                                  className={cn(
-                                    "rounded-full px-1.5 py-0.5 text-xs font-medium",
-                                    record.attendance === "absent"
-                                      ? "bg-[#fdeceb] text-[#a05252]"
-                                      : record.attendance === "late"
-                                        ? "bg-[#fdf3e4] text-[#94702f]"
-                                        : "bg-[#e4f4ec] text-[#3d7f64]",
-                                  )}
-                                >
-                                  {attendanceLabels[record.attendance] ?? record.attendance}
-                                </span>
-                              </span>
+                                <AttendanceBadge status={record.attendance} />
+                              </div>
                               {chips.length > 0 ? (
-                                <span className="mt-1 block text-[#655d5d]">{chips.join(" · ")}</span>
+                                <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="수업 평가">
+                                  {chips.map((chip) => (
+                                    <li
+                                      key={chip.label}
+                                      className={cn(
+                                        "secondary-text rounded-lg px-1.5 py-0.5 ring-1 ring-inset",
+                                        chip.warn
+                                          ? "bg-[#fdf0ee] text-[#a05252] ring-[#f3d6d2]"
+                                          : "bg-white text-[#5f5656] ring-[#eee3dc]",
+                                      )}
+                                    >
+                                      {chip.label}
+                                    </li>
+                                  ))}
+                                </ul>
                               ) : null}
                               {record.strengths ? (
-                                <span className="mt-0.5 block text-[#655d5d]">{record.strengths}</span>
+                                <div className="secondary-text mt-1.5 whitespace-pre-line break-words text-[#4f4747]">
+                                  {record.strengths}
+                                </div>
                               ) : null}
                               {praises.length > 0 ? (
-                                <span className="mt-1 block space-y-0.5">
+                                <div className="secondary-text mt-1.5 space-y-0.5">
                                   {praises.map((praise, praiseIndex) => (
-                                    <span key={praiseIndex} className="block text-[#6d5aa8]">
+                                    <div key={praiseIndex} className="break-words text-[#6d5aa8]">
                                       💜 {praise.comment}
-                                    </span>
+                                    </div>
                                   ))}
-                                </span>
+                                </div>
                               ) : null}
                             </li>
                           );

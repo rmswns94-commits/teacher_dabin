@@ -47,7 +47,14 @@ export function savedSectionsForDisplay({ school, textbook, raw }: {
   // Strip only the exact deterministic mirror; never parse labels out of legacy text.
   const mirror = [buildTextbookSectionsText(textbooks), buildTextbookSectionsText(schools)]
     .filter(Boolean).join("\n\n");
-  return { entries, extra: stripDerivedPrefix(raw ?? "", mirror) };
+  const text = raw ?? "";
+  // 저장 텍스트가 mirror로 시작하지 않으면 구조화 섹션이 텍스트보다 낡은 것이다
+  // (이전 수업 기록 패널의 빠른 수정은 텍스트만 고친다). 그때는 텍스트가 최신 원본이므로
+  // 텍스트만 보여준다 — 옛 섹션 + 고친 전체 텍스트가 겹쳐 보이지 않게 (라벨 추론은 여전히 없음).
+  if (mirror && text.trim() && stripDerivedPrefix(text, mirror) === text) {
+    return { entries: [], extra: text };
+  }
+  return { entries, extra: stripDerivedPrefix(text, mirror) };
 }
 
 export function formatMixedProgressForExcel(input: Parameters<typeof savedSectionsForDisplay>[0]) {
