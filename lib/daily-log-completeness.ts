@@ -19,7 +19,7 @@ import { emptyAttendanceCounts } from "@/lib/attendance";
 import type { AttendanceStatus, HomeworkStatus } from "@/lib/supabase/types";
 
 // Daily Log 폼의 실제 섹션 anchor id — DailyLogSectionNav(DAILY_LOG_NAV_SECTIONS)와 같은 id 집합.
-// 대시보드의 [빠진 항목 확인]은 이 id를 hash(#progress …)로 붙여 기존 anchor(scroll-mt-24)로 이동한다.
+// 대시보드의 [빠진 항목 확인]은 이 id를 hash(#progress …)로 붙여 기존 anchor(DAILY_LOG_ANCHOR_CLASS의 scroll-mt)로 이동한다.
 export type DailyLogSectionId = "progress" | "homework" | "attendance" | "next-plan";
 
 export type ChecklistState = "done" | "review" | "optional";

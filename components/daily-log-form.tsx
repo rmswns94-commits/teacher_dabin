@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowDown,
   BookOpen,
   History,
   CalendarCheck,
@@ -19,6 +20,8 @@ import {
   CheckCheck,
   ChevronDown,
   ChevronUp,
+  ChevronsDownUp,
+  ChevronsUpDown,
   CircleArrowRight,
   CircleCheck,
   CircleX,
@@ -73,7 +76,14 @@ import {
 import { buildHomeworkShareText, shareableHomework } from "@/lib/homework-share";
 import { hasShareableContextSection } from "@/lib/lesson-share";
 import { LessonShareDialog } from "@/components/lesson-share-dialog";
-import { DAILY_LOG_NAV_SECTIONS, DailyLogSectionNav } from "@/components/daily-log-section-nav";
+import {
+  DAILY_LOG_ANCHOR_CLASS,
+  DAILY_LOG_NAV_SECTIONS,
+  DailyLogSectionNav,
+  scrollToDailyLogAnchor,
+  studentCardAnchorId,
+  type DailyLogNavStudent,
+} from "@/components/daily-log-section-nav";
 import { completionReminders } from "@/lib/daily-log-completeness";
 import {
   activeTargetScopes,
@@ -1509,6 +1519,39 @@ export function DailyLogForm({
       toggleCollapsedId(parseCollapsedIds(collapsedRaw), studentId),
     );
   };
+  // [모두 접기]/[모두 펴기] — 같은 UI-only 접힘 state를 한 번에 쓴다 (payload 무관)
+  const allStudentsCollapsed =
+    students.length > 0 && students.every((student) => collapsedStudentIds.has(student.studentId));
+  const noStudentCollapsed = !students.some((student) => collapsedStudentIds.has(student.studentId));
+  const collapseAllStudents = () => {
+    writeCollapsedStudents(
+      collapseStorageKey,
+      students.map((student) => student.studentId),
+    );
+  };
+  const expandAllStudents = () => {
+    writeCollapsedStudents(collapseStorageKey, []);
+  };
+  // 상단 빠른 이동의 학생 이름 줄 — 카드와 같은 순서, 상태(결석·빠른 체크 5항목 완료)는 폼 state에서 파생
+  const navStudents = useMemo<DailyLogNavStudent[]>(
+    () =>
+      students.map((student) => {
+        const entry = entries[student.studentId];
+        return {
+          id: student.studentId,
+          name: student.name,
+          absent: entry?.attendance === "absent",
+          evaluated: Boolean(
+            entry?.focusLevel &&
+              entry.participationLevel &&
+              entry.questionLevel &&
+              entry.kindnessLevel &&
+              entry.effortLevel,
+          ),
+        };
+      }),
+    [students, entries],
+  );
 
   useEffect(() => {
     const tick = async () => {
@@ -3353,8 +3396,8 @@ export function DailyLogForm({
         composingRef.current = false;
       }}
     >
-      {/* 섹션 빠른 이동 — sticky 1줄 pill nav (같은 페이지 내부 scroll만, 폼 state 무접촉) */}
-      <DailyLogSectionNav sections={DAILY_LOG_NAV_SECTIONS} />
+      {/* 빠른 이동 — sticky nav: 섹션 줄 + 학생 이름 줄 (같은 페이지 내부 scroll만, 폼 state 무접촉) */}
+      <DailyLogSectionNav sections={DAILY_LOG_NAV_SECTIONS} students={navStudents} />
 
       {/* 상단 저장 액션 — 하단과 완전히 동일한 handler/pending 공유 (긴 폼에서
           아래까지 내려가지 않아도 저장 가능). 자동 임시저장 상태도 같은 줄에 표시 */}
@@ -3518,7 +3561,7 @@ export function DailyLogForm({
 
           {/* 대시보드 빠른 실행 [진도 기록]의 hash 목적지 — id/scroll-margin만 추가한
               attribute 변경이라 폼 remount/draft identity에 영향이 없다 */}
-          <div id="progress" className="scroll-mt-24 rounded-2xl bg-[#f5f2ff] p-3">
+          <div id="progress" className={cn(DAILY_LOG_ANCHOR_CLASS, "rounded-2xl bg-[#f5f2ff] p-3")}>
             {showStructuredProgress ? (
               // 진도 편집기 3모드 (조건 순서 규약 — resolveProgressMode):
               //   regular(OFF)  = 그룹 교재마다 textarea (+ 과거 학교 진도 보존 표시)
@@ -3657,8 +3700,8 @@ export function DailyLogForm({
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {/* 섹션 빠른 이동 anchor — scroll-mt는 상단 sticky 섹션 nav 높이만큼 (가림 방지) */}
-            <div id="homework" className="block min-w-0 scroll-mt-24">
+            {/* 섹션 빠른 이동 anchor — scroll-mt는 상단 sticky nav의 실제 높이만큼 (가림 방지, DAILY_LOG_ANCHOR_CLASS) */}
+            <div id="homework" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0")}>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
                   <NotebookTabs className="h-3.5 w-3.5 text-[#6652b9]" /> 오늘 숙제
@@ -3829,7 +3872,7 @@ export function DailyLogForm({
               ) : null}
             </div>
 
-            <div id="next-plan" className="block min-w-0 scroll-mt-24">
+            <div id="next-plan" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0")}>
               <span className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
                 <CircleArrowRight className="h-3.5 w-3.5 text-[#3e7d6b]" /> 다음 수업 계획
               </span>
@@ -4369,8 +4412,43 @@ export function DailyLogForm({
       </Card>
 
       {/* 대시보드 빠른 실행 [출결]의 hash 목적지 — 학생별 출결 버튼이 이 목록 안에 있다 */}
-      <div id="attendance" className="scroll-mt-24 space-y-3">
-        {students.map((student) => {
+      <div id="attendance" className={cn(DAILY_LOG_ANCHOR_CLASS, "space-y-3")}>
+        {/* 학생 평가 머리 줄 — [모두 접기]/[모두 펴기]: 다 쓴 학생을 접어 페이지 길이를 줄인다
+            (100% 사용자 조작 UI-only, dirty/autosave/payload 무관) */}
+        {students.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span className="section-title text-[#2b2323]">
+              학생 평가 <span className="text-sm font-normal text-[#8a7b77]">{students.length}명</span>
+            </span>
+            {students.length > 1 ? (
+              <span className="flex gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={allStudentsCollapsed}
+                  onClick={collapseAllStudents}
+                  className="gap-1"
+                >
+                  <ChevronsDownUp className="h-4 w-4" aria-hidden /> 모두 접기
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={noStudentCollapsed}
+                  onClick={expandAllStudents}
+                  className="gap-1"
+                >
+                  <ChevronsUpDown className="h-4 w-4" aria-hidden /> 모두 펴기
+                </Button>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {students.map((student, studentIndex) => {
+          const nextStudent = students[studentIndex + 1] ?? null;
           const entry = entries[student.studentId];
           const isAbsent = entry.attendance === "absent";
           const isExpanded = expanded[student.studentId];
@@ -4397,7 +4475,12 @@ export function DailyLogForm({
               : derivedDefaultProgress.trim();
 
           return (
-            <Card key={student.studentId} className="p-4">
+            <Card
+              key={student.studentId}
+              // 상단 학생 이름 줄 / [다음 학생 ↓]의 이동 목표 — 이름 줄이 sticky nav 바로 아래에 멈춘다
+              id={studentCardAnchorId(student.studentId)}
+              className={cn(DAILY_LOG_ANCHOR_CLASS, "p-4")}
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span
@@ -5027,6 +5110,24 @@ export function DailyLogForm({
                   ) : null}
                 </div>
               )}
+
+              {/* 다음 학생으로 — 차례대로 입력할 때 위로 올라가지 않고 바로 다음 카드 이름 줄로 이동.
+                  다음 카드가 접혀 있어도 펴지 않는다 (접기/펴기는 사용자 조작만). 마지막 학생은 없음. */}
+              {nextStudent ? (
+                <div className="mt-3 flex justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`다음 학생 ${nextStudent.name} 카드로 이동`}
+                    onClick={() => scrollToDailyLogAnchor(studentCardAnchorId(nextStudent.studentId))}
+                    className="gap-1 text-[#6652b9]"
+                  >
+                    다음 학생: {nextStudent.name}
+                    <ArrowDown className="h-4 w-4" aria-hidden />
+                  </Button>
+                </div>
+              ) : null}
               </div>
             </Card>
           );
