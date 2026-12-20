@@ -231,7 +231,7 @@ type EntryState = {
   homeworkStatus: string;
   onlineReviewCompleted: boolean | null;
   vocabMistakes: string[];
-  // 오늘 시험별 결과 — key = 시험 id (category/순서가 아니라 id로 연결). 빠른 체크 [일괄 입력]과 학생 카드가 같은 state를 쓴다.
+  // 오늘 시험별 결과 — key = 시험 id (category/순서가 아니라 id로 연결). 오늘 시험 [일괄 입력]과 학생 카드가 같은 state를 쓴다.
   assessmentScores: ScoreInputs;
   focusLevel: string;
   participationLevel: string;
@@ -568,7 +568,7 @@ function restoredSections(value: unknown): Record<string, string> | null {
   return map;
 }
 
-// 시험 1개의 학생 점수 입력 — 맞은 개수 / 총 문항 · %, 재시험 필요. 학생 카드와 빠른 체크 [일괄 입력]이 같은 컴포넌트·같은 state.
+// 시험 1개의 학생 점수 입력 — 맞은 개수 / 총 문항 · %, 재시험 필요. 학생 카드와 오늘 시험 [일괄 입력]이 같은 컴포넌트·같은 state.
 // 빈 값 = 미입력(null), 0 = 0점. 총 문항을 넘으면 값을 바꾸지 않고(조용한 보정 없음) 오류만 보여준다.
 // 월말평가는 시험의 입력 방식(개수/점수)에 맞는 문구로 보이고, 소수 첫째 자리까지 받는다 (decimal 키보드).
 // 입력 중인 "92." 는 그대로 두고, 형식/범위는 저장과 같은 parseAssessmentResult 기준으로 안내만 한다.
@@ -1291,7 +1291,7 @@ export function DailyLogForm({
   const [assessments, setAssessments] = useState<AssessmentDraft[]>(
     () => (restored ? restoreAssessmentDrafts(restored) : null) ?? initial?.assessments ?? [],
   );
-  // 빠른 체크 시험 목록 UI 상태 (저장/draft에 넣지 않는다)
+  // 오늘 시험 목록 UI 상태 (저장/draft에 넣지 않는다)
   const [assessmentAdder, setAssessmentAdder] = useState<{
     category: AssessmentCategory;
     total: string;
@@ -3553,6 +3553,309 @@ export function DailyLogForm({
             </div>
           </div>
 
+          {/* 오늘 시험 — 수업 제목과 진도 사이. 본 시험을 하나씩 추가 (같은 종류 여러 개 가능, 추가한 순서 유지).
+              시험 identity는 id — 학생 점수는 (학생, 시험 id)로 연결되고, [일괄 입력]과 학생 카드는 같은 state를 쓴다. */}
+          <section aria-label="오늘 시험" data-assessment-list className="rounded-2xl border border-[#efe6f7] bg-[#fcfbff] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[#4d3a3a]">
+                오늘 시험{assessments.length > 0 ? ` ${assessments.length}개` : ""}
+              </span>
+              {assessmentAdder ? null : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[40px] gap-1"
+                  onClick={() => setAssessmentAdder({ category: "vocabulary", total: "", scoring: "count" })}
+                >
+                  <Plus className="h-4 w-4" aria-hidden /> 시험 추가
+                </Button>
+              )}
+            </div>
+            {assessments.length === 0 && !assessmentAdder ? (
+              <p className="mt-1.5 text-sm text-[#8a7b77]">시험이 없는 날은 비워두면 돼요.</p>
+            ) : null}
+            {assessments.length > 0 ? (
+              <ol className="mt-2 space-y-2">
+                {assessments.map((assessment) => {
+                  const meta = assessmentMeta(assessment.category);
+                  const { name } = assessmentNameOf(assessment);
+                  const scored = scoredCountOf(assessment.id);
+                  const totalMissing = !(Number(assessment.total) > 0);
+                  const scale = assessmentScale(assessment);
+                  const overCount = students.filter((student) =>
+                    assessmentResultIssue(entries[student.studentId]?.assessmentScores[assessment.id]?.correct ?? "", assessment),
+                  ).length;
+                  const bulkPanelId = `assessment-bulk-${assessment.id}`;
+                  return (
+                    <li
+                      key={assessment.id}
+                      data-assessment-row={assessment.id}
+                      data-assessment-category={assessment.category}
+                      className="rounded-xl border border-[#ece0db] bg-white p-2.5"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-[#f3eefc] px-2.5 py-0.5 text-sm font-semibold text-[#5d4ba5]">
+                          {name === meta.testLabel ? meta.label : name.replace("시험", "")}
+                        </span>
+                        {/* 월말평가 입력 방식 — 시험 전체에 하나. 결과가 있으면 확인 후에만 바뀐다 */}
+                        {meta.scoringModes ? (
+                          <div role="group" aria-label={`${name} 입력 방식`} className="flex gap-1" data-scoring-mode={assessment.scoring}>
+                            {SCORING_MODES.map((mode) => (
+                              <button
+                                key={mode.key}
+                                type="button"
+                                aria-pressed={assessment.scoring === mode.key}
+                                data-scoring-option={mode.key}
+                                onClick={() => {
+                                  if (assessment.scoring === mode.key) {
+                                    return;
+                                  }
+                                  if (scored > 0) {
+                                    setScoringChange({ assessmentId: assessment.id, scoring: mode.key });
+                                  } else {
+                                    changeScoring(assessment.id, mode.key);
+                                  }
+                                }}
+                                className={cn(
+                                  "min-h-[36px] rounded-lg border px-2.5 py-1 text-sm transition",
+                                  assessment.scoring === mode.key
+                                    ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
+                                    : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                                )}
+                              >
+                                {mode.short}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                        <label className="flex items-center gap-1.5 text-sm text-[#564d4d]">
+                          {meta.scoringModes && assessment.scoring === "score" ? "총점" : null}
+                          <input
+                            inputMode="numeric"
+                            value={assessment.total}
+                            onChange={(event) => {
+                              const value = isComposingEvent(event) ? event.target.value : digitsOnly(event.target.value);
+                              setAssessments((prev) => prev.map((item) => (item.id === assessment.id ? { ...item, total: value } : item)));
+                            }}
+                            onCompositionEnd={(event) => {
+                              const value = digitsOnly(event.currentTarget.value);
+                              setAssessments((prev) => prev.map((item) => (item.id === assessment.id ? { ...item, total: value } : item)));
+                            }}
+                            className={cn(
+                              "w-16 rounded-xl border bg-white px-2 py-1.5 text-center text-base tabular-nums outline-none",
+                              totalMissing || overCount > 0 ? "border-[#e8b4ad]" : "border-[#ece0db] focus:border-[#c9b9e8]",
+                            )}
+                            aria-label={`${name} ${assessment.scoring === "score" ? "총점" : "총 문항 수"}`}
+                            aria-invalid={totalMissing || overCount > 0 || undefined}
+                          />
+                          {assessment.scoring === "score" ? "점 만점" : "문제"}
+                        </label>
+                        <span className="text-xs text-[#8a7b77]">입력 {scored}/{students.length}명</span>
+                        <div className="ml-auto flex gap-1.5">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="min-h-[40px]"
+                            aria-expanded={assessmentBulkId === assessment.id}
+                            aria-controls={bulkPanelId}
+                            aria-label={`${name} 일괄 입력`}
+                            onClick={() => setAssessmentBulkId((open) => (open === assessment.id ? null : assessment.id))}
+                          >
+                            일괄 입력
+                          </Button>
+                          <button
+                            type="button"
+                            aria-label={`${name} 삭제`}
+                            onClick={() => (scored > 0 ? setAssessmentDeleteId(assessment.id) : removeAssessment(assessment.id))}
+                            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#ece0db] bg-white text-[#96534c] transition hover:bg-[#fff0ef]"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden />
+                          </button>
+                        </div>
+                      </div>
+                      {totalMissing ? (
+                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
+                          {assessment.scoring === "score" ? "총점을 1 이상으로 입력해주세요." : "총 문항 수를 1 이상으로 입력해주세요."}
+                        </p>
+                      ) : overCount > 0 ? (
+                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
+                          {meta.decimalResults
+                            ? `${scale.valueLabel}를 확인해야 하는 학생이 ${overCount}명 있어요. (${scale.totalLabel} 초과 또는 소수점 둘째 자리)`
+                            : `맞은 개수가 총 문항 수보다 큰 학생이 ${overCount}명 있어요. 점수나 총 문항 수를 확인해주세요.`}
+                        </p>
+                      ) : null}
+                      {scoringChange?.assessmentId === assessment.id ? (
+                        <div
+                          role="alertdialog"
+                          aria-label={`${name} 입력 방식 변경 확인`}
+                          data-scoring-confirm
+                          className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fff6f4] px-3 py-2 text-sm text-[#8a4a42]"
+                        >
+                          <span className="min-w-0">
+                            입력 방식을 {SCORING_MODES.find((mode) => mode.key === scoringChange.scoring)?.label}으로 바꾸면 이 월말평가에 입력한 학생 성적 {scored}개가 지워져요.
+                            {finalized ? " 완료된 기록이라, 저장하면 이 시험의 등수도 새 성적으로 다시 계산돼요." : ""}
+                          </span>
+                          <div className="ml-auto flex gap-1.5">
+                            <Button type="button" variant="outline" size="sm" onClick={() => setScoringChange(null)}>
+                              취소
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              className="bg-[#b4554b] hover:bg-[#9c463d]"
+                              onClick={() => changeScoring(assessment.id, scoringChange.scoring)}
+                            >
+                              변경
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+                      {assessmentDeleteId === assessment.id ? (
+                        <div role="alertdialog" aria-label={`${name} 삭제 확인`} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fff6f4] px-3 py-2 text-sm text-[#8a4a42]">
+                          <span>입력된 학생 점수 {scored}개도 함께 지워져요. 삭제할까요?</span>
+                          <div className="ml-auto flex gap-1.5">
+                            <Button type="button" variant="outline" size="sm" onClick={() => setAssessmentDeleteId(null)}>
+                              취소
+                            </Button>
+                            <Button type="button" size="sm" className="bg-[#b4554b] hover:bg-[#9c463d]" onClick={() => removeAssessment(assessment.id)}>
+                              삭제
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+                      {assessmentBulkId === assessment.id ? (
+                        <div id={bulkPanelId} className="mt-2 grid grid-cols-1 gap-2 rounded-xl bg-[#f8f6fc] p-2.5 sm:grid-cols-2" data-assessment-bulk={assessment.id}>
+                          {students.map((student) => {
+                            const entry = entries[student.studentId];
+                            return entry.attendance === "absent" ? (
+                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#a79996]">
+                                <span className="font-medium">{student.name}</span> 결석
+                              </div>
+                            ) : (
+                              <div key={student.studentId} className="flex items-start gap-2">
+                                <span className="w-14 shrink-0 truncate pt-2 text-sm font-medium text-[#4d3a3a]">{student.name}</span>
+                                <AssessmentScoreInput
+                                  studentName={student.name}
+                                  assessment={assessment}
+                                  rank={rankOf(assessment.id, student.studentId)}
+                                  finalized={finalized}
+                                  name={name}
+                                  value={entry.assessmentScores[assessment.id] ?? { correct: "", retest: false }}
+                                  onChange={(next) => updateScore(student.studentId, assessment.id, next)}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : null}
+            {assessmentAdder ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-[#d9c8f0] bg-white p-2.5" data-assessment-adder>
+                <div role="group" aria-label="추가할 시험 종류" className="flex gap-1.5">
+                  {ASSESSMENT_CATEGORIES.map((meta) => (
+                    <button
+                      key={meta.key}
+                      type="button"
+                      aria-pressed={assessmentAdder.category === meta.key}
+                      data-adder-category={meta.key}
+                      onClick={() =>
+                        setAssessmentAdder((prev) =>
+                          // 점수 방식의 총점은 다른 종류의 총 문항으로 옮기지 않는다 (비움)
+                          prev
+                            ? meta.scoringModes || prev.scoring === "count"
+                              ? { ...prev, category: meta.key }
+                              : { ...prev, category: meta.key, scoring: "count", total: "" }
+                            : prev,
+                        )
+                      }
+                      className={cn(
+                        "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
+                        assessmentAdder.category === meta.key
+                          ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
+                          : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                      )}
+                    >
+                      {meta.label}
+                    </button>
+                  ))}
+                </div>
+                {/* 월말평가만 — 입력 방식 선택 (개수 = 총 문항, 점수 = 총점 100 제안, 바꿀 수 있음) */}
+                {assessmentMeta(assessmentAdder.category).scoringModes ? (
+                  <div role="group" aria-label="월말평가 입력 방식" className="flex flex-wrap items-center gap-1.5" data-adder-scoring>
+                    <span className="text-sm text-[#564d4d]">입력 방식</span>
+                    {SCORING_MODES.map((mode) => (
+                      <button
+                        key={mode.key}
+                        type="button"
+                        aria-pressed={assessmentAdder.scoring === mode.key}
+                        data-adder-scoring-option={mode.key}
+                        onClick={() =>
+                          setAssessmentAdder((prev) =>
+                            prev && prev.scoring !== mode.key
+                              ? { ...prev, scoring: mode.key, total: mode.key === "score" ? DEFAULT_MAX_SCORE : "" }
+                              : prev,
+                          )
+                        }
+                        className={cn(
+                          "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
+                          assessmentAdder.scoring === mode.key
+                            ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
+                            : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                        )}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <label className="flex items-center gap-1.5 text-sm text-[#564d4d]">
+                  {assessmentMeta(assessmentAdder.category).scoringModes && assessmentAdder.scoring === "score" ? "총점" : "총"}
+                  <input
+                    inputMode="numeric"
+                    value={assessmentAdder.total}
+                    onChange={(event) => {
+                      const value = isComposingEvent(event) ? event.target.value : digitsOnly(event.target.value);
+                      setAssessmentAdder((prev) => (prev ? { ...prev, total: value } : prev));
+                    }}
+                    onCompositionEnd={(event) => {
+                      const value = digitsOnly(event.currentTarget.value);
+                      setAssessmentAdder((prev) => (prev ? { ...prev, total: value } : prev));
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                        event.preventDefault();
+                        addAssessment();
+                      }
+                    }}
+                    className="w-16 rounded-xl border border-[#ece0db] bg-white px-2 py-1.5 text-center text-base tabular-nums outline-none focus:border-[#c9b9e8]"
+                    placeholder={assessmentAdder.scoring === "score" ? DEFAULT_MAX_SCORE : "20"}
+                    aria-label={assessmentAdder.scoring === "score" ? "추가할 시험 총점" : "추가할 시험 총 문항 수"}
+                  />
+                  {assessmentAdder.scoring === "score" ? "점" : "문제"}
+                </label>
+                <div className="ml-auto flex gap-1.5">
+                  <Button type="button" variant="outline" size="sm" onClick={() => setAssessmentAdder(null)}>
+                    취소
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!(Number(assessmentAdder.total) > 0)}
+                    onClick={addAssessment}
+                  >
+                    추가
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
           {/* 대시보드 빠른 실행 [진도 기록]의 hash 목적지 — id/scroll-margin만 추가한
               attribute 변경이라 폼 remount/draft identity에 영향이 없다 */}
           <div id="progress" className={cn(DAILY_LOG_ANCHOR_CLASS, "rounded-2xl bg-[#f5f2ff] p-3")}>
@@ -4057,308 +4360,6 @@ export function DailyLogForm({
               평가 일괄 입력
             </Button>
           </div>
-          {/* 오늘 시험 — 본 시험을 하나씩 추가 (같은 종류 여러 개 가능, 추가한 순서 유지).
-              시험 identity는 id — 학생 점수는 (학생, 시험 id)로 연결되고, [일괄 입력]과 학생 카드는 같은 state를 쓴다. */}
-          <section aria-label="오늘 시험" data-assessment-list className="mt-3 rounded-2xl border border-[#efe6f7] bg-[#fcfbff] p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-[#4d3a3a]">
-                오늘 시험{assessments.length > 0 ? ` ${assessments.length}개` : ""}
-              </span>
-              {assessmentAdder ? null : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-[40px] gap-1"
-                  onClick={() => setAssessmentAdder({ category: "vocabulary", total: "", scoring: "count" })}
-                >
-                  <Plus className="h-4 w-4" aria-hidden /> 시험 추가
-                </Button>
-              )}
-            </div>
-            {assessments.length === 0 && !assessmentAdder ? (
-              <p className="mt-1.5 text-sm text-[#8a7b77]">시험이 없는 날은 비워두면 돼요.</p>
-            ) : null}
-            {assessments.length > 0 ? (
-              <ol className="mt-2 space-y-2">
-                {assessments.map((assessment) => {
-                  const meta = assessmentMeta(assessment.category);
-                  const { name } = assessmentNameOf(assessment);
-                  const scored = scoredCountOf(assessment.id);
-                  const totalMissing = !(Number(assessment.total) > 0);
-                  const scale = assessmentScale(assessment);
-                  const overCount = students.filter((student) =>
-                    assessmentResultIssue(entries[student.studentId]?.assessmentScores[assessment.id]?.correct ?? "", assessment),
-                  ).length;
-                  const bulkPanelId = `assessment-bulk-${assessment.id}`;
-                  return (
-                    <li
-                      key={assessment.id}
-                      data-assessment-row={assessment.id}
-                      data-assessment-category={assessment.category}
-                      className="rounded-xl border border-[#ece0db] bg-white p-2.5"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#f3eefc] px-2.5 py-0.5 text-sm font-semibold text-[#5d4ba5]">
-                          {name === meta.testLabel ? meta.label : name.replace("시험", "")}
-                        </span>
-                        {/* 월말평가 입력 방식 — 시험 전체에 하나. 결과가 있으면 확인 후에만 바뀐다 */}
-                        {meta.scoringModes ? (
-                          <div role="group" aria-label={`${name} 입력 방식`} className="flex gap-1" data-scoring-mode={assessment.scoring}>
-                            {SCORING_MODES.map((mode) => (
-                              <button
-                                key={mode.key}
-                                type="button"
-                                aria-pressed={assessment.scoring === mode.key}
-                                data-scoring-option={mode.key}
-                                onClick={() => {
-                                  if (assessment.scoring === mode.key) {
-                                    return;
-                                  }
-                                  if (scored > 0) {
-                                    setScoringChange({ assessmentId: assessment.id, scoring: mode.key });
-                                  } else {
-                                    changeScoring(assessment.id, mode.key);
-                                  }
-                                }}
-                                className={cn(
-                                  "min-h-[36px] rounded-lg border px-2.5 py-1 text-sm transition",
-                                  assessment.scoring === mode.key
-                                    ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                                    : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
-                                )}
-                              >
-                                {mode.short}
-                              </button>
-                            ))}
-                          </div>
-                        ) : null}
-                        <label className="flex items-center gap-1.5 text-sm text-[#564d4d]">
-                          {meta.scoringModes && assessment.scoring === "score" ? "총점" : null}
-                          <input
-                            inputMode="numeric"
-                            value={assessment.total}
-                            onChange={(event) => {
-                              const value = isComposingEvent(event) ? event.target.value : digitsOnly(event.target.value);
-                              setAssessments((prev) => prev.map((item) => (item.id === assessment.id ? { ...item, total: value } : item)));
-                            }}
-                            onCompositionEnd={(event) => {
-                              const value = digitsOnly(event.currentTarget.value);
-                              setAssessments((prev) => prev.map((item) => (item.id === assessment.id ? { ...item, total: value } : item)));
-                            }}
-                            className={cn(
-                              "w-16 rounded-xl border bg-white px-2 py-1.5 text-center text-base tabular-nums outline-none",
-                              totalMissing || overCount > 0 ? "border-[#e8b4ad]" : "border-[#ece0db] focus:border-[#c9b9e8]",
-                            )}
-                            aria-label={`${name} ${assessment.scoring === "score" ? "총점" : "총 문항 수"}`}
-                            aria-invalid={totalMissing || overCount > 0 || undefined}
-                          />
-                          {assessment.scoring === "score" ? "점 만점" : "문제"}
-                        </label>
-                        <span className="text-xs text-[#8a7b77]">입력 {scored}/{students.length}명</span>
-                        <div className="ml-auto flex gap-1.5">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            className="min-h-[40px]"
-                            aria-expanded={assessmentBulkId === assessment.id}
-                            aria-controls={bulkPanelId}
-                            aria-label={`${name} 일괄 입력`}
-                            onClick={() => setAssessmentBulkId((open) => (open === assessment.id ? null : assessment.id))}
-                          >
-                            일괄 입력
-                          </Button>
-                          <button
-                            type="button"
-                            aria-label={`${name} 삭제`}
-                            onClick={() => (scored > 0 ? setAssessmentDeleteId(assessment.id) : removeAssessment(assessment.id))}
-                            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#ece0db] bg-white text-[#96534c] transition hover:bg-[#fff0ef]"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden />
-                          </button>
-                        </div>
-                      </div>
-                      {totalMissing ? (
-                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
-                          {assessment.scoring === "score" ? "총점을 1 이상으로 입력해주세요." : "총 문항 수를 1 이상으로 입력해주세요."}
-                        </p>
-                      ) : overCount > 0 ? (
-                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
-                          {meta.decimalResults
-                            ? `${scale.valueLabel}를 확인해야 하는 학생이 ${overCount}명 있어요. (${scale.totalLabel} 초과 또는 소수점 둘째 자리)`
-                            : `맞은 개수가 총 문항 수보다 큰 학생이 ${overCount}명 있어요. 점수나 총 문항 수를 확인해주세요.`}
-                        </p>
-                      ) : null}
-                      {scoringChange?.assessmentId === assessment.id ? (
-                        <div
-                          role="alertdialog"
-                          aria-label={`${name} 입력 방식 변경 확인`}
-                          data-scoring-confirm
-                          className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fff6f4] px-3 py-2 text-sm text-[#8a4a42]"
-                        >
-                          <span className="min-w-0">
-                            입력 방식을 {SCORING_MODES.find((mode) => mode.key === scoringChange.scoring)?.label}으로 바꾸면 이 월말평가에 입력한 학생 성적 {scored}개가 지워져요.
-                            {finalized ? " 완료된 기록이라, 저장하면 이 시험의 등수도 새 성적으로 다시 계산돼요." : ""}
-                          </span>
-                          <div className="ml-auto flex gap-1.5">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setScoringChange(null)}>
-                              취소
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="bg-[#b4554b] hover:bg-[#9c463d]"
-                              onClick={() => changeScoring(assessment.id, scoringChange.scoring)}
-                            >
-                              변경
-                            </Button>
-                          </div>
-                        </div>
-                      ) : null}
-                      {assessmentDeleteId === assessment.id ? (
-                        <div role="alertdialog" aria-label={`${name} 삭제 확인`} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fff6f4] px-3 py-2 text-sm text-[#8a4a42]">
-                          <span>입력된 학생 점수 {scored}개도 함께 지워져요. 삭제할까요?</span>
-                          <div className="ml-auto flex gap-1.5">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setAssessmentDeleteId(null)}>
-                              취소
-                            </Button>
-                            <Button type="button" size="sm" className="bg-[#b4554b] hover:bg-[#9c463d]" onClick={() => removeAssessment(assessment.id)}>
-                              삭제
-                            </Button>
-                          </div>
-                        </div>
-                      ) : null}
-                      {assessmentBulkId === assessment.id ? (
-                        <div id={bulkPanelId} className="mt-2 grid grid-cols-1 gap-2 rounded-xl bg-[#f8f6fc] p-2.5 sm:grid-cols-2" data-assessment-bulk={assessment.id}>
-                          {students.map((student) => {
-                            const entry = entries[student.studentId];
-                            return entry.attendance === "absent" ? (
-                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#a79996]">
-                                <span className="font-medium">{student.name}</span> 결석
-                              </div>
-                            ) : (
-                              <div key={student.studentId} className="flex items-start gap-2">
-                                <span className="w-14 shrink-0 truncate pt-2 text-sm font-medium text-[#4d3a3a]">{student.name}</span>
-                                <AssessmentScoreInput
-                                  studentName={student.name}
-                                  assessment={assessment}
-                                  rank={rankOf(assessment.id, student.studentId)}
-                                  finalized={finalized}
-                                  name={name}
-                                  value={entry.assessmentScores[assessment.id] ?? { correct: "", retest: false }}
-                                  onChange={(next) => updateScore(student.studentId, assessment.id, next)}
-                                />
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : null}
-            {assessmentAdder ? (
-              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-[#d9c8f0] bg-white p-2.5" data-assessment-adder>
-                <div role="group" aria-label="추가할 시험 종류" className="flex gap-1.5">
-                  {ASSESSMENT_CATEGORIES.map((meta) => (
-                    <button
-                      key={meta.key}
-                      type="button"
-                      aria-pressed={assessmentAdder.category === meta.key}
-                      data-adder-category={meta.key}
-                      onClick={() =>
-                        setAssessmentAdder((prev) =>
-                          // 점수 방식의 총점은 다른 종류의 총 문항으로 옮기지 않는다 (비움)
-                          prev
-                            ? meta.scoringModes || prev.scoring === "count"
-                              ? { ...prev, category: meta.key }
-                              : { ...prev, category: meta.key, scoring: "count", total: "" }
-                            : prev,
-                        )
-                      }
-                      className={cn(
-                        "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
-                        assessmentAdder.category === meta.key
-                          ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                          : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
-                      )}
-                    >
-                      {meta.label}
-                    </button>
-                  ))}
-                </div>
-                {/* 월말평가만 — 입력 방식 선택 (개수 = 총 문항, 점수 = 총점 100 제안, 바꿀 수 있음) */}
-                {assessmentMeta(assessmentAdder.category).scoringModes ? (
-                  <div role="group" aria-label="월말평가 입력 방식" className="flex flex-wrap items-center gap-1.5" data-adder-scoring>
-                    <span className="text-sm text-[#564d4d]">입력 방식</span>
-                    {SCORING_MODES.map((mode) => (
-                      <button
-                        key={mode.key}
-                        type="button"
-                        aria-pressed={assessmentAdder.scoring === mode.key}
-                        data-adder-scoring-option={mode.key}
-                        onClick={() =>
-                          setAssessmentAdder((prev) =>
-                            prev && prev.scoring !== mode.key
-                              ? { ...prev, scoring: mode.key, total: mode.key === "score" ? DEFAULT_MAX_SCORE : "" }
-                              : prev,
-                          )
-                        }
-                        className={cn(
-                          "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
-                          assessmentAdder.scoring === mode.key
-                            ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                            : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
-                        )}
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <label className="flex items-center gap-1.5 text-sm text-[#564d4d]">
-                  {assessmentMeta(assessmentAdder.category).scoringModes && assessmentAdder.scoring === "score" ? "총점" : "총"}
-                  <input
-                    inputMode="numeric"
-                    value={assessmentAdder.total}
-                    onChange={(event) => {
-                      const value = isComposingEvent(event) ? event.target.value : digitsOnly(event.target.value);
-                      setAssessmentAdder((prev) => (prev ? { ...prev, total: value } : prev));
-                    }}
-                    onCompositionEnd={(event) => {
-                      const value = digitsOnly(event.currentTarget.value);
-                      setAssessmentAdder((prev) => (prev ? { ...prev, total: value } : prev));
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                        event.preventDefault();
-                        addAssessment();
-                      }
-                    }}
-                    className="w-16 rounded-xl border border-[#ece0db] bg-white px-2 py-1.5 text-center text-base tabular-nums outline-none focus:border-[#c9b9e8]"
-                    placeholder={assessmentAdder.scoring === "score" ? DEFAULT_MAX_SCORE : "20"}
-                    aria-label={assessmentAdder.scoring === "score" ? "추가할 시험 총점" : "추가할 시험 총 문항 수"}
-                  />
-                  {assessmentAdder.scoring === "score" ? "점" : "문제"}
-                </label>
-                <div className="ml-auto flex gap-1.5">
-                  <Button type="button" variant="outline" size="sm" onClick={() => setAssessmentAdder(null)}>
-                    취소
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={!(Number(assessmentAdder.total) > 0)}
-                    onClick={addAssessment}
-                  >
-                    추가
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-          </section>
           {/* 학생 평가 일괄 입력 — 미평가 학생에게만 적용하는 안전한 bulk.
               count는 form state에서 파생(저장 안 함), 클릭은 DB 호출 없이 state 1회 update. */}
           {bulkOpen ? (
@@ -4773,7 +4774,7 @@ export function DailyLogForm({
                       </div>
 
                       {/* 시험 결과 — 단어/문법/독해 3칸 고정. 그 종류 시험이 없으면 "오늘 시험 없음"(가짜 입력칸 없음),
-                          같은 종류가 여러 개면 추가한 순서대로 쌓는다. 빠른 체크 [일괄 입력]과 같은 state. */}
+                          같은 종류가 여러 개면 추가한 순서대로 쌓는다. 오늘 시험 [일괄 입력]과 같은 state. */}
                       <div role="group" aria-label={`${student.name} 시험 결과`} data-student-assessments>
                         <div className="form-label mb-1.5 font-semibold text-[#7c6d69]">시험 결과</div>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
