@@ -11,21 +11,23 @@ import { dailyQuoteOf } from "@/lib/constants/daily-quotes";
 import { addDaysStr } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
 import { assessmentMeta, assessmentRankBadgesOf, lessonAssessmentsOf } from "@/lib/assessments";
-import { computeVocabularyStreak, vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
+import { computeVocabularyStreak, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import {
   computeWeeklyGrowth,
-  growthAssessmentInputs,
+  monthlyTestStatsByStudent,
+  recentVocabPercentsOf,
   scopeMakeupsToWeek,
   VOCAB_WINDOW_DAYS,
+  type PeriodTests,
 } from "@/lib/growth";
 import {
+  growthBadgesOf,
   growthMonthLabel,
   wordKingMonthFor,
   growthPeriodRange,
   isKingOfKings,
   kingOfKingsMaxCount,
   shiftGrowthAnchor,
-  toGrowthBadge,
   type GrowthViewMode,
   type StudentGrowthCardSummary,
 } from "@/lib/growth-note";
@@ -53,6 +55,8 @@ import {
   growthAwardKeys,
   growthAwardMeta,
   growthAwardMinimumLabel,
+  periodHomeworkFor,
+  type AwardHomeworkRecord,
 } from "@/lib/growth-awards";
 import { getCurrentUserMemberships } from "@/lib/supabase/queries/students";
 import { cn } from "@/lib/utils";
@@ -162,7 +166,7 @@ async function GroupStudentList({
   const { start: periodStart, end: periodEnd } = growthPeriodRange(anchor, mode);
   const windowStart = addDaysStr(periodStart, -VOCAB_WINDOW_DAYS);
   const isCurrentPeriod = growthPeriodRange(today, mode).start === periodStart;
-  // 새 왕 6종의 집계 기간 — 진행 중인 주/월은 오늘(KST)까지만 (미래 숙제/수업을 실패로 세지 않는다).
+  // 숙제왕·도약왕의 집계 기간 — 진행 중인 주/월은 오늘(KST)까지만 (미래 숙제/수업을 실패로 세지 않는다).
   // 도약왕은 바로 이전 주/달(같은 growthPeriodRange/shiftGrowthAnchor helper)과 비교한다.
   const effectiveEnd = periodEnd < today ? periodEnd : today;
   const previousRange = growthPeriodRange(shiftGrowthAnchor(anchor, mode, -1), mode);
@@ -185,8 +189,8 @@ async function GroupStudentList({
 
   // 선택한 반 학생만 batch 조회 (학생별/날짜별 개별 쿼리 금지 — 기간과 무관하게 4쿼리).
   // 수업 기록 window(기간 시작 -90일)는 도약왕의 이전 주/달까지 자연히 덮는다 — 별도 previous 쿼리 없음.
-  // 숙제는 [이전 기간 시작, effective 끝] 한 범위로 가져와 메모리에서 기간을 나눈다.
-  // 완료된 일지의 시험 결과(기간 끝까지 전체) — 단어 연속 만점 누적·단어왕 통과율·월말평가 배지가 같은 batch 1회를 쓴다.
+  // 숙제는 [이전 기간 시작, effective 끝] 한 범위로 가져와 메모리에서 기간을 나눈다 (숙제왕·도약왕 공통).
+  // 완료된 일지의 시험 결과(기간 끝까지 전체) — 단어 연속 만점 누적·시험 성장왕 통과율·월말평가 배지가 같은 batch 1회를 쓴다.
   const [lessonRows, praiseRows, makeupRows, homeworkRows, historyRows] = await Promise.all([
     getGrowthLessonRows(windowStart, periodEnd, studentIds),
     getGrowthPraiseRows(periodStart, studentIds),
@@ -195,8 +199,11 @@ async function GroupStudentList({
     getCompletedAssessmentHistory(studentIds, periodEnd),
   ]);
   const vocabularyTests = vocabularyTestsOf(historyRows);
-  // 단어왕(월말 결산) — 계산은 그 달 전체, 주간 보기에서는 월말 주에만 (월초/월중 주는 null → 단어왕 없음)
+  // 월 결산형(단어왕·문법왕·독해왕·만점왕) — 계산은 그 달 전체, 주간 보기에서는 월말 주에만 (월초/월중 주는 null → 선정 없음)
   const wordKingMonth = wordKingMonthFor(mode, { start: periodStart, end: periodEnd });
+  const testStatsByStudent = wordKingMonth
+    ? monthlyTestStatsByStudent(historyRows, wordKingMonth)
+    : new Map<string, PeriodTests>();
   const vocabularyStreaks = new Map(
     studentIds.map((id) => [id, computeVocabularyStreak(vocabularyTests.get(id) ?? [])] as const),
   );
@@ -237,27 +244,38 @@ async function GroupStudentList({
     }
   }
 
+  // 배정 숙제 (숙제왕·도약왕 공통 입력)
+  const homeworkRecords: AwardHomeworkRecord[] = homeworkRows.map((row) => ({
+    id: row.id,
+    dueDate: row.due_date,
+    completed: row.completed,
+    completedAt: row.completed_at,
+    assignedStudentId: row.assigned_student_id,
+    attendeeStudentIds: row.attendee_student_ids,
+  }));
+  const currentPeriod = { start: periodStart, end: effectiveEnd };
+
   const summaries: StudentGrowthCardSummary[] = uniqueStudents
     .map((student) => {
       const rows = rowsByStudent.get(student.id) ?? [];
-      // 기존 판정 엔진 그대로 — 기간 record만 주/월 range로 바꿔 전달한다
+      // 같은 판정 엔진 — 기간 record와 최소 기록 표(주 2 / 월 4)만 주/월로 바꿔 전달한다
       const periodRows = rows.filter((row) => row.class_date >= periodStart);
       const growth = computeWeeklyGrowth({
+        mode,
         weekRecords: periodRows.map((row) => ({
           attendance: row.attendance,
-          homeworkStatus: row.homework_status,
           focusLevel: row.focus_level,
           participationLevel: row.participation_level,
           questionLevel: row.question_level,
           kindnessLevel: row.kindness_level,
           effortLevel: row.effort_level,
+          onlineReviewCompleted: row.online_review_completed,
         })),
-        // 문법왕/독해왕 — 확정 일지 시험만, 시험마다 자기 category로 1회씩 (단어 %는 기존 그대로 rows 전체)
-        ...growthAssessmentInputs(rows),
-        // 단어왕 — 이번 기간 확정된 단어시험 통과율
-        periodVocabulary: wordKingMonth
-          ? vocabularyPassStats(vocabularyTests.get(student.id) ?? [], wordKingMonth.start, wordKingMonth.end)
-          : undefined,
+        recentVocabPercents: recentVocabPercentsOf(rows),
+        // 숙제왕 — 숙제 마감일 수(최소 기준) + 숙제 완료율, effective 끝 기준
+        periodHomework: periodHomeworkFor(student.id, homeworkRecords, currentPeriod),
+        // 단어왕·문법왕·독해왕 — 그 달 확정 시험 통과율 (월말 주/월간에만)
+        periodTests: wordKingMonth ? testStatsByStudent.get(student.id) ?? {} : undefined,
         weekMakeups: scopeMakeupsToWeek(
           makeupsByStudent.get(student.id) ?? [],
           periodStart,
@@ -268,14 +286,8 @@ async function GroupStudentList({
       return {
         studentId: student.id,
         studentName: student.name,
-        // 단어왕은 기준(통과율 80%)을 넘긴 학생 모두가 받는 성장왕 — 카드에 통과 근거를 함께 보여준다
-        achievements: growth.achieved.map((type) => {
-          const badge = toGrowthBadge(type);
-          const stat = growth.stats.vocabulary_master;
-          return type === "vocabulary_master" && stat
-            ? { ...badge, detail: `${wordKingMonth?.label ?? ""} · ${stat.positive}/${stat.evaluated} 통과 · ${Math.round(stat.ratio * 100)}%` }
-            : badge;
-        }),
+        // 숙제왕·복습왕·시험 성장왕은 카드에 근거 한 줄을 함께 보여준다
+        achievements: growthBadgesOf(growth, wordKingMonth?.label ?? null),
         rankBadges: (rankBadges.get(student.id) ?? []).map((badge) => ({
           key: badge.assessmentId,
           emoji: badge.emoji,
@@ -287,29 +299,22 @@ async function GroupStudentList({
     // 이름순 정렬 — Achievement 개수 정렬은 랭킹처럼 보이므로 금지
     .sort((a, b) => a.studentName.localeCompare(b.studentName, "ko"));
 
-  // ── 새 왕 6종 (derived only — 저장 없음). winner 선정과 근거가 같은 normalized metrics를 공유한다.
-  // 출결/온라인 복습은 이미 받은 수업 기록(class_date 귀속), 숙제는 due_date 귀속 + 완료 시각 cutoff.
+  // ── 반 비교 왕 2종 (derived only — 저장 없음). winner 선정과 근거가 같은 normalized metrics를 공유한다.
+  // 온라인 복습은 이미 받은 수업 기록(class_date 귀속), 숙제는 due_date 귀속 + 완료 시각 cutoff.
   const metricsByStudent = buildStudentGrowthMetrics({
     studentIds,
     lessons: lessonRows.map((row) => ({
       studentId: row.student_id,
       classDate: row.class_date,
-      attendance: row.attendance,
       onlineReviewCompleted: row.online_review_completed,
     })),
-    homework: homeworkRows.map((row) => ({
-      id: row.id,
-      dueDate: row.due_date,
-      completed: row.completed,
-      completedAt: row.completed_at,
-      assignedStudentId: row.assigned_student_id,
-      attendeeStudentIds: row.attendee_student_ids,
-    })),
-    current: { start: periodStart, end: effectiveEnd },
+    homework: homeworkRecords,
+    current: currentPeriod,
     previous: previousPeriod,
+    vocabularyMonth: wordKingMonth,
     vocabularyStreaks,
   });
-  const awards = computeGrowthAwards([...metricsByStudent.values()], mode);
+  const awards = computeGrowthAwards([...metricsByStudent.values()], mode, wordKingMonth);
   const awardsWon = awardsWonByStudent(awards);
   const nameById = new Map(uniqueStudents.map((student) => [student.id, student.name]));
   const periodUnit = mode === "month" ? "이번 달" : "이번 주";
@@ -324,10 +329,10 @@ async function GroupStudentList({
         evidence: metric.evidence,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, "ko")),
-    emptyText: growthAwardEmptyText(key, awards[key].emptyReason, mode),
+    emptyText: growthAwardEmptyText(key, awards[key].emptyReason, mode, wordKingMonth?.label ?? null),
   }));
 
-  // 왕중왕 count = 기존 성장 배지 수 + 이번 기간 새 왕 수 (award당 +1, 학생 id 기준 dedupe).
+  // 왕중왕 count = 성장왕 수 + 이번 기간 왕 수 (award당 +1, 학생 id 기준 dedupe).
   // 왕중왕 자체는 count에 포함하지 않는다. 동점 전원, 전원 0개면 없음 (기존 helper 그대로).
   const titleCountByStudent = new Map(
     summaries.map((summary) => [
@@ -459,7 +464,7 @@ async function GroupStudentList({
 
             <div className="mt-5 space-y-3 pb-8">
               {(() => {
-                // 왕중왕(derived UI): 성장 배지 + 이번 기간 새 왕을 합친 title count(위 titleCountByStudent)로
+                // 왕중왕(derived UI): 성장왕 + 이번 기간 왕을 합친 title count(위 titleCountByStudent)로
                 // 판정한다. 동점자는 전부 공동 왕중왕, 전원 0개면 없음.
                 // 목록 순서는 그대로(이름순) — 랭킹 정렬 금지 정책 유지.
                 return summaries.map((summary) => {

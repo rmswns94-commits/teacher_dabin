@@ -40,7 +40,7 @@ function revalidateQuickCheck(logId: string) {
   revalidatePath(`/daily-logs/${logId}`);
   revalidatePath(`/daily-logs/${logId}/edit`);
   revalidatePath("/attendance");
-  // 숙제 검사(homework_status)는 성장노트 꾸준함왕 source
+  // 숙제 검사(homework_status)는 학생 성장노트 "이번 주 숙제"의 source (배정 숙제가 없는 반)
   revalidatePath("/growth-notes", "layout");
 }
 

@@ -239,7 +239,23 @@ export type StudentLessonLogRecord = {
   updated_at: string;
 };
 
+// 성장왕 12개 key — 화면을 열 때마다 계산하는 값 (DB 저장 없음). 정의·순서는 lib/growth growthAchievementValues.
 export type GrowthAchievementType =
+  | "homework_master"
+  | "review_master"
+  | "focus_master"
+  | "presentation_master"
+  | "question_master"
+  | "kindness_master"
+  | "effort_master"
+  | "attendance_master"
+  | "makeup_master"
+  | "vocabulary_master"
+  | "grammar_master"
+  | "reading_master";
+
+// legacy student_growth_checks.achievement_type (DB check constraint 값 — 보존만, 판정·표시에 쓰지 않는다)
+export type LegacyGrowthCheckType =
   | "question_master"
   | "attendance_master"
   | "vocabulary_master"
@@ -257,7 +273,7 @@ export type StudentGrowthCheckRecord = {
   user_id: string;
   student_id: string;
   daily_log_id: string;
-  achievement_type: GrowthAchievementType;
+  achievement_type: LegacyGrowthCheckType;
   created_at: string;
 };
 

@@ -32,14 +32,8 @@ export type KingBoardCard = {
 };
 
 const awardThemes: Record<GrowthAwardKey, { card: string; title: string; chip: string }> = {
-  consistency: { card: "border-[#f0d9c4] bg-gradient-to-br from-[#fff8f2] to-[#fdeee2]", title: "text-[#a2643c]", chip: "bg-white/70" },
-  homework: { card: "border-[#ded2f0] bg-gradient-to-br from-[#faf7ff] to-[#efe8fb]", title: "text-[#5c4a9c]", chip: "bg-white/70" },
-  review: { card: "border-[#cfe3f0] bg-gradient-to-br from-[#f3f9fe] to-[#e6f1fa]", title: "text-[#3d6d99]", chip: "bg-white/70" },
-  punctuality: { card: "border-[#d8e8c6] bg-gradient-to-br from-[#f7fbf0] to-[#eaf4dc]", title: "text-[#58762e]", chip: "bg-white/70" },
-  homeworkStreak: { card: "border-[#ecdfc8] bg-gradient-to-br from-[#fdf9ef] to-[#f6ecd6]", title: "text-[#6f5a30]", chip: "bg-white/70" },
   improvement: { card: "border-[#cfe7e2] bg-gradient-to-br from-[#f2fafc] to-[#e2f2ee]", title: "text-[#2e7d72]", chip: "bg-white/70" },
-  vocabStreak3: { card: "border-[#e6dcf6] bg-gradient-to-br from-[#fbf9ff] to-[#f1eafc]", title: "text-[#5d4ba5]", chip: "bg-white/70" },
-  vocabStreak5: { card: "border-[#efdcb0] bg-gradient-to-br from-[#fffbef] to-[#fbeed0]", title: "text-[#8a6a25]", chip: "bg-white/70" },
+  vocabPerfect: { card: "border-[#e6dcf6] bg-gradient-to-br from-[#fbf9ff] to-[#f1eafc]", title: "text-[#5d4ba5]", chip: "bg-white/70" },
 };
 
 function EvidenceRow({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -61,68 +55,6 @@ function fraction(success: number, total: number, percent: number | null) {
 // 근거 rows — 강사가 바로 이해할 수 있는 숫자/문구만 (raw score/weight 노출 금지)
 function EvidenceBody({ evidence }: { evidence: GrowthAwardEvidence }) {
   switch (evidence.kind) {
-    case "homework":
-      return (
-        <>
-          <EvidenceRow label="숙제 완료" value={`${evidence.completed} / ${evidence.applicable}`} />
-          <EvidenceRow label="완료율" value={formatPercent(evidence.percent)} />
-          <EvidenceRow label="미완료" value={`${evidence.incomplete}개`} />
-        </>
-      );
-    case "review":
-      return (
-        <>
-          <EvidenceRow label="온라인 복습 완료" value={`${evidence.completed} / ${evidence.evaluated}`} />
-          <EvidenceRow label="완료율" value={formatPercent(evidence.percent)} />
-          <EvidenceRow label="미완료" value={`${evidence.incomplete}회`} />
-          <EvidenceRow label="미평가" value={`${evidence.unevaluated}회`} note="계산에 넣지 않았어요" />
-        </>
-      );
-    case "punctuality":
-      return (
-        <>
-          <EvidenceRow label="정시 출석" value={`${evidence.present} / ${evidence.evaluated}`} />
-          <EvidenceRow label="지각" value={`${evidence.late}회`} />
-          <EvidenceRow label="조퇴" value={`${evidence.earlyLeave}회`} />
-          <EvidenceRow label="결석" value={`${evidence.absent}회`} />
-          <EvidenceRow label="정시 출석률" value={formatPercent(evidence.percent)} />
-        </>
-      );
-    case "consistency":
-      return (
-        <>
-          {evidence.categories.map((category) => (
-            <EvidenceRow
-              key={category.key}
-              label={category.label}
-              value={
-                category.counted
-                  ? fraction(category.success, category.total, category.percent)
-                  : `기록 부족 · ${category.total}건`
-              }
-              note={category.counted ? undefined : "계산 제외"}
-            />
-          ))}
-          <EvidenceRow label="종합 꾸준함" value={formatPercent(evidence.percent)} note="계산된 항목의 평균" />
-        </>
-      );
-    case "homeworkStreak":
-      return (
-        <>
-          <EvidenceRow label="최장 연속 완료" value={`${evidence.longest}회`} />
-          <EvidenceRow
-            label="완료한 숙제일"
-            value={
-              evidence.streakStart && evidence.streakEnd
-                ? evidence.streakStart === evidence.streakEnd
-                  ? formatShortMonthDay(evidence.streakStart)
-                  : `${formatShortMonthDay(evidence.streakStart)} → ${formatShortMonthDay(evidence.streakEnd)}`
-                : "–"
-            }
-          />
-          <EvidenceRow label="숙제 마감일" value={`${evidence.opportunityDates}일`} />
-        </>
-      );
     case "improvement":
       return (
         <>
@@ -133,13 +65,18 @@ function EvidenceBody({ evidence }: { evidence: GrowthAwardEvidence }) {
           <EvidenceRow label="이번 기간 복습" value={`${evidence.currentReview.completed} / ${evidence.currentReview.evaluated}`} />
         </>
       );
-    case "vocabStreak":
+    case "vocabPerfect":
       return (
         <>
-          <EvidenceRow label={`이번 달 ${evidence.milestone}연속 만점`} value={`${evidence.periodCount}회`} />
-          <EvidenceRow label="전체 누적" value={`${evidence.lifetimeCount}회`} />
+          <EvidenceRow label="이번 달 연속 만점" value={`${evidence.total}번`} note="3연속 + 5연속" />
+          <EvidenceRow label="3연속 만점" value={`${evidence.threes}번`} />
+          <EvidenceRow label="5연속 만점" value={`${evidence.fives}번`} />
+          <EvidenceRow label="전체 누적" value={`3연속 ${evidence.lifetimeThrees}번 · 5연속 ${evidence.lifetimeFives}번`} />
           {evidence.dates.length > 0 ? (
-            <EvidenceRow label="달성일" value={evidence.dates.map((date) => formatShortMonthDay(date)).join(" · ")} />
+            <EvidenceRow
+              label="달성일"
+              value={evidence.dates.map((item) => `${formatShortMonthDay(item.date)}(${item.milestone})`).join(" · ")}
+            />
           ) : null}
         </>
       );

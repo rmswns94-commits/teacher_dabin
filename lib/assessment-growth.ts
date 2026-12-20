@@ -298,7 +298,7 @@ export function compareWithPrevious(tests: readonly GrowthTest[], period: Growth
 // ── 단어시험 지표 — 기존 helper 그대로 (그래프 전용 streak 계산 없음) ──
 // - 통과율: vocabularyPassStats (통과 = [재시험 필요] 미표시, 단어왕과 같은 판단)
 // - 현재 연속 만점: 기간 끝까지의 기록만으로 computeVocabularyStreak (과거 기간에 이후 시험이 섞이지 않게)
-// - 3/5연속 달성: 달성이 일어난 시험의 수업일이 기간 안인 것 (성장노트 3/5연속 만점왕과 같은 집계)
+// - 3/5연속 달성: 달성이 일어난 시험의 수업일이 기간 안인 것 (성장노트 만점왕과 같은 집계)
 export type VocabularyGrowthStats = {
   evaluated: number;
   passed: number;

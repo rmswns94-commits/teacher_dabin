@@ -5,7 +5,6 @@ import { BookOpen, Sparkles, Target } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { parseNoteItems } from "@/lib/constants/lesson-comments";
-import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import { wordKingMonthFor } from "@/lib/growth-note";
 import { PageHeader } from "@/components/page-header";
 import { AttendanceBadge, MakeupStatusBadge } from "@/components/status-badge";
@@ -38,11 +37,15 @@ import { gradeDisplay, isElementaryGrade } from "@/lib/grades";
 import {
   computeWeeklyGrowth,
   growthAchievedSentences,
-  growthAssessmentInputs,
+  growthBadgeDetail,
   growthEmojis,
   growthLabels,
+  monthlyTestStatsByStudent,
+  recentVocabPercentsOf,
   scopeMakeupsToWeek,
 } from "@/lib/growth";
+import { periodHomeworkFor } from "@/lib/growth-awards";
+import { getGrowthHomeworkRows } from "@/lib/supabase/queries/growth-notes";
 import { nextClassDateAfter } from "@/lib/schedule";
 import {
   TIMELINE_PAGE_SIZE,
@@ -215,6 +218,8 @@ export default async function StudentDetailPage({
   // 칭찬은 (이번 달 집계 + 선택한 주) 를 덮는 기간만 조회
   const monthStart = `${today.slice(0, 7)}-01`;
   const praiseSince = weekStart < monthStart ? weekStart : monthStart;
+  // 숙제왕 — 선택 주 마감 배정 숙제, 진행 중인 주는 오늘까지만 (성장노트와 같은 effective 끝)
+  const homeworkPeriod = { start: weekStart, end: weekEnd < today ? weekEnd : today };
 
   const [
     student,
@@ -226,6 +231,7 @@ export default async function StudentDetailPage({
     weaknesses,
     schedules,
     vocabMistakes,
+    homeworkRows,
   ] = await Promise.all([
       getStudentByIdForCurrentUser(id),
       getCurrentUserGroups(),
@@ -239,6 +245,8 @@ export default async function StudentDetailPage({
       getCurrentUserSchedulesWithGroup(),
       // 단어시험 오답 occurrence — history와 같은 180일 창으로 batch 1쿼리 (N+1 금지)
       getStudentVocabMistakes(id, addDaysStr(today, -180)),
+      // 숙제왕 — 선택 주 배정 숙제 (학생 1명 batch 1쿼리)
+      getGrowthHomeworkRows(homeworkPeriod.start, homeworkPeriod.end, [id]),
     ]);
 
   if (!student) {
@@ -330,6 +338,27 @@ export default async function StudentDetailPage({
     partial: weekRecords.filter((item) => item.homework_status === "partial").length,
     missing: weekRecords.filter((item) => item.homework_status === "missing").length,
   };
+  // 배정 숙제(마감일이 이번 주) — 숙제왕 판정과 "숙제 완료" 칸이 같은 숫자를 쓴다.
+  // 배정 숙제가 없는 반은 예전처럼 수업 기록의 숙제 검사(완료/일부/미제출)로 센다.
+  const weekAssignedHomework = periodHomeworkFor(
+    id,
+    homeworkRows.map((row) => ({
+      id: row.id,
+      dueDate: row.due_date,
+      completed: row.completed,
+      completedAt: row.completed_at,
+      assignedStudentId: row.assigned_student_id,
+      attendeeStudentIds: row.attendee_student_ids,
+    })),
+    homeworkPeriod,
+  );
+  const weekHomeworkSummary =
+    weekAssignedHomework.total > 0
+      ? { completed: weekAssignedHomework.completed, total: weekAssignedHomework.total }
+      : {
+          completed: weekHomework.completed,
+          total: weekHomework.completed + weekHomework.partial + weekHomework.missing,
+        };
   const weekVocab = weekRecords
     .filter((item) => item.vocab_correct !== null && (item.dailyLog?.vocab_total ?? 0) > 0)
     .map((item) => vocabPercent(item.vocab_correct!, item.dailyLog!.vocab_total!));
@@ -361,57 +390,46 @@ export default async function StudentDetailPage({
   const prevWeek = addDaysStr(weekStart, -7);
   const nextWeek = addDaysStr(weekStart, 7);
 
-  // ---- 이번 주 성장 성취 자동 판정 (Teacher가 왕을 고르지 않음 — 관찰값 기반 rule) ----
+  // ---- 이번 주 성장 성취 자동 판정 (Teacher가 왕을 고르지 않음 — 관찰값 기반 rule, 성장노트와 같은 엔진) ----
   // 시험 점수 — 전체 최근 기록 (오래된 → 최신). 이전 형식(단어 컬럼 + 문법/독해 객체)도 시험 목록으로 읽는다.
-  // 문법왕/독해왕은 확정 일지 시험만 (lib/growth growthAssessmentInputs — 성장노트와 같은 함수)
-  const assessmentInputs = growthAssessmentInputs(
-    [...history]
-      .sort((a, b) => (a.dailyLog?.class_date ?? "").localeCompare(b.dailyLog?.class_date ?? ""))
-      .map((item) => ({
-        vocab_correct: item.vocab_correct,
-        vocab_retest: item.vocab_retest,
-        vocab_total: item.dailyLog?.vocab_total ?? null,
-        assessment_results: (item as { assessment_results?: unknown }).assessment_results,
-        assessment_totals: (item.dailyLog as { assessment_totals?: unknown } | null)?.assessment_totals,
-        log_status: (item.dailyLog as { status?: string } | null)?.status ?? null,
-      })),
-  );
-  // 단어왕 — 이번 주 완료된 일지의 단어시험 통과율 (이미 불러온 기록에서, 추가 쿼리 없음)
-  const completedVocabularyTests =
-    vocabularyTestsOf(
-      history
-        .filter((item) => (item.dailyLog as { status?: string } | null)?.status === "completed")
-        .map((item) => ({
-          student_id: id,
-          daily_log_id: (item.dailyLog as { id?: string } | null)?.id ?? "",
-          class_date: item.dailyLog?.class_date ?? "",
-          log_created_at: (item.dailyLog as { created_at?: string } | null)?.created_at ?? null,
-          attendance: item.attendance,
-          vocab_correct: item.vocab_correct,
-          vocab_retest: item.vocab_retest,
-          vocab_total: item.dailyLog?.vocab_total ?? null,
-          assessment_results: (item as { assessment_results?: unknown }).assessment_results,
-          assessment_totals: (item.dailyLog as { assessment_totals?: unknown } | null)?.assessment_totals,
-        })),
-    ).get(id) ?? [];
+  const assessmentRows = [...history]
+    .sort((a, b) => (a.dailyLog?.class_date ?? "").localeCompare(b.dailyLog?.class_date ?? ""))
+    .map((item) => ({
+      student_id: id,
+      daily_log_id: (item.dailyLog as { id?: string } | null)?.id ?? "",
+      class_date: item.dailyLog?.class_date ?? "",
+      log_created_at: (item.dailyLog as { created_at?: string } | null)?.created_at ?? null,
+      log_status: (item.dailyLog as { status?: string } | null)?.status ?? null,
+      attendance: item.attendance,
+      vocab_correct: item.vocab_correct,
+      vocab_retest: item.vocab_retest,
+      vocab_total: item.dailyLog?.vocab_total ?? null,
+      assessment_results: (item as { assessment_results?: unknown }).assessment_results,
+      assessment_totals: (item.dailyLog as { assessment_totals?: unknown } | null)?.assessment_totals,
+    }));
+  // 단어왕·문법왕·독해왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 완료된 일지의 시험 통과율 (이미 불러온 180일 기록에서)
+  const testMonth = wordKingMonthFor("week", { start: weekStart, end: weekEnd });
   const weeklyGrowth = computeWeeklyGrowth({
+    mode: "week",
     weekRecords: weekRecords.map((item) => ({
       attendance: item.attendance,
-      homeworkStatus: item.homework_status,
       focusLevel: item.focus_level,
       participationLevel: item.participation_level,
       questionLevel: item.question_level,
       kindnessLevel: item.kindness_level,
       effortLevel: item.effort_level,
+      onlineReviewCompleted: item.online_review_completed ?? null,
     })),
     // 단어시험 추이는 전체 최근 기록 기준 (오래된 → 최신)
-    // 문법왕/독해왕 — 확정 일지의 최근 기록 (오래된 → 최신), 시험마다 자기 category로 1회씩
-    ...assessmentInputs,
-    // 단어왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 전체 결과 (이미 불러온 180일 기록에서)
-    periodVocabulary: (() => {
-      const month = wordKingMonthFor("week", { start: weekStart, end: weekEnd });
-      return month ? vocabularyPassStats(completedVocabularyTests, month.start, month.end) : undefined;
-    })(),
+    recentVocabPercents: recentVocabPercentsOf(assessmentRows),
+    // 숙제왕 — 배정 숙제 마감일 수 + 완료율
+    periodHomework: weekAssignedHomework,
+    periodTests: testMonth
+      ? monthlyTestStatsByStudent(
+          assessmentRows.filter((row) => row.log_status === "completed"),
+          testMonth,
+        ).get(id) ?? {}
+      : undefined,
     // 틈새왕: 이미 불러온 보충 기록에서 선택 주에 귀속되는 것만
     weekMakeups: scopeMakeupsToWeek(makeups, weekStart, weekEnd),
   });
@@ -762,8 +780,7 @@ export default async function StudentDetailPage({
                       <div className="rounded-2xl bg-[#fdf3e4] p-3 text-center">
                         <div className="text-sm text-[#94702f]">숙제 완료</div>
                         <div className="mt-0.5 font-semibold tabular-nums text-[#8a6828]">
-                          {weekHomework.completed} /{" "}
-                          {weekHomework.completed + weekHomework.partial + weekHomework.missing}
+                          {weekHomeworkSummary.completed} / {weekHomeworkSummary.total}
                         </div>
                       </div>
                       <div className="rounded-2xl bg-[#f0ecfb] p-3 text-center">
@@ -804,6 +821,10 @@ export default async function StudentDetailPage({
                               {growthEmojis[type]}{" "}
                               <span className="font-semibold">{growthLabels[type]}</span> ·{" "}
                               {growthAchievedSentences[type]}
+                              {(() => {
+                                const detail = growthBadgeDetail(type, weeklyGrowth, testMonth?.label ?? null);
+                                return detail ? <span className="text-[#5f8d7a]"> · {detail}</span> : null;
+                              })()}
                             </li>
                           ))}
                         </ul>

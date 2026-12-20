@@ -8,7 +8,7 @@ import type { GrowthViewMode } from "@/lib/growth-note";
 import { cn } from "@/lib/utils";
 
 // 성장노트 "왕은 어떻게 선정되나요?" 안내 카드 — 알고리즘 설명 UI일 뿐 (계산/쿼리/저장 없음).
-// 항목은 lib/growth-guide의 buildGrowthGuide(mode) 하나에서 온다 (9개 성장왕 + 6개 왕 registry map).
+// 항목은 lib/growth-guide의 buildGrowthGuide(mode) 하나에서 온다 (성장왕 규칙 모양별 묶음 + 왕 registry map).
 // 기본 collapsed, 열림 상태는 local state (DB/localStorage 저장 금지).
 // 주간↔월간 전환은 URL 소프트 내비게이션이라 remount 없이 mode prop만 바뀐다 → 열림 유지.
 // Winner 근거("왜 이 학생인가")는 GrowthAwardsBoard 담당 — 여기와 state를 공유하지 않는다.
@@ -104,25 +104,38 @@ export function GrowthAwardGuideCard({ mode }: { mode: GrowthViewMode }) {
           aria-label="왕 선정 기준"
           className="mt-4 space-y-5 motion-safe:animate-in motion-safe:fade-in"
         >
-          {/* 9개 성장왕 — 짧은 설명이라 넓은 폭 3열 / iPad 2열 / 좁은 폭 1열 */}
+          {/* 성장왕 — 규칙 모양(비율형 / 전부 달성형 / 월 결산형)별로 공통 규칙 한 줄 + 항목.
+              짧은 설명이라 넓은 폭 3열 / iPad 2열 / 좁은 폭 1열 */}
           <div data-guide-section="badges">
             <SectionHeading title={guide.badges.title} subtitle={guide.badges.subtitle} />
-            <dl className={cn("mt-2 grid gap-x-5 gap-y-4", "sm:grid-cols-2 lg:grid-cols-3")}>
-              {guide.badges.items.map((item) => (
-                <GuideItem
-                  key={item.type}
-                  data-guide-badge={item.type}
-                  emoji={item.emoji}
-                  label={item.label}
-                  primary={item.primary}
-                  secondary={item.secondary}
-                  minimum={item.minimum}
-                />
+            <div className="mt-2 space-y-4">
+              {guide.badges.groups.map((group) => (
+                <div key={group.shape} data-guide-badge-group={group.shape}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl bg-white/70 px-3 py-1.5">
+                    <span className="text-sm font-bold text-[#5d4ba5]">{group.title}</span>
+                    <span className="text-sm text-[#7b6f8d]" data-guide-group-rule>
+                      {group.rule}
+                    </span>
+                  </div>
+                  <dl className={cn("mt-2 grid gap-x-5 gap-y-4", "sm:grid-cols-2 lg:grid-cols-3")}>
+                    {group.items.map((item) => (
+                      <GuideItem
+                        key={item.type}
+                        data-guide-badge={item.type}
+                        emoji={item.emoji}
+                        label={item.label}
+                        primary={item.primary}
+                        secondary={item.secondary}
+                        minimum={item.minimum}
+                      />
+                    ))}
+                  </dl>
+                </div>
               ))}
-            </dl>
+            </div>
           </div>
 
-          {/* 6개 왕 — 설명이 길어 2열까지만 (3열은 줄바꿈이 심해진다) */}
+          {/* 왕 (반 비교) — 설명이 길어 2열까지만 (3열은 줄바꿈이 심해진다) */}
           <div data-guide-section="awards">
             <SectionHeading title={guide.awards.title} subtitle={guide.awards.subtitle} />
             <dl className="mt-2 grid gap-x-6 gap-y-4 sm:grid-cols-2">

@@ -8,7 +8,13 @@
 //   → 만점 10회 연속 = 3연속 2회 · 5연속 2회 · 현재 0.
 // - 달성은 그 시험의 수업일에 귀속된다 (월간 집계는 그 날짜의 달).
 // 같은 입력이면 항상 같은 결과라, 일지를 다시 저장하거나 과거 점수를 고치면 그대로 다시 계산된다 (counter drift 없음).
-import { lessonAssessmentsOf, studentScoreFor, type LessonAssessmentSource, type StudentAssessmentSource } from "@/lib/assessments";
+import {
+  lessonAssessmentsOf,
+  studentScoreFor,
+  type AssessmentCategory,
+  type LessonAssessmentSource,
+  type StudentAssessmentSource,
+} from "@/lib/assessments";
 
 export const VOCAB_STREAK_MILESTONES = { three: 3, five: 5 } as const;
 
@@ -48,13 +54,19 @@ export function compareVocabularyTests(
 
 // 완료된 수업일지 row들 → 학생별 단어시험 결과 (시간순). 점수가 확정된 시험만 (미입력 제외).
 export function vocabularyTestsOf(rows: readonly VocabularyHistoryRow[]): Map<string, VocabularyTest[]> {
+  return assessmentTestsOf(rows, "vocabulary");
+}
+
+// 같은 규칙으로 시험 종류 하나의 결과 (단어왕·문법왕·독해왕 월 결산이 함께 쓴다).
+// 통과 = [재시험 필요] 미표시 — 단어/문법/독해 모두 재시험 표시를 받는 종류다.
+export function assessmentTestsOf(rows: readonly VocabularyHistoryRow[], category: AssessmentCategory): Map<string, VocabularyTest[]> {
   const out = new Map<string, VocabularyTest[]>();
   for (const row of rows) {
     if (row.attendance === "absent") {
       continue;
     }
     lessonAssessmentsOf(row).forEach((assessment, index) => {
-      if (assessment.category !== "vocabulary") {
+      if (assessment.category !== category) {
         return;
       }
       const score = studentScoreFor(row, assessment);

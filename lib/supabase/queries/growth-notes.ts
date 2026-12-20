@@ -35,12 +35,12 @@ export type GrowthLessonRow = {
   kindness_level: KindnessLevel | null;
   effort_level: EffortLevel | null;
   strengths: string | null;
-  // 온라인 복습 (null=미평가 — 복습왕/꾸준왕/도약왕에서 분모 제외)
+  // 온라인 복습 (null=미평가 — 복습왕/도약왕에서 분모 제외)
   online_review_completed: boolean | null;
   // 문법/독해 시험 (lib/assessments jsonb — migration 전에는 null)
   assessment_results: unknown;
   assessment_totals: unknown;
-  // 일지 상태 — 문법왕/독해왕 시험 입력은 completed만 (lib/growth growthAssessmentInputs). 다른 판정은 무관
+  // 일지 상태 (시험 성장왕은 확정 시험 이력 getCompletedAssessmentHistory를 따로 쓴다)
   log_status: string | null;
 };
 
@@ -119,7 +119,7 @@ export async function getGrowthLessonRows(
     .sort((a, b) => a.class_date.localeCompare(b.class_date));
 }
 
-// 새 왕(숙제왕/꾸준왕/과제꾸준왕/도약왕)용 숙제 — 마감일(due_date) 범위 batch 1쿼리.
+// 숙제왕(성장왕)·도약왕(왕)용 배정 숙제 — 마감일(due_date) 범위 batch 1쿼리.
 // 대상 판정 재료를 함께 싣는다: 개인/다중 배정은 assigned_student_id, 공통(null)은 그 수업 일지에
 // 기록이 있는 학생들(student_lesson_logs) — 현재 반 소속으로 과거 공통 숙제를 재계산하지 않는다
 // (student-timeline의 공통 숙제 규칙과 동일). 학생별/날짜별 개별 쿼리 없음.

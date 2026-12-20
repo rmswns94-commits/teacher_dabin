@@ -2,10 +2,13 @@ import { addDaysStr, dayOfWeekOf } from "@/lib/calendar";
 import {
   computeWeeklyGrowth,
   growthAchievedSentences,
+  growthBadgeDetail,
   growthEmojis,
   growthLabels,
   type MakeupLike,
+  type PeriodHomework,
   type WeeklyGrowthInput,
+  type WeeklyGrowthResult,
 } from "@/lib/growth";
 import type {
   AttendanceStatus,
@@ -34,6 +37,7 @@ export type GrowthNoteLessonRecord = {
   questionLevel: QuestionLevel | null;
   kindnessLevel: KindnessLevel | null;
   effortLevel: EffortLevel | null;
+  onlineReviewCompleted: boolean | null;
   vocabRetest: boolean;
   strengths: string | null;
 };
@@ -43,7 +47,7 @@ export type GrowthBadge = {
   emoji: string;
   label: string;
   sentence: string;
-  // 선정 근거 한 줄 (예: 단어왕 "8/10 통과 · 80%") — 카드에만 붙인다 (왕중왕 근거 목록은 이름만)
+  // 선정 근거 한 줄 (예: 숙제왕 "마감일 4번 · 8/9 완료", 단어왕 "10월 · 8/10 통과 · 80%") — 카드에만 붙인다 (왕중왕 근거 목록은 이름만)
   detail?: string;
 };
 
@@ -74,17 +78,26 @@ export type StudentGrowthNoteViewModel = {
   nextGoals: string[];
 };
 
-export function toGrowthBadge(type: GrowthAchievementType): GrowthBadge {
+export function toGrowthBadge(type: GrowthAchievementType, detail?: string): GrowthBadge {
   return {
     type,
     emoji: growthEmojis[type],
     label: growthLabels[type],
     sentence: growthAchievedSentences[type],
+    ...(detail ? { detail } : {}),
   };
 }
 
+// 판정 결과 → 배지 (숙제왕·복습왕·시험 성장왕은 근거 한 줄 포함). monthLabel = 시험 성장왕 결산 달 ("11월")
+export function growthBadgesOf(
+  growth: Pick<WeeklyGrowthResult, "achieved" | "stats" | "homeworkDueDates">,
+  monthLabel: string | null,
+): GrowthBadge[] {
+  return growth.achieved.map((type) => toGrowthBadge(type, growthBadgeDetail(type, growth, monthLabel)));
+}
+
 // ---- 주간/월간 기간 (KST date-only, UTC 정오 anchor 연산이라 경계 안전) ----
-// 왕 판정 엔진(lib/growth.ts)은 기간 record 배열만 받는 period-agnostic 구조라,
+// 왕 판정 엔진(lib/growth.ts)은 기간 record 배열 + 최소 기록 표(주 2 / 월 4)만 다르게 받는다 —
 // 여기서 기간 range만 주/월로 계산해 같은 엔진에 전달한다 (월간 전용 알고리즘 금지).
 
 export type GrowthViewMode = "week" | "month";
@@ -122,7 +135,7 @@ export function shiftGrowthAnchor(
   return direction === 1 ? addDaysStr(end, 1) : growthPeriodRange(addDaysStr(start, -1), "month").start;
 }
 
-// ---- 단어왕 = 월말 결산형 성장왕 ----
+// ---- 월 결산형 (단어왕·문법왕·독해왕 성장왕 + 만점왕) ----
 // 계산 기간(CALCULATION WINDOW)은 항상 한 달 전체(KST 1일~말일, growthPeriodRange "month").
 // 표시 기간(DISPLAY WINDOW): 월간 보기 = 선택한 달 / 주간 보기 = 그 달 마지막 날이 들어 있는 주(월말 주)에만.
 // 월말 주가 다음 달에 걸쳐도(10/26~11/1) 그 주에 말일이 있는 달(10월)의 결과다 — 다음 달은 그 달 월말 주까지 없음.
@@ -182,7 +195,8 @@ const encouragementPriority: GrowthAchievementType[] = [
   "vocabulary_master",
   "grammar_master",
   "reading_master",
-  "consistency_master",
+  "homework_master",
+  "review_master",
   "focus_master",
   "presentation_master",
   "attendance_master",
@@ -192,10 +206,11 @@ const connectiveFragments: Record<GrowthAchievementType, string> = {
   question_master: "궁금한 것을 적극적으로 질문하고",
   kindness_master: "친구를 배려하고",
   effort_master: "어려운 것도 포기하지 않고 노력하고",
-  vocabulary_master: "단어시험을 완벽하게 준비하고",
-  grammar_master: "문법시험을 완벽하게 준비하고",
-  reading_master: "독해시험을 완벽하게 준비하고",
-  consistency_master: "숙제를 꾸준히 챙기고",
+  vocabulary_master: "단어시험을 꾸준히 통과하고",
+  grammar_master: "문법시험을 꾸준히 통과하고",
+  reading_master: "독해시험을 꾸준히 통과하고",
+  homework_master: "숙제를 꾸준히 챙기고",
+  review_master: "온라인 복습을 꾸준히 하고",
   focus_master: "수업에 집중하고",
   presentation_master: "자신 있게 발표하고",
   attendance_master: "수업에 빠짐없이 참여하고",
@@ -206,10 +221,11 @@ const finalFragments: Record<GrowthAchievementType, string> = {
   question_master: "궁금한 것을 적극적으로 질문한",
   kindness_master: "친구를 배려한",
   effort_master: "어려운 것도 끝까지 노력한",
-  vocabulary_master: "단어시험을 완벽하게 해낸",
-  grammar_master: "문법시험을 완벽하게 해낸",
-  reading_master: "독해시험을 완벽하게 해낸",
-  consistency_master: "숙제를 빠짐없이 해온",
+  vocabulary_master: "단어시험을 꾸준히 통과한",
+  grammar_master: "문법시험을 꾸준히 통과한",
+  reading_master: "독해시험을 꾸준히 통과한",
+  homework_master: "숙제를 성실하게 해온",
+  review_master: "온라인 복습을 꾸준히 해낸",
   focus_master: "수업에 집중한",
   presentation_master: "자신 있게 발표한",
   attendance_master: "수업에 빠짐없이 참여한",
@@ -221,12 +237,13 @@ const singleAchievementEncouragements: Record<GrowthAchievementType, string> = {
   kindness_master: "친구를 배려하는 따뜻한 마음이 정말 멋졌어요! 💗",
   effort_master: "이번 주에도 포기하지 않고 끝까지 노력하는 모습이 정말 멋졌어요! 🌱",
   vocabulary_master: "꾸준히 준비한 만큼 멋진 결과가 따라왔어요. 정말 잘했어요! ⭐",
-  grammar_master: "문법시험을 꾸준히 완벽하게 해냈어요. 정말 잘했어요! ✏️",
-  reading_master: "독해시험을 꾸준히 완벽하게 해냈어요. 정말 잘했어요! 📖",
-  consistency_master: "숙제를 꾸준히 챙기는 성실한 모습이 정말 멋졌어요!",
+  grammar_master: "문법시험을 꾸준히 통과했어요. 정말 잘했어요! ✏️",
+  reading_master: "독해시험을 꾸준히 통과했어요. 정말 잘했어요! 📖",
+  homework_master: "숙제를 꾸준히 챙기는 성실한 모습이 정말 멋졌어요!",
+  review_master: "온라인 복습을 꾸준히 해내는 모습이 정말 멋졌어요! 💻",
   focus_master: "수업에 집중하는 모습이 한 주 내내 반짝반짝 빛났어요!",
   presentation_master: "수업에 자신 있게 참여하는 모습이 정말 멋졌어요!",
-  attendance_master: "이번 주 수업에 빠짐없이 참여했어요. 정말 잘했어요!",
+  attendance_master: "수업에 빠짐없이 정시에 참여했어요. 정말 잘했어요!",
   makeup_master: "놓친 수업도 꼼꼼하게 보충하며 빈틈없이 채웠어요. 정말 멋져요! 🧩",
 };
 
@@ -258,12 +275,14 @@ export type BuildGrowthNoteInput = {
   weekStart: string;
   weekEnd: string;
   weekRecords: GrowthNoteLessonRecord[];
-  // 선택한 주 이전까지의 최근 유효 단어시험 % (오래된 → 최신, bounded)
+  // 선택한 주 이전까지의 최근 유효 단어시험 % (오래된 → 최신, bounded) — "단어 성장" 사실 문구
   recentVocabPercents: number[];
-  // 같은 규칙의 문법/독해 시험 % (문법왕/독해왕)
-  recentAssessmentPercents?: WeeklyGrowthInput["recentAssessmentPercents"];
-  // 단어왕 — 이번 주 확정된 단어시험 수 / 통과 수
-  periodVocabulary?: WeeklyGrowthInput["periodVocabulary"];
+  // 숙제왕 — 이번 주 배정 숙제 (lib/growth-awards periodHomeworkFor)
+  periodHomework?: PeriodHomework;
+  // 단어왕·문법왕·독해왕 — 월말 주일 때만 그 달 확정 시험 통과 집계 (lib/growth monthlyTestStatsByStudent)
+  periodTests?: WeeklyGrowthInput["periodTests"];
+  // 시험 성장왕 결산 달 라벨 ("11월") — 배지 근거 한 줄
+  testMonthLabel?: string | null;
   // 이번 주 Teacher manual 칭찬 코멘트 원문 (오래된 → 최신)
   weekPraiseComments: string[];
   // 이번 주 평가 대상 보충수업 (scopeMakeupsToWeek 적용 후)
@@ -273,19 +292,21 @@ export type BuildGrowthNoteInput = {
 export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGrowthNoteViewModel {
   const weekRecords: WeeklyGrowthInput["weekRecords"] = input.weekRecords.map((record) => ({
     attendance: record.attendance,
-    homeworkStatus: record.homeworkStatus,
     focusLevel: record.focusLevel,
     participationLevel: record.participationLevel,
     questionLevel: record.questionLevel,
     kindnessLevel: record.kindnessLevel,
     effortLevel: record.effortLevel,
+    onlineReviewCompleted: record.onlineReviewCompleted,
   }));
 
+  // 학생 성장노트는 주간 화면 — 비율형 최소 기록은 주간 기준
   const growth = computeWeeklyGrowth({
+    mode: "week",
     weekRecords,
     recentVocabPercents: input.recentVocabPercents,
-    recentAssessmentPercents: input.recentAssessmentPercents,
-    periodVocabulary: input.periodVocabulary,
+    periodHomework: input.periodHomework,
+    periodTests: input.periodTests,
     weekMakeups: input.weekMakeups,
   });
 
@@ -310,9 +331,16 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
     ...new Set(input.weekPraiseComments.map((comment) => comment.trim()).filter(Boolean)),
   ].slice(0, 12);
 
-  // 숙제: 평가된 기록이 있을 때만 (사실 기반, 부정 표현 없이)
-  const homeworkEvaluated = input.weekRecords.filter((r) => r.homeworkStatus !== null).length;
-  const homeworkCompleted = input.weekRecords.filter((r) => r.homeworkStatus === "completed").length;
+  // 숙제: 숙제왕과 같은 배정 숙제 기록이 있으면 그것으로 (배지와 숫자가 엇갈리지 않게),
+  // 배정 숙제가 없는 반은 일지의 숙제 검사로. 사실 기반, 부정 표현 없이.
+  const assigned = input.periodHomework && input.periodHomework.total > 0 ? input.periodHomework : null;
+  const homeworkEvaluated = assigned
+    ? assigned.total
+    : input.weekRecords.filter((r) => r.homeworkStatus !== null).length;
+  const homeworkCompleted = assigned
+    ? assigned.completed
+    : input.weekRecords.filter((r) => r.homeworkStatus === "completed").length;
+  const homeworkUnit = assigned ? "개" : "번";
   const homework =
     homeworkEvaluated > 0
       ? {
@@ -321,7 +349,7 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
           sentence:
             homeworkCompleted === homeworkEvaluated
               ? "이번 주 숙제를 모두 잘 챙겼어요!"
-              : `이번 주 숙제 ${homeworkEvaluated}번 중 ${homeworkCompleted}번 완료했어요.`,
+              : `이번 주 숙제 ${homeworkEvaluated}${homeworkUnit} 중 ${homeworkCompleted}${homeworkUnit} 완료했어요.`,
         }
       : null;
 
@@ -348,7 +376,7 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
           attended,
           total: input.weekRecords.length,
           sentence: growth.achieved.includes("attendance_master")
-            ? "이번 주 수업에 빠짐없이 참여했어요!"
+            ? "이번 주 수업에 빠짐없이 정시에 참여했어요!"
             : null,
         }
       : null;
@@ -377,7 +405,7 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
     weekStart: input.weekStart,
     weekEnd: input.weekEnd,
     hasWeekRecords: input.weekRecords.length > 0,
-    badges: growth.achieved.map(toGrowthBadge),
+    badges: growthBadgesOf(growth, input.testMonthLabel ?? null),
     encouragement: buildEncouragement(growth.achieved, growth.vocabTrend),
     teacherPraises,
     goodThings: goodThings.slice(0, 5),

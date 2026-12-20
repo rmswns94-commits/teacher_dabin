@@ -1,8 +1,15 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS harness; no new application dependencies. */
-// 성장왕 회귀 fixture — 실제 production helper(computeWeeklyGrowth, buildStudentGrowthMetrics,
-// computeGrowthAwards, vocabulary streak/pass, 왕중왕)를 고정 입력으로 호출해 고정 기대값과 비교한다.
+// 성장왕·왕 회귀 fixture — 실제 production helper(computeWeeklyGrowth, periodHomeworkFor, monthlyTestStatsByStudent,
+// buildStudentGrowthMetrics, computeGrowthAwards, vocabulary streak, 왕중왕)를 고정 입력으로 호출해 고정 기대값과 비교한다.
 // 기대값은 손으로 적은 literal이다 (실행 결과로 자동 갱신하지 않는다). 소스 파일이 바뀌는 것 자체는 실패 조건이 아니다.
 // FIXTURE_PRINT=1 로 실행하면 현재 결과를 출력만 한다 (기대값을 새로 정할 때 사람이 검토해서 옮겨 적는 용도).
+//
+// 규칙 (2026-12 정리):
+//   성장왕 12개 — 학생마다 따로 판정
+//     비율형      주 2회·월 4회 이상 + 기준 비율: 숙제왕(숙제 마감일 수 / 숙제 개수 완료율 80%), 복습왕(80%), 태도 5종(60%)
+//     전부 달성형  1회 이상 + 100%: 개근, 틈새왕
+//     월 결산형    한 달 확정 시험 1회 이상 + 통과율 80%: 단어왕·문법왕·독해왕 (주간은 월말 주에만)
+//   왕 2개 — 반 비교: 도약왕, 만점왕(3연속 + 5연속 달성 횟수, 월 결산형)
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -28,6 +35,7 @@ function load(file) {
 const growth = load("lib/growth");
 const awardsLib = load("lib/growth-awards");
 const note = load("lib/growth-note");
+const guideLib = load("lib/growth-guide");
 const streakLib = load("lib/vocabulary-streak");
 const assessments = load("lib/assessments");
 
@@ -35,250 +43,295 @@ let checks = 0;
 function check(name, fn) { fn(); checks += 1; console.log(`PASS ${name}`); }
 
 // ── 고정 입력 ──
-// 반 학생 3명, 기준 주 2026-11-16(월)~11-22(일), 오늘 2026-11-26 → 주간 effective end = 11-22, 이전 주 11-09~15.
-const STUDENTS = ["A", "B", "C"];
-const grammar = (id, total = 10) => ({ id, category: "grammar", total });
-const reading = (id, total = 10) => ({ id, category: "reading", total });
-const vocab = (id, total = 20) => ({ id, category: "vocabulary", total });
-let seq = 0;
-// 성장노트 수업 기록 row (getGrowthLessonRows 모양 + 일지 status)
-function lessonRow(student, date, status, fields, totals, results) {
-  seq += 1;
+// 반 학생 4명. 기준 주 2026-11-16(월)~11-22(일), 이전 주 11-09~15.
+// 수업 기록 row (getGrowthLessonRows 모양)
+function lessonRow(student, date, fields = {}) {
   return {
     student_id: student,
     daily_log_id: `log-${student}-${date}`,
-    log_created_at: `${date}T0${seq % 10}:00:00Z`,
     class_date: date,
-    log_status: status,
+    log_status: "completed",
     attendance: fields.attendance ?? "present",
-    homework_status: fields.homework ?? null,
+    homework_status: null,
     vocab_correct: null,
     vocab_total: null,
     vocab_retest: false,
     focus_level: fields.focus ?? null,
     participation_level: fields.participation ?? null,
-    question_level: fields.question ?? null,
+    question_level: null,
     kindness_level: fields.kindness ?? null,
     effort_level: fields.effort ?? null,
     strengths: null,
     online_review_completed: fields.review ?? null,
-    assessment_totals: totals,
-    assessment_results: results,
+    assessment_totals: null,
+    assessment_results: null,
   };
 }
-const full = (id, total = 10) => ({ [id]: { correct: total, retest: false } });
-const part = (id, correct) => ({ [id]: { correct, retest: false } });
 
 const ROWS = [
-  // A — 문법: 완료 100, 완료 100, 임시저장(draft) 100 → 기존: 최근 3회 100 / 완료만: 2회뿐
-  lessonRow("A", "2026-11-09", "completed", { homework: "completed", focus: "good", review: true }, [grammar("g")], full("g")),
-  lessonRow("A", "2026-11-16", "completed", { homework: "completed", focus: "good", review: true }, [grammar("g")], full("g")),
-  lessonRow("A", "2026-11-18", "completed", { homework: "completed", focus: "good", review: true }, [vocab("v")], { v: { correct: 20, retest: false } }),
-  lessonRow("A", "2026-11-20", "draft", { homework: "completed", focus: "good", review: true }, [grammar("g")], full("g")),
-  // B — 독해: 완료 100 ×3 뒤에 임시저장 80 → 기존: 최근 3회 [100,100,80] / 완료만: [100,100,100]
-  //     문법: 완료 100 ×3 → 양쪽 모두 문법왕
-  lessonRow("B", "2026-11-09", "completed", { participation: "active", review: true }, [reading("r"), grammar("g")], { ...full("r"), ...full("g") }),
-  lessonRow("B", "2026-11-11", "completed", { participation: "active", review: true }, [reading("r"), grammar("g")], { ...full("r"), ...full("g") }),
-  lessonRow("B", "2026-11-16", "completed", { attendance: "late", participation: "active", review: true }, [reading("r"), grammar("g")], { ...full("r"), ...full("g") }),
-  lessonRow("B", "2026-11-18", "draft", { participation: "active", review: false }, [reading("r")], part("r", 8)),
-  // C — 시험 없음, 태도/숙제만
-  lessonRow("C", "2026-11-16", "completed", { homework: "missing", kindness: "good", review: true }, [], {}),
-  lessonRow("C", "2026-11-18", "completed", { homework: "completed", kindness: "good", review: true }, [], {}),
-  lessonRow("C", "2026-11-20", "completed", { homework: "completed", kindness: "good", review: true }, [], {}),
-];
-// 확정 시험 이력 (getCompletedAssessmentHistory 모양 — 완료 일지만): 단어 연속 만점/단어왕
-const vocabHistory = (student, date, correct, retest = false) => ({
-  student_id: student, daily_log_id: `vh-${student}-${date}`, attendance: "present", class_date: date, log_created_at: `${date}T09:00:00Z`,
-  vocab_correct: null, vocab_retest: false, vocab_total: null, assessment_totals: [vocab("v")], assessment_results: { v: { correct, retest } },
-});
-const HISTORY = [
-  vocabHistory("A", "2026-11-02", 20), vocabHistory("A", "2026-11-04", 20), vocabHistory("A", "2026-11-18", 20),
-  vocabHistory("B", "2026-11-02", 15, true), vocabHistory("B", "2026-11-09", 18), vocabHistory("B", "2026-11-30", 19),
-  vocabHistory("C", "2026-11-03", 20), vocabHistory("C", "2026-11-05", 12, true),
-];
-const HOMEWORK = [
-  { id: "h1", dueDate: "2026-11-16", completed: true, completedAt: "2026-11-15T10:00:00Z", assignedStudentId: null, attendeeStudentIds: ["A", "B", "C"] },
-  { id: "h2", dueDate: "2026-11-18", completed: true, completedAt: "2026-11-17T10:00:00Z", assignedStudentId: "A", attendeeStudentIds: [] },
-  { id: "h3", dueDate: "2026-11-20", completed: false, completedAt: null, assignedStudentId: "B", attendeeStudentIds: [] },
-  { id: "h4", dueDate: "2026-11-12", completed: true, completedAt: "2026-11-12T10:00:00Z", assignedStudentId: null, attendeeStudentIds: ["A", "B", "C"] },
+  // A — 전부 정시 / 집중 좋음 2/3 (66.7% — 태도 60% 통일로 통과) / 복습 2/2 (미평가 1 제외)
+  lessonRow("A", "2026-11-16", { focus: "good", review: true }),
+  lessonRow("A", "2026-11-18", { focus: "good", review: true }),
+  lessonRow("A", "2026-11-20", { focus: "normal", review: null }),
+  // B — 지각 1 / 참여 적극 1/2 (50%) / 복습 1/2 (50%)
+  lessonRow("B", "2026-11-16", { attendance: "late", participation: "active", review: true }),
+  lessonRow("B", "2026-11-18", { participation: "normal", review: false }),
+  lessonRow("B", "2026-11-20", {}),
+  // C — 전부 정시 / 배려 좋음 2/2 / 복습 평가 1회뿐 (주간 최소 2 미달)
+  lessonRow("C", "2026-11-17", { kindness: "good", review: true }),
+  lessonRow("C", "2026-11-19", { kindness: "good", review: null }),
+  // D — 이전 주 복습 0/3 → 이번 주 복습 4/5 (80% 경계) / 노력 높음 2/3 / 전부 정시
+  lessonRow("D", "2026-11-10", { review: false }),
+  lessonRow("D", "2026-11-12", { review: false }),
+  lessonRow("D", "2026-11-14", { review: false }),
+  lessonRow("D", "2026-11-16", { effort: "high", review: true }),
+  lessonRow("D", "2026-11-17", { effort: "high", review: true }),
+  lessonRow("D", "2026-11-18", { effort: "normal", review: true }),
+  lessonRow("D", "2026-11-19", { review: true }),
+  lessonRow("D", "2026-11-20", { review: false }),
 ];
 
+// 배정 숙제 (getGrowthHomeworkRows → AwardHomeworkRecord 모양)
+const hw = (id, dueDate, assignedStudentId, completedAt, attendeeStudentIds = []) => ({
+  id, dueDate, completed: completedAt !== null, completedAt, assignedStudentId, attendeeStudentIds,
+});
+const HOMEWORK = [
+  hw("h1", "2026-11-16", null, "2026-11-15T10:00:00Z", ["A", "B", "C"]), // 공통 숙제
+  // A — 11/16에 2개(h1·h2) + 11/18에 1개 → 마감일 2번 · 3/3
+  hw("h2", "2026-11-16", "A", "2026-11-15T10:00:00Z"),
+  hw("h3", "2026-11-18", "A", "2026-11-18T10:00:00Z"),
+  // B — 11/16에만 2개(h1·h4) → 숙제는 2개지만 마감일 1번 (숙제왕 아님 — 마감일 수로 세는 이유)
+  hw("h4", "2026-11-16", "B", "2026-11-15T10:00:00Z"),
+  // C — 마감일 4번 · 숙제 5개 중 4개 (80% 경계)
+  hw("h5", "2026-11-18", "C", "2026-11-18T10:00:00Z"),
+  hw("h6", "2026-11-19", "C", "2026-11-19T10:00:00Z"),
+  hw("h7", "2026-11-20", "C", "2026-11-20T10:00:00Z"),
+  hw("h8", "2026-11-20", "C", null),
+  // D — 마감일 4번 · 4개. h12는 주가 끝난 뒤(11/24 KST) 완료 → 주간 3/4(75%), 월간 4/4
+  hw("h9", "2026-11-17", "D", "2026-11-17T10:00:00Z"),
+  hw("h10", "2026-11-18", "D", "2026-11-18T10:00:00Z"),
+  hw("h11", "2026-11-19", "D", "2026-11-19T10:00:00Z"),
+  hw("h12", "2026-11-20", "D", "2026-11-24T10:00:00Z"),
+];
+
+// 확정 시험 이력 (getCompletedAssessmentHistory 모양 — 완료 일지만)
+const testRow = (student, date, category, correct, retest = false, total = 20) => ({
+  student_id: student, daily_log_id: `t-${student}-${date}-${category}`, attendance: "present", class_date: date,
+  log_created_at: `${date}T09:00:00Z`, vocab_correct: null, vocab_retest: false, vocab_total: null,
+  assessment_totals: [{ id: category, category, total }], assessment_results: { [category]: { correct, retest } },
+});
+const HISTORY = [
+  // A 단어 — 10월 3연속(10/09) 후 끊김, 11월 5회 연속 만점 → 11/06 3연속 · 11/11 5연속. 11월 통과 5/5
+  testRow("A", "2026-10-05", "vocabulary", 20), testRow("A", "2026-10-07", "vocabulary", 20), testRow("A", "2026-10-09", "vocabulary", 20),
+  testRow("A", "2026-10-12", "vocabulary", 18),
+  testRow("A", "2026-11-02", "vocabulary", 20), testRow("A", "2026-11-04", "vocabulary", 20), testRow("A", "2026-11-06", "vocabulary", 20),
+  testRow("A", "2026-11-09", "vocabulary", 20), testRow("A", "2026-11-11", "vocabulary", 20),
+  // B 단어 — 3연속(11/07), 재시험 1회, 3연속(11/17) → 연속 만점 2번. 통과 6/7. 문법 3/4 (75% → 문법왕 아님)
+  testRow("B", "2026-11-03", "vocabulary", 20), testRow("B", "2026-11-05", "vocabulary", 20), testRow("B", "2026-11-07", "vocabulary", 20),
+  testRow("B", "2026-11-10", "vocabulary", 15, true),
+  testRow("B", "2026-11-12", "vocabulary", 20), testRow("B", "2026-11-14", "vocabulary", 20), testRow("B", "2026-11-17", "vocabulary", 20),
+  testRow("B", "2026-11-04", "grammar", 18), testRow("B", "2026-11-11", "grammar", 12, true),
+  testRow("B", "2026-11-18", "grammar", 19), testRow("B", "2026-11-25", "grammar", 20),
+  // C 단어 3/3 (11/24 3연속) · 문법 4/5 (80% 경계 → 문법왕)
+  testRow("C", "2026-11-03", "vocabulary", 20), testRow("C", "2026-11-05", "vocabulary", 20), testRow("C", "2026-11-24", "vocabulary", 20),
+  testRow("C", "2026-11-02", "grammar", 20), testRow("C", "2026-11-09", "grammar", 10, true), testRow("C", "2026-11-16", "grammar", 17),
+  testRow("C", "2026-11-23", "grammar", 18), testRow("C", "2026-11-27", "grammar", 16),
+  // D 독해 1/1 (월 결산형 최소 1회)
+  testRow("D", "2026-11-25", "reading", 18),
+];
+
+const STUDENTS = ["A", "B", "C", "D"];
+
 // 성장노트 반 화면과 같은 순서로 production helper를 호출한다 (app/growth-notes/page.tsx GroupStudentList)
-const MAIN = { students: STUDENTS, rows: ROWS, history: HISTORY, homework: HOMEWORK };
-function board({ mode, anchor, today, assessmentInput, dataset = MAIN }) {
+function board({ mode, anchor, today }) {
   const { start: periodStart, end: periodEnd } = note.growthPeriodRange(anchor, mode);
   const effectiveEnd = periodEnd < today ? periodEnd : today;
   const previousRange = note.growthPeriodRange(note.shiftGrowthAnchor(anchor, mode, -1), mode);
   const previousPeriod = { start: previousRange.start, end: previousRange.end < today ? previousRange.end : today };
-  const history = dataset.history.filter((row) => row.class_date <= periodEnd);
+  const history = HISTORY.filter((row) => row.class_date <= periodEnd);
   const vocabularyTests = streakLib.vocabularyTestsOf(history);
   const wordKingMonth = note.wordKingMonthFor(mode, { start: periodStart, end: periodEnd });
-  const vocabularyStreaks = new Map(dataset.students.map((id) => [id, streakLib.computeVocabularyStreak(vocabularyTests.get(id) ?? [])]));
-  const lessonRows = dataset.rows.filter((row) => row.class_date <= periodEnd);
+  const testStats = wordKingMonth ? growth.monthlyTestStatsByStudent(history, wordKingMonth) : new Map();
+  const vocabularyStreaks = new Map(STUDENTS.map((id) => [id, streakLib.computeVocabularyStreak(vocabularyTests.get(id) ?? [])]));
+  const lessonRows = ROWS.filter((row) => row.class_date <= periodEnd);
+  const homework = HOMEWORK.filter((item) => item.dueDate >= previousPeriod.start && item.dueDate <= effectiveEnd);
+  const current = { start: periodStart, end: effectiveEnd };
 
   const achievements = {};
-  for (const id of dataset.students) {
+  const badges = {};
+  for (const id of STUDENTS) {
     const rows = lessonRows.filter((row) => row.student_id === id);
     const periodRows = rows.filter((row) => row.class_date >= periodStart);
     const result = growth.computeWeeklyGrowth({
+      mode,
       weekRecords: periodRows.map((row) => ({
-        attendance: row.attendance, homeworkStatus: row.homework_status, focusLevel: row.focus_level,
-        participationLevel: row.participation_level, questionLevel: row.question_level, kindnessLevel: row.kindness_level, effortLevel: row.effort_level,
+        attendance: row.attendance, focusLevel: row.focus_level, participationLevel: row.participation_level,
+        questionLevel: row.question_level, kindnessLevel: row.kindness_level, effortLevel: row.effort_level,
+        onlineReviewCompleted: row.online_review_completed,
       })),
-      ...assessmentInput(rows),
-      periodVocabulary: wordKingMonth ? streakLib.vocabularyPassStats(vocabularyTests.get(id) ?? [], wordKingMonth.start, wordKingMonth.end) : undefined,
+      recentVocabPercents: growth.recentVocabPercentsOf(rows),
+      periodHomework: awardsLib.periodHomeworkFor(id, homework, current),
+      periodTests: wordKingMonth ? testStats.get(id) ?? {} : undefined,
       weekMakeups: [],
     });
-    achievements[id] = [...result.achieved].sort();
+    achievements[id] = result.achieved;
+    badges[id] = note.growthBadgesOf(result, wordKingMonth?.label ?? null);
   }
   const metrics = awardsLib.buildStudentGrowthMetrics({
-    studentIds: dataset.students,
-    lessons: lessonRows.map((row) => ({ studentId: row.student_id, classDate: row.class_date, attendance: row.attendance, onlineReviewCompleted: row.online_review_completed })),
-    homework: dataset.homework.filter((item) => item.dueDate >= previousPeriod.start && item.dueDate <= effectiveEnd),
-    current: { start: periodStart, end: effectiveEnd },
+    studentIds: STUDENTS,
+    lessons: lessonRows.map((row) => ({ studentId: row.student_id, classDate: row.class_date, onlineReviewCompleted: row.online_review_completed })),
+    homework,
+    current,
     previous: previousPeriod,
+    vocabularyMonth: wordKingMonth,
     vocabularyStreaks,
   });
-  const awards = awardsLib.computeGrowthAwards([...metrics.values()], mode);
+  const awards = awardsLib.computeGrowthAwards([...metrics.values()], mode, wordKingMonth);
   const won = awardsLib.awardsWonByStudent(awards);
   const winners = Object.fromEntries(awardsLib.growthAwardKeys.map((key) => [key, awards[key].winners.map((m) => m.studentId).sort()]));
-  // 왕중왕 count = 성장 배지 수 + 이번 기간 새 왕 수 (page.tsx titleCountByStudent)
-  const titleCounts = dataset.students.map((id) => achievements[id].length + (won.get(id)?.length ?? 0));
+  // 왕중왕 count = 성장왕 수 + 왕 수 (page.tsx titleCountByStudent)
+  const titleCounts = STUDENTS.map((id) => achievements[id].length + (won.get(id)?.length ?? 0));
   const max = note.kingOfKingsMaxCount(titleCounts);
-  const kings = dataset.students.filter((id, index) => note.isKingOfKings(titleCounts[index], max));
-  return { achievements, winners, kings, titleCounts };
+  const kings = STUDENTS.filter((id, index) => note.isKingOfKings(titleCounts[index], max));
+  return { achievements, badges, winners, awards, kings };
 }
 
-// L2 이전 성장노트의 시험 입력 — 수업 기록 rows 전체(임시저장 포함)로 문법/독해 %를 만들던 방식 (변경 전 동작 기록용)
-const legacyInput = (rows) => {
-  const percents = assessments.assessmentPercentsByCategory(rows);
-  return { recentVocabPercents: percents.vocabulary, recentAssessmentPercents: { grammar: percents.grammar, reading: percents.reading } };
-};
-// 현재 production 입력 — 문법왕/독해왕은 확정 일지 시험만 (lib/growth growthAssessmentInputs)
-const productionInput = (rows) => growth.growthAssessmentInputs(rows);
-
-// 왕중왕 파생 변화 확인용 — D는 임시저장 문법 100 덕분에만 문법왕, E는 확정 독해 100 ×3. 나머지 조건은 같다.
-const KING = {
-  students: ["D", "E"],
-  rows: [
-    lessonRow("D", "2026-11-09", "completed", {}, [grammar("g")], full("g")),
-    lessonRow("D", "2026-11-16", "completed", {}, [grammar("g")], full("g")),
-    lessonRow("D", "2026-11-18", "draft", {}, [grammar("g")], full("g")),
-    lessonRow("E", "2026-11-09", "completed", {}, [reading("r")], full("r")),
-    lessonRow("E", "2026-11-16", "completed", {}, [reading("r")], full("r")),
-    lessonRow("E", "2026-11-18", "completed", {}, [reading("r")], full("r")),
-  ],
-  history: [],
-  homework: [],
-};
-
 const scenarios = {
+  // 월중 주 — 월 결산형(시험 성장왕·만점왕)은 선정하지 않는다
   week: { mode: "week", anchor: "2026-11-18", today: "2026-11-26" },
   month: { mode: "month", anchor: "2026-11-18", today: "2026-12-05" },
+  // 11월 말일(11/30)이 든 주 — 월 결산형은 11월 전체 결과로
+  monthEndWeek: { mode: "week", anchor: "2026-11-30", today: "2026-12-05" },
 };
 
 if (process.env.FIXTURE_PRINT) {
   for (const [name, scenario] of Object.entries(scenarios)) {
-    console.log(name, "legacy", JSON.stringify(board({ ...scenario, assessmentInput: legacyInput })));
-    console.log(name, "production", JSON.stringify(board({ ...scenario, assessmentInput: productionInput })));
+    const result = board(scenario);
+    console.log(name, JSON.stringify({ achievements: result.achievements, winners: result.winners, kings: result.kings }));
   }
-  console.log("king legacy", JSON.stringify(board({ ...scenarios.week, assessmentInput: legacyInput, dataset: KING })));
-  console.log("king production", JSON.stringify(board({ ...scenarios.week, assessmentInput: productionInput, dataset: KING })));
   process.exit(0);
 }
-// ── 기대값 (L2 수정 전 동작 — 2026-11-26 production helper 결과를 검토 후 옮겨 적음) ──
-// 사람이 확인한 근거:
-// - A 문법왕은 임시저장(11/20) 문법 100이 3번째 기록이라서 생긴 것 / B 독해왕 없음은 임시저장 80이 마지막이라서
-// - B 개근 없음(11/16 지각), C 꾸준함 없음(숙제 미완료 1회), 월간 단어왕: A 3/3 통과, B 2/3, C 1/2
-// - 3연속 만점왕(월간): A가 11/02·11/04·11/18 연속 만점
-const EXPECTED_BEFORE = {
+
+// ── 기대값 (손으로 계산) ──
+const EXPECTED = {
   week: {
     achievements: {
-      A: ["attendance_master", "consistency_master", "focus_master", "grammar_master"],
-      B: ["grammar_master", "presentation_master"],
-      C: ["attendance_master", "kindness_master"],
+      // 숙제 마감일 2번 3/3 · 복습 2/2 · 집중 2/3 · 전부 정시
+      A: ["homework_master", "review_master", "focus_master", "attendance_master"],
+      // 숙제 마감일 1번(숙제 2개) · 복습 50% · 참여 50% · 지각
+      B: [],
+      // 숙제 마감일 4번 4/5(80%) · 복습 평가 1회 · 배려 2/2 · 전부 정시
+      C: ["homework_master", "kindness_master", "attendance_master"],
+      // 숙제 3/4(75% — h12는 주 끝난 뒤 완료) · 복습 4/5(80%) · 노력 2/3 · 전부 정시
+      D: ["review_master", "effort_master", "attendance_master"],
     },
-    winners: {
-      consistency: ["A", "C"], homework: ["A"], review: ["A", "C"], punctuality: ["A", "C"],
-      homeworkStreak: ["A"], improvement: [], vocabStreak3: [], vocabStreak5: [],
-    },
-    kings: ["A"],
+    // 도약왕: D만 이전 주 기록 3개(복습 0/3) → 이번 주 7/9. 만점왕: 월중 주라 선정 안 함
+    winners: { improvement: ["D"], vocabPerfect: [] },
+    // A 4개 · B 0 · C 3 · D 3 + 도약왕 = 4
+    kings: ["A", "D"],
   },
   month: {
     achievements: {
-      A: ["attendance_master", "consistency_master", "focus_master", "grammar_master", "vocabulary_master"],
-      B: ["grammar_master", "presentation_master"],
-      C: ["attendance_master", "kindness_master"],
+      // 월간 최소 4회: 숙제 마감일 2번·복습 2회·집중 3회 모두 미달 / 단어 5/5
+      A: ["attendance_master", "vocabulary_master"],
+      // 지각 / 단어 6/7 / 문법 3/4(75%)
+      B: ["vocabulary_master"],
+      // 숙제 마감일 4번 4/5 / 배려 2회(미달) / 단어 3/3 / 문법 4/5
+      C: ["homework_master", "attendance_master", "vocabulary_master", "grammar_master"],
+      // 숙제 4/4(11/24 완료가 월 안) / 복습 4/8(50%) / 노력 3회(미달) / 독해 1/1
+      D: ["homework_master", "attendance_master", "reading_master"],
     },
-    winners: {
-      consistency: ["A"], homework: [], review: ["A"], punctuality: ["A"],
-      homeworkStreak: ["A"], improvement: [], vocabStreak3: ["A"], vocabStreak5: [],
+    // 도약왕: 10월 기록 없음 → 후보 없음. 만점왕: A 3연속1+5연속1 = 2, B 3연속 2 = 2 → 공동
+    winners: { improvement: [], vocabPerfect: ["A", "B"] },
+    // A 2+1 · B 1+1 · C 4 · D 3
+    kings: ["C"],
+  },
+  monthEndWeek: {
+    achievements: {
+      // 이 주 수업·숙제 없음 → 11월 결산형만
+      A: ["vocabulary_master"],
+      B: ["vocabulary_master"],
+      C: ["vocabulary_master", "grammar_master"],
+      D: ["reading_master"],
     },
-    kings: ["A"],
+    winners: { improvement: [], vocabPerfect: ["A", "B"] },
+    // A 1+1 · B 1+1 · C 2 · D 1
+    kings: ["A", "B", "C"],
   },
 };
 
 for (const [name, scenario] of Object.entries(scenarios)) {
-  const result = board({ ...scenario, assessmentInput: legacyInput });
-  check(`baseline ${name}: per-student growth badges`, () => assert.deepEqual(result.achievements, EXPECTED_BEFORE[name].achievements));
-  check(`baseline ${name}: award winners`, () => assert.deepEqual(result.winners, EXPECTED_BEFORE[name].winners));
-  check(`baseline ${name}: 왕중왕`, () => assert.deepEqual(result.kings, EXPECTED_BEFORE[name].kings));
+  const result = board(scenario);
+  check(`${name}: 성장왕`, () => assert.deepEqual(result.achievements, EXPECTED[name].achievements));
+  check(`${name}: 왕 winners`, () => assert.deepEqual(result.winners, EXPECTED[name].winners));
+  check(`${name}: 왕중왕`, () => assert.deepEqual(result.kings, EXPECTED[name].kings));
 }
 
-// ── 현재 production 기대값 (L2: 문법왕/독해왕은 확정 일지 시험만) — 의도한 변화만 ──
-// - A: 문법왕 없어짐 (임시저장 문법 100을 빼면 확정 기록 2회뿐)
-// - B: 독해왕 생김 (임시저장 독해 80을 빼면 확정 최근 3회가 모두 100)
-// - 그 외 성장 배지·새 왕 winner는 변경 전과 같다 (출석/숙제/태도/단어왕/연속 만점왕)
-const L2_CHANGES = { A: { removed: ["grammar_master"], added: [] }, B: { removed: [], added: ["reading_master"] }, C: { removed: [], added: [] } };
-const EXPECTED_AFTER = Object.fromEntries(
-  Object.entries(EXPECTED_BEFORE).map(([name, before]) => [
-    name,
-    {
-      achievements: Object.fromEntries(
-        Object.entries(before.achievements).map(([id, list]) => [
-          id,
-          [...list.filter((type) => !L2_CHANGES[id].removed.includes(type)), ...L2_CHANGES[id].added].sort(),
-        ]),
-      ),
-      winners: before.winners,
-      kings: ["A"],
-    },
-  ]),
-);
-check("L2 expected-after literals (sanity: written changes only touch grammar/reading)", () => {
-  assert.deepEqual(EXPECTED_AFTER.week.achievements.A, ["attendance_master", "consistency_master", "focus_master"]);
-  assert.deepEqual(EXPECTED_AFTER.week.achievements.B, ["grammar_master", "presentation_master", "reading_master"]);
-  assert.deepEqual(EXPECTED_AFTER.month.achievements.A, ["attendance_master", "consistency_master", "focus_master", "vocabulary_master"]);
+const week = board(scenarios.week);
+const month = board(scenarios.month);
+const detailOf = (list, type) => list.find((badge) => badge.type === type)?.detail;
+
+check("숙제왕은 숙제 개수가 아니라 마감일 수로 최소 기준을 센다 (B: 숙제 2개 · 마감일 1번 → 없음)", () => {
+  assert.deepEqual(awardsLib.periodHomeworkFor("B", HOMEWORK, { start: "2026-11-16", end: "2026-11-22" }), { dueDates: 1, total: 2, completed: 2 });
+  assert.ok(!week.achievements.B.includes("homework_master"));
 });
-for (const [name, scenario] of Object.entries(scenarios)) {
-  const legacy = board({ ...scenario, assessmentInput: legacyInput });
-  const result = board({ ...scenario, assessmentInput: productionInput });
-  check(`L2 ${name}: badges — draft grammar 100 no longer gives 문법왕, draft reading 80 no longer blocks 독해왕`, () =>
-    assert.deepEqual(result.achievements, EXPECTED_AFTER[name].achievements));
-  check(`L2 ${name}: every non-grammar/reading badge identical to before`, () => {
-    const others = (list) => list.filter((type) => type !== "grammar_master" && type !== "reading_master");
-    for (const id of STUDENTS) {
-      assert.deepEqual(others(result.achievements[id]), others(legacy.achievements[id]), id);
-    }
-  });
-  check(`L2 ${name}: award winners (6 + streak awards) unchanged`, () => assert.deepEqual(result.winners, EXPECTED_BEFORE[name].winners));
-  check(`L2 ${name}: 왕중왕`, () => assert.deepEqual(result.kings, EXPECTED_AFTER[name].kings));
-}
-check("L2 왕중왕 derived change: D's draft-only 문법왕 removed → co-kings D·E become E only", () => {
-  assert.deepEqual(board({ ...scenarios.week, assessmentInput: legacyInput, dataset: KING }).kings, ["D", "E"]);
-  const after = board({ ...scenarios.week, assessmentInput: productionInput, dataset: KING });
-  assert.deepEqual(after.kings, ["E"]);
-  assert.deepEqual(after.achievements, { D: ["attendance_master"], E: ["attendance_master", "reading_master"] });
+check("숙제왕 완료는 기간 끝 기준 (D: 11/24 완료 → 주간 미완료, 월간 완료)", () => {
+  assert.deepEqual(awardsLib.periodHomeworkFor("D", HOMEWORK, { start: "2026-11-16", end: "2026-11-22" }), { dueDates: 4, total: 4, completed: 3 });
+  assert.deepEqual(awardsLib.periodHomeworkFor("D", HOMEWORK, { start: "2026-11-01", end: "2026-11-30" }), { dueDates: 4, total: 4, completed: 4 });
 });
-check("L2: completing the draft restores the award under the same rule (3 latest completed all 100)", () => {
-  const completedRows = KING.rows.map((row) => ({ ...row, log_status: "completed" }));
-  const after = board({ ...scenarios.week, assessmentInput: productionInput, dataset: { ...KING, rows: completedRows } });
-  assert.deepEqual(after.achievements.D, ["attendance_master", "grammar_master"]);
-  assert.deepEqual(after.kings, ["D", "E"]);
+check("배지 근거 한 줄 — 숙제왕·복습왕·시험 성장왕", () => {
+  assert.equal(detailOf(week.badges.A, "homework_master"), "마감일 2번 · 3/3 완료");
+  assert.equal(detailOf(week.badges.D, "review_master"), "4/5 완료");
+  assert.equal(detailOf(month.badges.C, "grammar_master"), "11월 · 4/5 통과 · 80%");
+  assert.equal(detailOf(month.badges.B, "vocabulary_master"), "11월 · 6/7 통과 · 86%");
+  assert.equal(detailOf(week.badges.A, "attendance_master"), undefined);
 });
-check("L2: vocabulary percents (단어 성장 문구 입력) still use all rows — unchanged by L2", () => {
-  const rows = MAIN.rows.filter((row) => row.student_id === "A");
-  assert.deepEqual(growth.growthAssessmentInputs(rows).recentVocabPercents, legacyInput(rows).recentVocabPercents);
+check("비율 경계는 정수 비교 (80% = 4/5 통과, 3/4 미달, 0/0 미달)", () => {
+  assert.equal(growth.meetsRatio(4, 5, 0.8), true);
+  assert.equal(growth.meetsRatio(3, 4, 0.8), false);
+  assert.equal(growth.meetsRatio(0, 0, 0.8), false);
+  assert.equal(growth.meetsRatio(3, 5, 0.6), true);
+});
+check("틈새왕 — 보충 1개 이상 + 취소 제외 전부 완료", () => {
+  const base = { mode: "week", weekRecords: [], recentVocabPercents: [] };
+  const makeup = (status) => ({ status, scheduled_date: "2026-11-18", completed_date: status === "completed" ? "2026-11-18" : null });
+  assert.deepEqual(growth.computeWeeklyGrowth({ ...base, weekMakeups: [makeup("completed"), makeup("cancelled")] }).achieved, ["makeup_master"]);
+  assert.deepEqual(growth.computeWeeklyGrowth({ ...base, weekMakeups: [makeup("completed"), makeup("scheduled")] }).achieved, []);
+  assert.deepEqual(growth.computeWeeklyGrowth({ ...base, weekMakeups: [] }).achieved, []);
+});
+check("만점왕 근거 — 결산 달 3연속·5연속과 결산 달 끝까지 누적", () => {
+  const evidence = month.awards.vocabPerfect.winners.find((winner) => winner.studentId === "A").evidence;
+  assert.deepEqual(
+    { total: evidence.total, threes: evidence.threes, fives: evidence.fives, lifetimeThrees: evidence.lifetimeThrees, lifetimeFives: evidence.lifetimeFives },
+    { total: 2, threes: 1, fives: 1, lifetimeThrees: 2, lifetimeFives: 1 },
+  );
+  assert.deepEqual(evidence.dates, [{ date: "2026-11-06", milestone: 3 }, { date: "2026-11-11", milestone: 5 }]);
+});
+check("월중 주의 만점왕은 '월말에 선정' 안내", () => {
+  assert.equal(week.awards.vocabPerfect.emptyReason, "monthly_only");
+  assert.equal(
+    awardsLib.growthAwardEmptyText("vocabPerfect", "monthly_only", "week"),
+    "만점왕은 한 달 동안의 기록으로 월말에 선정돼요.",
+  );
+});
+check("안내 카드 — 성장왕 12 (규칙 모양 3묶음) + 왕 2 = 14, 정의 registry와 같은 개수", () => {
+  for (const mode of ["week", "month"]) {
+    const guide = guideLib.buildGrowthGuide(mode);
+    assert.equal(guide.badgeCount, 12);
+    assert.equal(guide.awardCount, 2);
+    assert.equal(guide.totalCount, 14);
+    assert.deepEqual(guide.badges.groups.map((group) => group.shape), ["ratio", "all", "monthly"]);
+    assert.equal(guide.badges.groups.reduce((sum, group) => sum + group.items.length, 0), growth.growthAchievementValues.length);
+  }
+  const weekRatio = guideLib.buildGrowthGuide("week").badges.groups[0];
+  assert.equal(weekRatio.items[0].minimum, "이번 주 숙제 마감일 2번 이상 · 완료 80% 이상");
+  assert.equal(guideLib.buildGrowthGuide("month").badges.groups[0].items[1].minimum, "이번 달 온라인 복습 평가 4회 이상 · 완료 80% 이상");
+});
+check("이름·이모지 중복 없음 (성장왕 + 왕)", () => {
+  const labels = [...growth.growthAchievementValues.map((type) => growth.growthLabels[type]), ...awardsLib.growthAwardKeys.map((key) => awardsLib.growthAwardMeta[key].label)];
+  const emojis = [...growth.growthAchievementValues.map((type) => growth.growthEmojis[type]), ...awardsLib.growthAwardKeys.map((key) => awardsLib.growthAwardMeta[key].emoji)];
+  assert.equal(new Set(labels).size, labels.length);
+  assert.equal(new Set(emojis).size, emojis.length);
 });
 
 // 월말평가 석차 배지(1~3등) — 이번 작업과 무관하게 그대로인지 (lib/assessments assessmentRankBadgesOf)
@@ -287,8 +340,8 @@ check("month-end rank badges unchanged (top 3 by score, ties share rank)", () =>
     student_id: student, daily_log_id: "me-log", class_date: "2026-11-25", vocab_correct: null, vocab_total: null, vocab_retest: false,
     assessment_totals: [{ id: "m", category: "month_end", total: 100, scoring: "score" }], assessment_results: { m: { score } },
   });
-  const badges = assessments.assessmentRankBadgesOf([meRow("P", 92.5), meRow("Q", 95), meRow("R", 92.5), meRow("S", 80)], "2026-11-01", "2026-11-30");
-  const label = (id) => (badges.get(id) ?? []).map((badge) => `${badge.emoji}${badge.label}`);
+  const rankBadges = assessments.assessmentRankBadgesOf([meRow("P", 92.5), meRow("Q", 95), meRow("R", 92.5), meRow("S", 80)], "2026-11-01", "2026-11-30");
+  const label = (id) => (rankBadges.get(id) ?? []).map((badge) => `${badge.emoji}${badge.label}`);
   assert.deepEqual(label("Q").length, 1);
   assert.ok(label("Q")[0].startsWith("🥇"));
   assert.ok(label("P")[0].startsWith("🥈") && label("R")[0].startsWith("🥈"));

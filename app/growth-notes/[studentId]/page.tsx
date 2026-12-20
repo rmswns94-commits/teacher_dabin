@@ -7,10 +7,11 @@ import { AssessmentGrowthPanel } from "@/components/assessment-growth-panel";
 import { addDaysStr, dayOfWeekOf } from "@/lib/calendar";
 import { formatKoreanDate, toDateString, todayDateString } from "@/lib/dates";
 import { buildAssessmentGrowthData, buildRetestOverlay } from "@/lib/assessment-growth";
-import { vocabularyPassStats, vocabularyTestsOf } from "@/lib/vocabulary-streak";
-import { growthAssessmentInputs, scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
+import { monthlyTestStatsByStudent, recentVocabPercentsOf, scopeMakeupsToWeek, VOCAB_WINDOW_DAYS } from "@/lib/growth";
+import { periodHomeworkFor } from "@/lib/growth-awards";
 import { buildGrowthNoteViewModel, wordKingMonthFor } from "@/lib/growth-note";
 import {
+  getGrowthHomeworkRows,
   getGrowthLessonRows,
   getGrowthMakeupRows,
   getGrowthPraiseRows,
@@ -48,12 +49,14 @@ export default async function GrowthNoteDetailPage({
   const weekEnd = addDaysStr(weekStart, 6);
   const windowStart = addDaysStr(weekStart, -VOCAB_WINDOW_DAYS);
 
-  // 단어왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 전체 완료 기록으로
+  // 단어왕·문법왕·독해왕(월말 결산) — 이 주가 월말 주일 때만, 그 달 전체 완료 기록으로
   const wordKingMonth = wordKingMonthFor("week", { start: weekStart, end: weekEnd });
-  // 확정 시험 이력은 1회만 조회해 시험 성장 그래프(오늘까지 전체)와 단어왕(그 달)이 함께 쓴다.
-  // 단어왕은 이전과 같은 범위(그 달 1일~말일)를 메모리에서 잘라 쓰므로 결과가 같다.
+  // 확정 시험 이력은 1회만 조회해 시험 성장 그래프(오늘까지 전체)와 시험 성장왕(그 달)이 함께 쓴다.
+  // 시험 성장왕은 그 달 1일~말일을 메모리에서 잘라 쓴다.
   const historyEnd = wordKingMonth && wordKingMonth.end > today ? wordKingMonth.end : today;
-  const [student, studentGroups, lessonRows, praiseRows, makeupRows, history, vocabularyRetests] = await Promise.all([
+  // 숙제왕 — 이번 주 마감 배정 숙제, 진행 중인 주는 오늘까지만 (반 화면과 같은 effective 끝)
+  const homeworkPeriod = { start: weekStart, end: weekEnd < today ? weekEnd : today };
+  const [student, studentGroups, lessonRows, praiseRows, makeupRows, history, vocabularyRetests, homeworkRows] = await Promise.all([
     getStudentByIdForCurrentUser(studentId),
     getStudentGroupsForCurrentUser(studentId),
     getGrowthLessonRows(windowStart, weekEnd, [studentId]),
@@ -61,6 +64,7 @@ export default async function GrowthNoteDetailPage({
     getGrowthMakeupRows(weekStart, weekEnd, [studentId]),
     getStudentAssessmentHistory(studentId, historyEnd),
     getStudentVocabularyRetests(studentId),
+    getGrowthHomeworkRows(homeworkPeriod.start, homeworkPeriod.end, [studentId]),
   ]);
 
   if (!student) {
@@ -91,8 +95,6 @@ export default async function GrowthNoteDetailPage({
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((praise) => praise.comment!);
 
-  // 문법왕/독해왕 — 확정 일지 시험만 (단어 %는 기존 그대로 rows 전체)
-  const assessmentInputs = growthAssessmentInputs(lessonRows);
   const note = buildGrowthNoteViewModel({
     studentName: student.name,
     groupNames: studentGroups.map((group) => group.name),
@@ -106,14 +108,27 @@ export default async function GrowthNoteDetailPage({
       questionLevel: row.question_level,
       kindnessLevel: row.kindness_level,
       effortLevel: row.effort_level,
+      onlineReviewCompleted: row.online_review_completed,
       vocabRetest: row.vocab_retest,
       strengths: row.strengths,
     })),
-    // 시험마다 자기 category로 1회씩 (한 수업에 같은 종류 시험이 여러 개면 각각)
-    ...assessmentInputs,
-    periodVocabulary: wordKingMonth
-      ? vocabularyPassStats(vocabularyTestsOf(monthHistory).get(studentId) ?? [], wordKingMonth.start, wordKingMonth.end)
-      : undefined,
+    // "단어 성장" 사실 문구 — 받은 수업 기록 전체의 단어시험 %
+    recentVocabPercents: recentVocabPercentsOf(lessonRows),
+    periodHomework: periodHomeworkFor(
+      studentId,
+      homeworkRows.map((row) => ({
+        id: row.id,
+        dueDate: row.due_date,
+        completed: row.completed,
+        completedAt: row.completed_at,
+        assignedStudentId: row.assigned_student_id,
+        attendeeStudentIds: row.attendee_student_ids,
+      })),
+      homeworkPeriod,
+    ),
+    // 시험마다 자기 category로 1회씩 (한 수업에 같은 종류 시험이 여러 개면 각각) — 확정 일지만
+    periodTests: wordKingMonth ? monthlyTestStatsByStudent(monthHistory, wordKingMonth).get(studentId) ?? {} : undefined,
+    testMonthLabel: wordKingMonth?.label ?? null,
     weekPraiseComments,
     weekMakeups: scopeMakeupsToWeek(makeupRows, weekStart, weekEnd),
   });
@@ -209,6 +224,9 @@ export default async function GrowthNoteDetailPage({
                       <div>
                         <div className="card-title text-[#2f6d54]">{badge.label}</div>
                         <div className="text-sm leading-5 text-[#3d7f64]">{badge.sentence}</div>
+                        {badge.detail ? (
+                          <div className="mt-0.5 text-xs tabular-nums text-[#5f8d7a]">{badge.detail}</div>
+                        ) : null}
                       </div>
                     </li>
                   ))}
@@ -254,7 +272,7 @@ export default async function GrowthNoteDetailPage({
               </section>
             ) : null}
 
-            {/* 4. 숙제 / 꾸준함 */}
+            {/* 4. 숙제 — 배정 숙제가 있으면 숙제왕과 같은 기록, 없으면 일지 숙제 검사 */}
             {note.homework ? (
               <section className="rounded-3xl border border-[#efe4de] bg-[#fffdfb] p-5">
                 <h2 className="section-title text-[#4d3a3a]">📚 이번 주 숙제</h2>
