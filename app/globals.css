@@ -134,6 +134,11 @@ body {
   /* 기본 본문 = 16px / 1.6 (한국어 긴 문장 기준). 스케일과 같은 값 × 글씨 크기 설정. */
   font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.6;
+  /* 한국어는 띄어쓰기에서만 줄을 바꾼다 ("쌓/였어요"처럼 단어 중간에서 끊기지 않게).
+     break-word: 한 단어가 줄보다 길 때만 글자 단위로 끊는다. anywhere는 쓰지 않는다 —
+     영어 단어의 최소 폭까지 줄여 "Beta" 배지가 B/et/a로 쪼개진다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* Hero 카드 등 일부 영역에만 쓰는 아주 연한 도트 패턴 */

@@ -140,17 +140,18 @@ export function ClassBriefingCard({
         {/* 오늘 수업 흐름 탐색 — 오늘 실제 수업이 2개 이상일 때만. 좁은 화면에서는 header 아래
             별도 줄이라 반 이름/시험 표시와 겹치지 않는다 (버튼 높이 40px 이상 = 터치 타깃). */}
         {cards.length > 1 ? (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2" data-class-card-nav>
+          <div className="mt-2 flex items-center justify-between gap-2" data-class-card-nav>
+            {/* 폰에서도 한 줄: 양 끝 화살표 + 가운데 순서·시간 (화살표 글자는 sm부터) */}
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="gap-1"
+              className="shrink-0 gap-1 max-sm:px-2.5"
               aria-label="이전 수업 보기"
               disabled={!previous}
               onClick={() => select(previous)}
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden /> 이전
+              <ChevronLeft className="h-4 w-4" aria-hidden /> <span className="max-sm:sr-only">이전</span>
             </Button>
             <span
               className="secondary-text flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 tabular-nums text-[#746d68]"
@@ -181,12 +182,12 @@ export function ClassBriefingCard({
               type="button"
               variant="outline"
               size="sm"
-              className="gap-1"
+              className="shrink-0 gap-1 max-sm:px-2.5"
               aria-label="다음 수업 보기"
               disabled={!next}
               onClick={() => select(next)}
             >
-              다음 <ChevronRight className="h-4 w-4" aria-hidden />
+              <span className="max-sm:sr-only">다음</span> <ChevronRight className="h-4 w-4" aria-hidden />
             </Button>
           </div>
         ) : null}

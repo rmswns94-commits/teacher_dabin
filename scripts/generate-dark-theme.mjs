@@ -156,6 +156,9 @@ walk(join(ROOT, "lib")); // 배지·일정 색 표 (student-status, school-exam-
 
 const TOKEN_RE = /(?<![\w-])((?:[a-z-]+:)*)(bg|text|border(?:-[trblxy])?|from|via|to|divide|ring|outline|decoration|accent|fill|stroke)-(\[#([0-9a-fA-F]{6})\]|white)(?:\/(\d{1,3}))?(?![\w-])/g;
 const tokens = new Map();
+// bg-[radial-gradient(circle_at_top,_#f7f1eb,_...)] 처럼 색이 박힌 임의 그라데이션 (로그인 배경 등)
+const GRADIENT_RE = /(?<![\w-])bg-\[(?:radial|linear|conic)-gradient\([^\]]*\)\](?![\w-])/g;
+const gradients = new Set();
 for (const file of files) {
   const src = readFileSync(file, "utf8");
   for (const m of src.matchAll(TOKEN_RE)) {
@@ -166,6 +169,7 @@ for (const file of files) {
       prop, hex: hex ? hex.toLowerCase() : "ffffff", alpha: alpha ? Number(alpha) : null, raw: full,
     });
   }
+  for (const m of src.matchAll(GRADIENT_RE)) gradients.add(m[0]);
 }
 
 const roleOf = (prop, hex, variants) => {
@@ -234,6 +238,25 @@ for (const t of tokens.values()) {
   rules.push(media ? `@media ${media} { ${rule} }` : rule);
 }
 rules.sort();
+
+// ── 임의 그라데이션: 색 정지점마다 바탕 칸으로 바꾼다 (rgba는 투명도 유지) ──
+// hex 정지점 그라데이션은 로그인·첫 화면의 전체 배경이라 무채색 칸은 page로 둔다 —
+// 그래야 가운데 카드(card)가 배경보다 떠 보인다 (라이트에서 흰 카드가 크림 배경 위에 뜨듯).
+const NEUTRAL_SLOTS = new Set(["card", "box", "raised", "raised2"]);
+const escAll = (cls) => cls.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`);
+for (const cls of [...gradients].sort()) {
+  const value = cls.slice("bg-[".length, -1).replace(/_/g, " ")
+    .replace(/#([0-9a-fA-F]{6})\b/g, (_, hex) => {
+      const slot = slotFor(hex.toLowerCase(), "bg", {});
+      return `var(--dk-${NEUTRAL_SLOTS.has(slot) ? "page" : slot})`;
+    })
+    .replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/g, (_, r, g, b, a) => {
+      const hex = [r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+      const v = `var(--dk-${slotFor(hex, "bg", {})})`;
+      return a === undefined || Number(a) >= 1 ? v : `color-mix(in srgb, ${v} ${Math.round(Number(a) * 100)}%, transparent)`;
+    });
+  rules.push(`.dark .${escAll(cls)} { background-image: ${value}; }`);
+}
 
 // ── 거의 흰 바탕(크림·연회색 카드) 안의 흰 상자 ─────────────────────────
 // 라이트에서는 "크림 카드 안의 흰 줄"처럼 흰색이 한 단계 떠 있는 면인데, 둘 다 card 칸이 되면

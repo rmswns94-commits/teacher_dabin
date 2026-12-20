@@ -72,11 +72,11 @@ export function ThemeModeControl() {
               onClick={() => select(value)}
               className={
                 active
-                  ? "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#c9b9e8] bg-[#eeeafb] px-2 text-sm font-semibold text-[#5d4ba5]"
-                  : "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#ece0db] bg-white px-2 text-sm font-medium text-[#564d4d] transition hover:bg-[#faf6f3]"
+                  ? "flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-center leading-tight border border-[#c9b9e8] bg-[#eeeafb] px-2 text-sm font-semibold text-[#5d4ba5]"
+                  : "flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-center leading-tight border border-[#ece0db] bg-white px-2 text-sm font-medium text-[#564d4d] transition hover:bg-[#faf6f3]"
               }
             >
-              <Icon className="h-4 w-4" aria-hidden />
+              <Icon className="h-4 w-4 shrink-0 max-sm:hidden" aria-hidden />
               {label}
               {active ? <span aria-hidden>✓</span> : null}
             </button>

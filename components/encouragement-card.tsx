@@ -85,7 +85,9 @@ export function EncouragementCard() {
         <CatDoodle variant="heart" className="absolute bottom-1 right-3 h-14 w-16" />
         <Doodle kind="sparkle" className="absolute right-36 top-4 h-4 w-4 text-[#ecd9c7]" />
 
-        <CardContent className="relative p-5">
+        {/* 폰: 고양이 장식을 글 아래 여백(pb-14)으로 보내고 글은 카드 폭을 다 쓴다 —
+            오른쪽 자리를 비워 두면 글이 180px 폭에 갇혀 "날은"처럼 한 단어만 남는 줄이 생긴다 */}
+        <CardContent className="relative p-5 max-sm:pb-14">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#7a6455]">
               <Sprout className="h-4 w-4 text-[#4b785b]" aria-hidden />
@@ -102,7 +104,7 @@ export function EncouragementCard() {
             </button>
           </div>
 
-          <div className="mt-3 flex min-h-14 items-start gap-3 pr-16">
+          <div className="mt-3 flex min-h-14 items-start gap-3 pr-16 max-sm:pr-0">
             {entry ? (
               <span
                 aria-hidden
