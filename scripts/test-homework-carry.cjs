@@ -8,6 +8,7 @@ const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const root = path.resolve(__dirname, "..");
 let db;
+let prepItems = [];
 const cache = new Map();
 function load(file) {
   file = path.resolve(root, file);
@@ -21,9 +22,9 @@ function load(file) {
     if (id === "@/components/todo-create-dialog") return { TodoCreateDialog: () => null };
     if (id === "@/components/todo-delete-button") return { TodoDeleteButton: () => null };
     if (id === "@/app/groups/actions") return { togglePreparationItemAction: async () => {} };
-    if (id === "@/app/daily-logs/actions") return { toggleHomeworkCompletionAction: async () => {} };
-    if (id === "@/lib/supabase/queries/groups") return { getCurrentUserGroups: async () => [{ id: "group", name: "A", archived: false, preparation_items: [] }] };
+    if (id === "@/lib/supabase/queries/groups") return { getCurrentUserGroups: async () => [{ id: "group", name: "A", archived: false, preparation_items: prepItems }] };
     if (id === "@/lib/supabase/queries/schedules") return { getCurrentUserSchedulesWithGroup: async () => [] };
+    if (id === "@/lib/red-dates") return { getRedDatesInRange: async () => [] };
     if (id === "@/lib/supabase/server") return { createServerSupabaseClient: async () => db, getServerUser: async () => ({ id: "owner" }) };
     if (id === "@/components/daily-log-delete-button") return { DailyLogDeleteButton: () => null };
     if (id === "next/link") return ({ children, ...props }) => React.createElement("a", props, children);
@@ -41,7 +42,7 @@ function load(file) {
 const { shouldShowHomeworkOnSelectedDate: show, homeworkTodayFilter } = load("lib/homework-visibility");
 const { getDueHomeworkForCurrentUser: queryHomework, toggleHomeworkCompletion } = load("lib/supabase/queries/daily-logs");
 const TodayPage = load("app/todos/page").default;
-const { todayDateString } = load("lib/dates");
+const { todayDateString, formatKoreanDate } = load("lib/dates");
 const { addDaysStr } = load("lib/calendar");
 let checks = 0;
 function check(name, run) { run(); checks++; console.log(`PASS ${name}`); }
@@ -93,7 +94,7 @@ async function main() {
     assert.ok(filter.includes("completed_at.gte.2026-09-30T00:00:00+09:00"));
     assert.ok(filter.includes("completed_at.lt.2026-10-01T00:00:00+09:00"));
   });
-  const today = todayDateString(), overdue = addDaysStr(today, -2), yesterday = addDaysStr(today, -1);
+  const today = todayDateString(), overdue = addDaysStr(today, -2);
   const rows = Array.from({ length: 30 }, (_, i) => ({ id: `hw-${i}`, user_id: "owner", daily_log_id: "log", due_date: overdue,
     content: `내용${i}끝\n둘째 줄`, textbook: i % 2 ? null : "Grammar", school: i % 2 ? "한울중" : null,
     assigned_student_id: i % 2 ? "student" : null, assigned_student: i % 2 ? { id: "student", name: "김민지" } : null,
@@ -117,22 +118,37 @@ async function main() {
     assert.deepEqual(write.filters, [["id", "hw-0"], ["user_id", "owner"]]);
     assert.ok(db.calls.every(c => c.table === "daily_log_homework_assignments"));
   });
-  const html = renderToStaticMarkup(await TodayPage({ searchParams: Promise.resolve({ date: today }) }));
-  check("real page retains checked overdue row, saved context, due label and separate count", () => {
-    assert.ok(html.includes("내용0끝")); assert.ok(html.includes("aria-pressed=\"true\""));
-    assert.ok(html.includes("마감")); assert.ok(html.includes("김민지")); assert.ok(html.includes("한울중"));
-  });
   await toggleHomeworkCompletion("hw-0");
   check("restore clears completed_at without changing due date", () => {
     assert.equal(rows[0].completed, false); assert.equal(rows[0].completed_at, null); assert.equal(rows[0].due_date, dueBefore);
   });
-  rows[0].completed = true; rows[0].completed_at = `${yesterday}T00:00:00+09:00`;
+  // 오늘 할 일 화면은 숙제를 다루지 않는다 — 숙제 조회 없이 할 일만 나열하고,
+  // legacy 숙제 연동 Todo(source=daily_log_homework)도 이 화면에서는 숨긴다.
+  prepItems = [
+    { id: "task-1", text: "해야할일T", completed: false, dueDate: today, source: "daily_log_task", sourceDailyLogId: "log" },
+    { id: "nlp-1", text: "다음계획P", completed: false, dueDate: overdue, source: "daily_log_next_plan", sourceDailyLogId: "log" },
+    { id: "hw-log", text: "레거시숙제L", completed: false, dueDate: today, source: "daily_log_homework", sourceDailyLogId: "log" },
+    { id: "hw-old", text: "지난숙제O", completed: false, dueDate: overdue, source: "daily_log_homework", sourceDailyLogId: "log" },
+  ];
+  const callsBefore = db.calls.length;
   const current = renderToStaticMarkup(await TodayPage({ searchParams: Promise.resolve({ date: today }) }));
   const historical = renderToStaticMarkup(await TodayPage({ searchParams: Promise.resolve({ date: overdue }) }));
-  const otherPast = renderToStaticMarkup(await TodayPage({ searchParams: Promise.resolve({ date: yesterday }) }));
-  check("real page hides previous completion today but preserves original due history only", () => {
-    assert.ok(!current.includes("내용0끝")); assert.ok(historical.includes("내용0끝")); assert.ok(!otherPast.includes("내용1끝"));
-    assert.ok(!db.calls.at(-1).or.includes("completed_at.gte"));
+  check("todo page lists plans and tasks only, without homework rows or homework queries", () => {
+    assert.equal(db.calls.length, callsBefore);
+    for (const html of [current, historical]) {
+      assert.ok(!html.includes("내용0끝")); assert.ok(!html.includes("김민지"));
+      assert.ok(!html.includes("레거시숙제L")); assert.ok(!html.includes("지난숙제O"));
+      assert.ok(!html.includes("숙제"));
+    }
+    assert.ok(current.includes("해야할일T")); assert.ok(current.includes("다음계획P"));
+    assert.ok(historical.includes("다음계획P")); assert.ok(!historical.includes("해야할일T"));
+  });
+  check("calendar markers count todos only", () => {
+    // 오늘 칸: 해야 할 일 1개 (같은 날 legacy 숙제 Todo는 세지 않는다)
+    assert.ok(current.includes(`aria-label="${formatKoreanDate(today, true)} 할 일 1개"`));
+    const counts = [...current.matchAll(/aria-label="[^"]* 할 일 (\d+)개"/g)].map((m) => Number(m[1]));
+    assert.ok(counts.length >= 28 && Math.max(...counts) === 1);
+    assert.ok(current.includes("남은 할 일 2개"));
   });
   console.log(`${checks} homework carry-forward checks passed`);
 }

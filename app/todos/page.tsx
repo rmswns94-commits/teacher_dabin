@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, ListChecks, NotebookTabs } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { ExpandableList } from "@/components/expandable-list";
 import { PageHeader } from "@/components/page-header";
 import { TodayRefresher } from "@/components/today-refresher";
-import { HomeworkCompletionButton } from "@/components/homework-completion-button";
 import { TodoCreateDialog } from "@/components/todo-create-dialog";
 import { TodoDeleteButton } from "@/components/todo-delete-button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,16 +17,12 @@ import {
   monthRange,
   parseMonthParam,
 } from "@/lib/calendar";
-import { formatKoreanDate, formatShortMonthDay, todayDateString } from "@/lib/dates";
-import { shouldShowHomeworkOnSelectedDate } from "@/lib/homework-visibility";
+import { formatKoreanDate, todayDateString } from "@/lib/dates";
 import { groupIconOf } from "@/lib/group-icons";
 import { activePreparationItems, isCompletedToday } from "@/lib/preparation";
 import { getRedDatesInRange } from "@/lib/red-dates";
 import { formatTextbookLinked, linkedContextLabel } from "@/lib/textbooks";
 import { formatTimeRange } from "@/lib/schedule";
-import { formatHomeworkDisplay, homeworkAudienceLabel } from "@/lib/homework-assignments";
-import { toggleHomeworkCompletionAction } from "@/app/daily-logs/actions";
-import { getDueHomeworkForCurrentUser, type DueHomeworkItem } from "@/lib/supabase/queries/daily-logs";
 import { getCurrentUserGroups } from "@/lib/supabase/queries/groups";
 import { getCurrentUserSchedulesWithGroup } from "@/lib/supabase/queries/schedules";
 import type { PreparationItem } from "@/lib/supabase/types";
@@ -40,6 +35,13 @@ import { cn } from "@/lib/utils";
 // - 다른 날짜 선택: 그 날짜에 due_date가 지정된 Todo의 historical/미리보기 (완료 포함).
 // - 캘린더 marker/상세 모두 이미 fetch한 preparation_items를 JS에서 접는다 (추가 쿼리 0, N+1 없음).
 // - 날짜는 항상 Todo.due_date 기준 (created_at/completed_at 아님), URL ?month&date로 상태 유지.
+// - 숙제는 이 화면에 두지 않는다 — 구조화 숙제(daily_log_homework_assignments)는 조회하지 않고,
+//   legacy 숙제 연동 Todo(source=daily_log_homework)도 여기서만 숨긴다 (데이터·다른 화면은 그대로).
+
+// 이 화면이 다루는 할 일 — 해야 할 일/다음 수업 계획/직접 등록 (숙제 연동 항목 제외)
+function todoItemsOf(items: PreparationItem[] | null | undefined) {
+  return activePreparationItems(items).filter((item) => item.source !== "daily_log_homework");
+}
 
 // 스프링 노트 달력 디자인 (시험 대비 플래너와 동일 계열): 일요일 시작 SUN~SAT, 주말 웜 레드
 const WEEKDAY_HEADERS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -67,11 +69,9 @@ type TodayTodoItem = {
 function sourceLabelOf(item: PreparationItem) {
   return item.source === "daily_log_next_plan"
     ? "다음 수업 계획"
-    : item.source === "daily_log_homework"
-      ? "숙제"
-      : item.source === "daily_log_task"
-        ? "해야 할 일"
-        : "직접 등록";
+    : item.source === "daily_log_task"
+      ? "해야 할 일"
+      : "직접 등록";
 }
 
 // 공용 Todo row — 오늘/과거/미래 상세가 같은 markup을 쓴다 (완료=체크+취소선, 전체 multiline)
@@ -136,73 +136,6 @@ function TodoItemRow({
   );
 }
 
-// 숙제 완료는 원본 숙제 액션만 사용한다. 이월해도 원래 마감일/ID는 그대로다.
-function HomeworkItemRow({ homework, today }: { homework: DueHomeworkItem; today?: string }) {
-  const checked = homework.completed;
-  const label = formatHomeworkDisplay({
-    audienceLabel: homeworkAudienceLabel(homework.assignedStudentName),
-    contextLabel: linkedContextLabel(homework),
-    content: homework.content,
-  });
-
-  return (
-    <div className="flex items-center gap-1">
-      {/* 완료 toggle은 숙제 row 자체(completed)를 바꾼다 — Todo 액션과 다른 경로.
-          완료해도 목록에서 사라지지 않고 그 자리에 취소선으로 남는다 (잘못 눌러도 바로 원복). */}
-      <form
-        action={toggleHomeworkCompletionAction.bind(null, homework.id)}
-        className="min-w-0 flex-1"
-      >
-        <HomeworkCompletionButton
-          checked={checked}
-          className={cn(
-            "flex min-h-11 w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left transition",
-            checked ? "hover:bg-[#f4f9f6]" : "hover:bg-[#fdf6ec]",
-          )}
-        >
-          {checked ? (
-            <span
-              aria-hidden
-              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#8fc7ab]"
-            >
-              <Check className="h-3 w-3 text-white" strokeWidth={3} />
-            </span>
-          ) : (
-            <span
-              aria-hidden
-              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#e8c9b0] bg-white"
-            >
-              <Check className="h-3 w-3 text-transparent" strokeWidth={3} />
-            </span>
-          )}
-          <span className={cn("min-w-0 flex-1", checked && "opacity-75")}>
-            <span
-              className={cn(
-                "body-text block whitespace-pre-wrap break-words",
-                checked ? "text-[#8a7b77] [text-decoration:line-through]" : "text-[#2d2928]",
-              )}
-            >
-              {label}
-            </span>
-            <span className={cn("secondary-text mt-0.5 block", checked ? "text-[#b0a39f]" : "text-[#a5854a]")}>
-              숙제{checked ? " · 완료" : ""}
-              {today && homework.dueDate < today ? ` · ${formatShortMonthDay(homework.dueDate)} 마감` : ""}
-            </span>
-          </span>
-        </HomeworkCompletionButton>
-      </form>
-      {/* 숙제 삭제는 수업 일지 편집에서 — 여기서는 원본 일지로 가는 링크만 둔다 */}
-      <Link
-        href={`/daily-logs/${homework.dailyLogId}`}
-        aria-label={`${label} 수업 일지 열기`}
-        className="flex h-11 w-9 shrink-0 items-center justify-center rounded-xl text-[#c3b09a] transition hover:bg-[#fdf6ec] hover:text-[#94702f]"
-      >
-        <NotebookTabs className="h-4 w-4" aria-hidden />
-      </Link>
-    </div>
-  );
-}
-
 export default async function TodayTodosPage({
   searchParams,
 }: {
@@ -216,54 +149,16 @@ export default async function TodayTodosPage({
   const range = monthRange(month);
   const isTodaySelected = selectedDate === today;
 
-  // 그룹(준비 항목/아이콘)+시간표+숙제 — 3쿼리 batch, 항목/날짜별 반복 쿼리 없음.
-  // 숙제는 이 페이지에서만 조회한다 — Dashboard의 Todo 카드 source는 건드리지 않는다.
-  const [groups, schedules, dueHomework, redDates] = await Promise.all([
+  // 그룹(준비 항목/아이콘)+시간표+휴일 — 한 번에 batch, 항목/날짜별 반복 쿼리 없음.
+  const [groups, schedules, redDates] = await Promise.all([
     getCurrentUserGroups(),
     getCurrentUserSchedulesWithGroup(),
-    // 달력에 보이는 달 + 오늘/선택 날짜(다른 달일 수 있음)를 한 번에
-    getDueHomeworkForCurrentUser({
-      rangeStart: range.start,
-      rangeEnd: range.end,
-      extraDates: [today, selectedDate],
-      carryForwardToday: isTodaySelected ? today : undefined,
-    }),
     // 공휴일/학원 휴강일 — 보이는 달 전체를 한 번에 (날짜 칸마다 조회하지 않는다)
     getRedDatesInRange(range.start, range.end),
   ]);
-  // 날짜 숫자 색만 바꾸는 용도다 — 할 일/숙제 데이터는 이 목록의 영향을 받지 않는다
+  // 날짜 숫자 색만 바꾸는 용도다 — 할 일 데이터는 이 목록의 영향을 받지 않는다
   const redDateSet = new Set(redDates);
   const activeGroups = groups.filter((group) => !group.archived);
-  const activeGroupIds = new Set(activeGroups.map((group) => group.id));
-  // (날짜, 그룹)별 숙제 — 보관된 그룹의 숙제는 Todo와 같은 기준으로 제외한다.
-  // 저장된 sort_order 순서를 그대로 유지한다 (학생 이름으로 재정렬하지 않는다).
-  const homeworkByDateGroup = new Map<string, DueHomeworkItem[]>();
-  const todayHomeworkByGroup = new Map<string, DueHomeworkItem[]>();
-  const homeworkCountByDate = new Map<string, { total: number; done: number }>();
-  for (const homework of dueHomework) {
-    if (!homework.groupId || !activeGroupIds.has(homework.groupId)) {
-      continue;
-    }
-    if (shouldShowHomeworkOnSelectedDate(homework, today, today)) {
-      const items = todayHomeworkByGroup.get(homework.groupId) ?? [];
-      items.push(homework);
-      todayHomeworkByGroup.set(homework.groupId, items);
-    }
-    const key = `${homework.dueDate}|${homework.groupId}`;
-    homeworkByDateGroup.set(key, [...(homeworkByDateGroup.get(key) ?? []), homework]);
-    // 완료해도 그 날짜에 있던 숙제이므로 total에서 빠지지 않는다
-    const count = homeworkCountByDate.get(homework.dueDate) ?? { total: 0, done: 0 };
-    count.total += 1;
-    if (homework.completed) {
-      count.done += 1;
-    }
-    homeworkCountByDate.set(homework.dueDate, count);
-  }
-  const homeworkOf = (date: string, groupId: string) => homeworkByDateGroup.get(`${date}|${groupId}`) ?? [];
-  for (const items of todayHomeworkByGroup.values()) {
-    // 완료해도 같은 위치 유지: 접힌 목록에서 체크 직후 항목이 사라지지 않게 한다.
-    items.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.sortOrder - b.sortOrder);
-  }
 
   // 요일별 그룹 수업 시간 (표시/정렬용) — 오늘·선택 날짜에서 공유
   const timeByGroupForDow = (dow: number) => {
@@ -283,16 +178,9 @@ export default async function TodayTodosPage({
 
   // ── 캘린더 marker: 표시 월의 due_date별 Todo 수 (완료 포함 — 그 날짜에 있었던 기록 유지,
   //    dismissed 삭제 항목 제외). 이미 받은 preparation_items를 접을 뿐 추가 쿼리 없음 ──
-  // 숙제도 원래 due_date에만 센다 (이월 날짜에 복제하지 않고, 완료해도 total 유지).
   const markerByDate = new Map<string, { total: number; done: number }>();
-  for (const [date, count] of homeworkCountByDate) {
-    if (date < range.start || date > range.end) {
-      continue;
-    }
-    markerByDate.set(date, { total: count.total, done: count.done });
-  }
   for (const group of activeGroups) {
-    for (const item of activePreparationItems(group.preparation_items)) {
+    for (const item of todoItemsOf(group.preparation_items)) {
       if (!item.dueDate || item.dueDate < range.start || item.dueDate > range.end) {
         continue;
       }
@@ -310,7 +198,7 @@ export default async function TodayTodosPage({
   const todayTimeByGroup = timeByGroupForDow(dayOfWeekOf(today));
   const sections = activeGroups
     .map((group) => {
-      const visible = activePreparationItems(group.preparation_items);
+      const visible = todoItemsOf(group.preparation_items);
       const items: TodayTodoItem[] = visible
         .filter(
           (item) => !item.completed && (!item.dueDate || item.dueDate <= today),
@@ -328,15 +216,10 @@ export default async function TodayTodosPage({
       // 오늘(KST) 완료한 항목은 당일 동안 취소선으로 유지 — 다시 눌러 즉시 원복 가능.
       // legacy(completed=true, completedAt 없음)는 완료 이력으로 취급해 표시하지 않는다.
       const doneToday = visible.filter((item) => isCompletedToday(item, today));
-      // 미완료는 원래 마감일 순으로 이월, 오늘 완료한 숙제는 당일 유지.
-      const homework = todayHomeworkByGroup.get(group.id) ?? [];
 
-      return { group, items, doneToday, homework, time: todayTimeByGroup.get(group.id) ?? null };
+      return { group, items, doneToday, time: todayTimeByGroup.get(group.id) ?? null };
     })
-    .filter(
-      (section) =>
-        section.items.length > 0 || section.doneToday.length > 0 || section.homework.length > 0,
-    )
+    .filter((section) => section.items.length > 0 || section.doneToday.length > 0)
     .sort((a, b) => {
       // 오늘 수업 있는 그룹(시작 시간순) → 나머지(가나다순)
       const timeA = a.time?.start ?? "99:99";
@@ -357,26 +240,18 @@ export default async function TodayTodosPage({
     ? []
     : activeGroups
         .map((group) => {
-          const items = activePreparationItems(group.preparation_items).filter(
+          const items = todoItemsOf(group.preparation_items).filter(
             (item) => item.dueDate === selectedDate,
           );
-          const homework = homeworkOf(selectedDate, group.id);
-          return { group, items, homework, time: selectedTimeByGroup.get(group.id) ?? null };
+          return { group, items, time: selectedTimeByGroup.get(group.id) ?? null };
         })
-        .filter((section) => section.items.length > 0 || section.homework.length > 0)
+        .filter((section) => section.items.length > 0)
         .sort((a, b) => {
           const timeA = a.time?.start ?? "99:99";
           const timeB = b.time?.start ?? "99:99";
           return timeA.localeCompare(timeB) || a.group.name.localeCompare(b.group.name, "ko");
         });
   const dateTotal = dateSections.reduce((sum, section) => sum + section.items.length, 0);
-  // 숙제 개수는 "할 일 N개"와 섞지 않고 따로 센다 (기존 카운트의 의미를 바꾸지 않는다)
-  const dateHomeworkTotal = dateSections.reduce((sum, section) => sum + section.homework.length, 0);
-  const todayHomeworkTotal = sections.reduce((sum, section) => sum + section.homework.length, 0);
-  const todayHomeworkDone = sections.reduce(
-    (sum, section) => sum + section.homework.filter((hw) => hw.completed).length,
-    0,
-  );
 
   const dateHref = (date: string) => `/todos?month=${date.slice(0, 7)}&date=${date}`;
   // month만 이동하면 선택은 해제되고 아래는 오늘 상세로 복귀 (임의 날짜 자동 open 없음)
@@ -545,14 +420,12 @@ export default async function TodayTodosPage({
           <h2 className="card-title mb-3 text-[#2b2323]">
             {isTodaySelected
               ? `오늘 할 일 · ${formatKoreanDate(today, true)}`
-              : `${formatKoreanDate(selectedDate, true)} · 할 일 ${dateTotal}개${
-                  dateHomeworkTotal > 0 ? ` · 숙제 ${dateHomeworkTotal}개` : ""
-                }`}
+              : `${formatKoreanDate(selectedDate, true)} · 할 일 ${dateTotal}개`}
           </h2>
 
           {isTodaySelected ? (
             <>
-              {totalCount > 0 || doneTodayCount > 0 || todayHomeworkTotal > 0 ? (
+              {totalCount > 0 || doneTodayCount > 0 ? (
                 <div className="secondary-text mb-4 flex flex-wrap items-center gap-2 text-[#655d5d]">
                   <span className="rounded-full bg-[#efe8fb] px-2.5 py-1 text-xs font-medium tabular-nums text-[#5d4ba5]">
                     남은 할 일 {totalCount}개
@@ -567,13 +440,6 @@ export default async function TodayTodosPage({
                       오늘 완료 {doneTodayCount}개
                     </span>
                   ) : null}
-                  {/* 숙제는 자체 완료 상태가 있어 "완료/전체"로 보여준다.
-                      위의 "할 일" 칩들은 기존 Todo 기준 그대로 (의미를 섞지 않는다). */}
-                  {todayHomeworkTotal > 0 ? (
-                    <span className="rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs font-medium tabular-nums text-[#94702f]">
-                      숙제 {todayHomeworkDone}/{todayHomeworkTotal}
-                    </span>
-                  ) : null}
                 </div>
               ) : null}
 
@@ -585,7 +451,7 @@ export default async function TodayTodosPage({
                 </Card>
               ) : (
                 <div className="space-y-4">
-                  {sections.map(({ group, items, doneToday, homework, time }) => (
+                  {sections.map(({ group, items, doneToday, time }) => (
                     <Card key={group.id}>
                       <CardContent className="p-4">
                         {groupHeader(group, time, "오늘 수업")}
@@ -617,10 +483,6 @@ export default async function TodayTodosPage({
                               metaClass="text-[#b0a39f]"
                             />
                           ))}
-                          {/* 오늘이 완료일인 숙제 — Todo와 같은 목록에 두되 key는 source로 구분 */}
-                          {homework.map((hw) => (
-                            <HomeworkItemRow key={`homework:${hw.id}`} homework={hw} today={today} />
-                          ))}
                         </ExpandableList>
                       </CardContent>
                     </Card>
@@ -631,13 +493,13 @@ export default async function TodayTodosPage({
           ) : dateSections.length === 0 ? (
             <Card>
               <CardContent className="body-text p-6 text-[#655d5d]">
-                이날 예정된 할 일과 숙제가 없어요.
+                이날 예정된 할 일이 없어요.
               </CardContent>
             </Card>
           ) : (
             // historical/미래 미리보기: 그 날짜로 예정했던 Todo (완료 포함 — carry-over 재구성 없음)
             <div className="space-y-4">
-              {dateSections.map(({ group, items, homework, time }) => (
+              {dateSections.map(({ group, items, time }) => (
                 <Card key={group.id}>
                   <CardContent className="p-4">
                     {groupHeader(group, time, "이날 수업")}
@@ -651,10 +513,6 @@ export default async function TodayTodosPage({
                           meta={`${sourceLabelOf(item)}${item.completed ? " · 완료" : ""}`}
                           metaClass={item.completed ? "text-[#b0a39f]" : "text-[#a79996]"}
                         />
-                      ))}
-                      {/* 이 날짜가 완료일인 숙제 (과거·미래 모두 그 날짜 기준으로 그대로) */}
-                      {homework.map((hw) => (
-                        <HomeworkItemRow key={`homework:${hw.id}`} homework={hw} />
                       ))}
                     </ExpandableList>
                   </CardContent>
