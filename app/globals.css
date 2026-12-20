@@ -27,24 +27,25 @@
   --diary-border: #eadfd8;
 }
 
-/* 다크 모드 — 따뜻한 charcoal 기반 (순검정 금지), 라벤더 accent 유지.
+/* 다크 모드 — 보라 기가 살짝 도는 차분한 charcoal (순검정 금지), 강조는 보라.
    html.dark 클래스로 전환 (설정 > 화면 설정 — light/dark/system, 저장은 localStorage).
-   개별 컴포넌트 색은 theme-dark.generated.css의 hex별 오버라이드가 담당한다. */
+   색은 전부 theme-dark.generated.css의 팔레트(--dk-*)에서 온다: 화면 코드의 hex마다
+   역할(바탕/글씨/선)과 색 계열을 보고 팔레트 칸 하나에 대응시킨다 (scripts/generate-dark-theme.mjs). */
 .dark {
   color-scheme: dark;
-  --background: #1d1a1d;
-  --foreground: #d9d5d3;
-  --diary-lavender: #201a34;
-  --diary-lavender-strong: #8b7ae6;
-  --diary-lilac: #291f40;
-  --diary-cream: #312718;
-  --diary-peach: #38251b;
-  --diary-pink: #362127;
-  --diary-mint: #21332a;
-  --diary-warm-gray: #2a2623;
-  --diary-ink: #c8c5c4;
-  --diary-muted: #b4b2b1;
-  --diary-border: #382f29;
+  --background: var(--dk-page);
+  --foreground: var(--dk-text1);
+  --diary-lavender: var(--dk-purple-tint1);
+  --diary-lavender-strong: var(--dk-purple-lineStrong);
+  --diary-lilac: var(--dk-purple-tint2);
+  --diary-cream: var(--dk-amber-tint1);
+  --diary-peach: var(--dk-amber-tint2);
+  --diary-pink: var(--dk-pink-tint1);
+  --diary-mint: var(--dk-green-tint1);
+  --diary-warm-gray: var(--dk-box);
+  --diary-ink: var(--dk-text1);
+  --diary-muted: var(--dk-text3);
+  --diary-border: var(--dk-line2);
 }
 
 .dark body {
