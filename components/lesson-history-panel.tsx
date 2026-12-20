@@ -81,6 +81,30 @@ export function useHistoryImport() {
   return useContext(HistoryImportContext);
 }
 
+// 좁은 화면(xl 미만) drawer 열기 — 워크스페이스가 넣어 주고, 제목 줄의 버튼이 꺼내 쓴다
+const HistoryDrawerContext = createContext<(() => void) | null>(null);
+
+// [이전 수업 기록] 버튼 — 페이지 제목 줄(PageHeader action)에 둔다. 예전엔 제목 아래에
+// 이 버튼 하나만 있는 줄이 따로 있어 작성 화면 세로 공간을 차지했다.
+// xl 이상은 패널이 늘 옆에 떠 있어 숨긴다. 워크스페이스 밖에서는 그리지 않는다.
+export function LessonHistoryToggle() {
+  const openDrawer = useContext(HistoryDrawerContext);
+  if (!openDrawer) {
+    return null;
+  }
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      className="min-h-[42px] shrink-0 gap-1.5 xl:hidden"
+      aria-label="이전 수업 기록 열기"
+      onClick={openDrawer}
+    >
+      <History className="h-3.5 w-3.5" /> 이전 수업 기록
+    </Button>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 type ScheduleSlot = { day_of_week: number; start_time: string; end_time: string };
@@ -311,6 +335,7 @@ export function LessonHistoryWorkspace({
   }, []);
 
   const importContext = useMemo(() => ({ register, requestImport }), [register, requestImport]);
+  const openDrawer = useCallback(() => setOpen(true), []);
 
   const selected = rows.find((row) => row.id === selectedId) ?? null;
   const detailView = selected ? historyDetailView(selected) : null;
@@ -992,20 +1017,11 @@ export function LessonHistoryWorkspace({
 
   return (
     <HistoryImportContext.Provider value={importContext}>
+      <HistoryDrawerContext.Provider value={openDrawer}>
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
         <div className="min-w-0">
+          {/* [이전 수업 기록] 열기 버튼은 lead 안 제목 줄(LessonHistoryToggle)에 있다 */}
           {lead}
-          <div className="mb-3 flex justify-end xl:hidden">
-            <Button
-              type="button"
-              variant="secondary"
-              className="min-h-[42px] gap-1.5"
-              aria-label="이전 수업 기록 열기"
-              onClick={() => setOpen(true)}
-            >
-              <History className="h-3.5 w-3.5" /> 이전 수업 기록
-            </Button>
-          </div>
           {children}
         </div>
 
@@ -1047,6 +1063,7 @@ export function LessonHistoryWorkspace({
           action?.();
         }}
       />
+      </HistoryDrawerContext.Provider>
     </HistoryImportContext.Provider>
   );
 }

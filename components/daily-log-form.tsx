@@ -17,6 +17,7 @@ import {
   History,
   CalendarCheck,
   CalendarDays,
+  Check,
   CheckCheck,
   ChevronDown,
   ChevronUp,
@@ -34,6 +35,7 @@ import {
   Share2,
   Sparkles,
   Trash2,
+  Users,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -607,7 +609,7 @@ function AssessmentScoreInput({
   const clean = meta.decimalResults ? decimalInputText : digitsOnly;
   return (
     <div role="group" aria-label={`${studentName} ${name}`} data-assessment-input={assessment.id} className="min-w-0">
-      {label ? <div className="mb-1 text-xs font-medium text-[#8a7b77]">{label}</div> : null}
+      {label ? <div className="mb-1 text-xs font-medium text-[#7b746f]">{label}</div> : null}
       <div className="flex flex-wrap items-center gap-2">
         {meta.scoringModes ? <span className="text-sm text-[#564d4d]">{scale.valueLabel}</span> : null}
         <input
@@ -629,7 +631,7 @@ function AssessmentScoreInput({
           aria-label={`${studentName} ${name} ${scale.valueLabel}`}
           aria-invalid={Boolean(issue) || undefined}
         />
-        <span className="text-sm tabular-nums text-[#8a7b77]">
+        <span className="text-sm tabular-nums text-[#7b746f]">
           / {total || "?"}
           {percent !== null ? ` · ${percent}%` : ""}
         </span>
@@ -679,7 +681,7 @@ function AssessmentScoreInput({
           </span>
         </div>
       ) : streak && streak.streak > 0 ? (
-        <p className="mt-1 text-xs text-[#8a7b77]" data-vocab-streak-count={streak.streak}>
+        <p className="mt-1 text-xs text-[#7b746f]" data-vocab-streak-count={streak.streak}>
           연속 만점 {streak.streak}회
         </p>
       ) : null}
@@ -853,26 +855,36 @@ function SegmentedToggle({
   activeClass: string;
   wideLabel?: boolean;
 }) {
+  // 라벨과 버튼을 테두리 한 칸으로 묶는다 — 여러 항목이 한 줄에 이어져도 어느 버튼이
+  // 어느 항목인지 헷갈리지 않게. 고른 버튼은 진한 테두리·굵은 글씨·✓로 한눈에 보인다.
   return (
-    <div className="flex items-center gap-2" role="group" aria-label={label}>
-      <span className={cn("form-label shrink-0 font-semibold text-[#7c6d69]", !wideLabel && "w-8")}>{label}</span>
+    <div
+      className="flex items-center gap-2 rounded-xl border border-[#e9e3f3] bg-white py-1 pl-2.5 pr-1"
+      role="group"
+      aria-label={label}
+    >
+      <span className={cn("form-label shrink-0 font-semibold text-[#4d3a3a]", !wideLabel && "w-8")}>{label}</span>
       <div className="flex gap-1">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={value === option.value}
-            onClick={() => onChange(value === option.value ? "" : option.value)}
-            className={cn(
-              "min-h-[38px] rounded-xl border px-2.5 py-1.5 text-sm font-medium transition",
-              value === option.value
-                ? activeClass
-                : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
+        {options.map((option) => {
+          const selected = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(selected ? "" : option.value)}
+              className={cn(
+                "flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 py-1.5 text-sm transition",
+                selected
+                  ? cn("font-semibold", activeClass)
+                  : "border-transparent font-medium text-[#6b6b74] hover:bg-[#f6f3fa]",
+              )}
+            >
+              {selected ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden /> : null}
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -928,7 +940,7 @@ function VocabMistakeChips({
 
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`${studentName} 틀린 단어`}>
-      <span className="form-label w-8 shrink-0 font-semibold text-[#7c6d69]">오답</span>
+      <span className="form-label w-8 shrink-0 font-semibold text-[#4d3a3a]">오답</span>
       {words.map((word) => (
         <span
           key={word}
@@ -959,15 +971,16 @@ function VocabMistakeChips({
           }
         }}
         maxLength={200}
-        placeholder="틀린 단어 (쉼표로 여러 개)"
-        className="w-44 min-w-0 rounded-xl border border-[#ece0db] bg-white px-2.5 py-1.5 text-base outline-none focus:border-[#c9b9e8]"
+        placeholder="틀린 단어 (쉼표로 구분)"
+        // 남은 폭을 채운다 — 예전 고정 폭(w-44)에선 안내문이 "(쉼표로 여러"에서 잘렸다
+        className="min-w-0 flex-1 basis-40 rounded-xl border border-[#ece0db] bg-white px-2.5 py-1.5 text-base outline-none focus:border-[#c9b9e8] sm:max-w-xs"
         aria-label={`${studentName} 틀린 단어 입력`}
       />
       <button
         type="button"
         onClick={add}
         disabled={!draft.trim()}
-        className="min-h-[38px] rounded-xl border border-[#ece0db] bg-white px-2.5 py-1.5 text-sm font-medium text-[#7c6d69] transition hover:bg-[#faf6f3] disabled:opacity-40"
+        className="min-h-[38px] rounded-xl border border-[#ece0db] bg-white px-2.5 py-1.5 text-sm font-medium text-[#6b6b74] transition hover:bg-[#faf6f3] disabled:opacity-60"
       >
         추가
       </button>
@@ -996,7 +1009,7 @@ function SaveActions({
         variant="secondary"
         disabled={isPending}
         onClick={onDraft}
-        className="min-h-[44px]"
+        className="min-h-[44px] shrink-0"
       >
         {isPending ? "저장 중..." : "임시 저장"}
       </Button>
@@ -1005,7 +1018,8 @@ function SaveActions({
         type="button"
         disabled={isPending}
         onClick={onFinal}
-        className="min-h-[44px] gap-2"
+        // 폰에서는 남은 폭을 채워 가장 누르기 쉬운 버튼이 되게 한다
+        className="min-h-[44px] flex-1 gap-2 sm:flex-none"
       >
         <CheckCheck className="h-4 w-4" />
         수업 기록 완료
@@ -2343,7 +2357,7 @@ export function DailyLogForm({
     <>
       {scopeLabelParts(token)}
       {parseScopeToken(token).grade === null && memberScopeTokens.length > 0 ? (
-        <span className="caption-text shrink-0 font-normal text-[#a79996]">· 학년 미지정</span>
+        <span className="caption-text shrink-0 font-normal text-[#7b746f]">· 학년 미지정</span>
       ) : null}
     </>
   );
@@ -2358,7 +2372,7 @@ export function DailyLogForm({
           <span aria-hidden>🏫</span>
           {scopeFieldLabel(name)}
           {preservedOnly ? (
-            <span className="caption-text shrink-0 font-normal text-[#a79996]">
+            <span className="caption-text shrink-0 font-normal text-[#7b746f]">
               · 기존 작성 계획 — 저장 시 그대로 보존돼요
             </span>
           ) : null}
@@ -2449,10 +2463,10 @@ export function DailyLogForm({
           <span aria-hidden>🏫</span>
           {scopeFieldLabel(name)}
           {isActiveTarget && count > 0 ? (
-            <span className="caption-text shrink-0 font-normal text-[#a79996]">· {count}명</span>
+            <span className="caption-text shrink-0 font-normal text-[#7b746f]">· {count}명</span>
           ) : null}
           {preservedOnly ? (
-            <span className="caption-text shrink-0 font-normal text-[#a79996]">
+            <span className="caption-text shrink-0 font-normal text-[#7b746f]">
               · 기존 작성 진도 — 저장 시 그대로 보존돼요
             </span>
           ) : null}
@@ -2730,7 +2744,7 @@ export function DailyLogForm({
               type="button"
               onClick={() => setAssignments((prev) => prev.filter((it) => it.key !== item.key))}
               aria-label={`숙제 ${index + 1} 삭제`}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#b5a29e] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
@@ -2917,7 +2931,7 @@ export function DailyLogForm({
               type="button"
               onClick={() => setTasks((prev) => prev.filter((it) => it.key !== task.key))}
               aria-label={`할 일 ${index + 1} 삭제`}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#b5a29e] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
@@ -3393,34 +3407,8 @@ export function DailyLogForm({
       {/* 빠른 이동 — sticky nav: 섹션 줄 + 학생 이름 줄 (같은 페이지 내부 scroll만, 폼 state 무접촉) */}
       <DailyLogSectionNav sections={DAILY_LOG_NAV_SECTIONS} students={navStudents} />
 
-      {/* 상단 저장 액션 — 하단과 완전히 동일한 handler/pending 공유 (긴 폼에서
-          아래까지 내려가지 않아도 저장 가능). 자동 임시저장 상태도 같은 줄에 표시 */}
-      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-        {autosave.status !== "idle" ? (
-          <span className="text-sm">
-            {autosave.status === "saving" ? (
-              <span className="flex items-center gap-1 text-[#a79996]">
-                <Cloud className="h-3 w-3" aria-hidden /> 저장 중...
-              </span>
-            ) : autosave.status === "saved" ? (
-              <span className="flex items-center gap-1 text-[#7ba58f]">
-                <Cloud className="h-3 w-3" aria-hidden /> 임시저장됨 · {autosave.savedAtLabel}
-              </span>
-            ) : autosave.status === "dirty" ? (
-              <span className="text-[#a2643c]">저장되지 않은 변경사항</span>
-            ) : (
-              <span className="text-[#b0766f]">임시저장 실패 · 입력 내용은 화면에 남아 있어요</span>
-            )}
-          </span>
-        ) : null}
-        <span className="flex flex-wrap items-center justify-end gap-2">
-          <SaveActions
-            isPending={isPending}
-            onDraft={() => save("draft")}
-            onFinal={() => setShowSummary(true)}
-          />
-        </span>
-      </div>
+      {/* 저장 버튼과 자동 임시저장 상태는 하단 고정 액션바 한 곳에만 둔다 — 늘 화면 아래에
+          붙어 있어 위에 같은 줄을 또 둘 필요가 없다 (작성 화면 세로 공간 절약). */}
 
       {autoRestored && draft ? (
         <div className="rounded-2xl border border-[#d8ebe0] bg-[#f0faf5] px-4 py-2.5 text-sm text-[#2f6d54]">
@@ -3454,11 +3442,10 @@ export function DailyLogForm({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* 날짜는 왼쪽 compact(180px — iPad Safari date input intrinsic width 커버),
-              수업 그룹은 오른쪽(ml-auto)으로 내용 크기(w-fit)만 차지한다. 폭이 부족하면
-              flex-wrap이 그룹 블록을 다음 줄로 내려 stack — 겹침/가로 overflow가 구조적으로
-              불가능하고, 같은 컴포넌트 트리 그대로라 responsive 전환에도 remount가 없다. */}
-          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          {/* 날짜(180px — iPad Safari date input intrinsic width 커버)와 수업 그룹을 왼쪽부터 나란히 —
+              예전엔 그룹이 오른쪽 끝(ml-auto)에 떨어져 있어 날짜와 짝이 안 맞아 보였고, 폰에서는
+              라벨만 오른쪽에 홀로 남았다. 폭이 부족하면 flex-wrap이 그룹 블록을 다음 줄 왼쪽으로 내린다. */}
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-4">
             <label className="block w-[180px] max-w-full">
               <span className="mb-2 block text-sm font-medium text-[#4d3a3a]">날짜</span>
               <input
@@ -3477,8 +3464,8 @@ export function DailyLogForm({
             </label>
 
             {/* 긴 그룹 이름은 max-w + truncate로 날짜 영역을 침범하지 않는다 */}
-            <div className="ml-auto w-fit min-w-0 max-w-full">
-              <span className="mb-2 block text-right text-sm font-medium text-[#4d3a3a]">수업 그룹</span>
+            <div className="w-fit min-w-0 max-w-full">
+              <span className="mb-2 block text-sm font-medium text-[#4d3a3a]">수업 그룹</span>
               <div className="flex min-h-[46px] min-w-0 items-center gap-3 rounded-2xl border border-[#ece0db] bg-[#f8f3ef] px-4 py-2.5 text-sm text-[#2b2323]">
                 <span className="min-w-0 max-w-[420px] truncate font-medium">{group.name}</span>
                 {!dailyLogId ? (
@@ -3573,7 +3560,7 @@ export function DailyLogForm({
               )}
             </div>
             {assessments.length === 0 && !assessmentAdder ? (
-              <p className="mt-1.5 text-sm text-[#8a7b77]">시험이 없는 날은 비워두면 돼요.</p>
+              <p className="mt-1.5 text-sm text-[#7b746f]">시험이 없는 날은 비워두면 돼요.</p>
             ) : null}
             {assessments.length > 0 ? (
               <ol className="mt-2 space-y-2">
@@ -3651,7 +3638,7 @@ export function DailyLogForm({
                           />
                           {assessment.scoring === "score" ? "점 만점" : "문제"}
                         </label>
-                        <span className="text-xs text-[#8a7b77]">입력 {scored}/{students.length}명</span>
+                        <span className="text-xs text-[#7b746f]">입력 {scored}/{students.length}명</span>
                         <div className="ml-auto flex gap-1.5">
                           <Button
                             type="button"
@@ -3730,7 +3717,7 @@ export function DailyLogForm({
                           {students.map((student) => {
                             const entry = entries[student.studentId];
                             return entry.attendance === "absent" ? (
-                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#a79996]">
+                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#7b746f]">
                                 <span className="font-medium">{student.name}</span> 결석
                               </div>
                             ) : (
@@ -3868,8 +3855,8 @@ export function DailyLogForm({
               // 모드별 scope로만 적용된다 (교차 적용 없음).
               <div className="block">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
-                    <BookOpen className="h-3.5 w-3.5" />{" "}
+                  <span className="section-title flex items-center gap-1.5 text-[#2b2323]">
+                    <BookOpen className="h-4 w-4 text-[#6652b9]" aria-hidden />{" "}
                     {progressMode === "mixed"
                       ? "오늘 진도"
                       : progressMode === "legacy_exam"
@@ -3996,12 +3983,13 @@ export function DailyLogForm({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* 숙제 | 다음 수업 계획 — 위 진도 칸과 가는 선으로, 두 열 사이도 세로선으로 나눈다 */}
+          <div className="grid grid-cols-1 gap-4 border-t border-[#efe9e5] pt-4 lg:grid-cols-2 lg:gap-0">
             {/* 섹션 빠른 이동 anchor — scroll-mt는 상단 sticky nav의 실제 높이만큼 (가림 방지, DAILY_LOG_ANCHOR_CLASS) */}
-            <div id="homework" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0")}>
+            <div id="homework" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0 lg:pr-4")}>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
-                  <NotebookTabs className="h-3.5 w-3.5 text-[#6652b9]" /> 오늘 숙제
+                <span className="section-title flex items-center gap-1.5 text-[#2b2323]">
+                  <NotebookTabs className="h-4 w-4 text-[#a2643c]" aria-hidden /> 오늘 숙제
                 </span>
                 {/* 현재 작성 중인 숙제를 저장 전에도 공유 — OS share sheet(카카오톡 선택 가능),
                     미지원 환경은 클립보드 복사. 공유할 숙제가 없으면 비활성. */}
@@ -4125,7 +4113,7 @@ export function DailyLogForm({
                     </button>
                   </>
                 )}
-                <p className="secondary-text text-[#a79996]">
+                <p className="secondary-text text-[#7b746f]">
                   숙제마다 완료일을 다르게 정할 수 있어요. 기본값은 다음 수업일이에요.
                 </p>
               </div>
@@ -4133,7 +4121,7 @@ export function DailyLogForm({
               {/* legacy free-text 숙제 (이전 방식으로 저장된 일지만) — 데이터/Todo 연동 그대로 편집 */}
               {showLegacyHomework ? (
                 <div className="mt-3">
-                  <span className="form-label mb-1.5 block text-[#8a7b77]">
+                  <span className="form-label mb-1.5 block text-[#7b746f]">
                     기존 숙제 메모 (이전 방식)
                   </span>
                   <textarea
@@ -4169,9 +4157,15 @@ export function DailyLogForm({
               ) : null}
             </div>
 
-            <div id="next-plan" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0")}>
-              <span className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
-                <CircleArrowRight className="h-3.5 w-3.5 text-[#3e7d6b]" /> 다음 수업 계획
+            <div
+              id="next-plan"
+              className={cn(
+                DAILY_LOG_ANCHOR_CLASS,
+                "block min-w-0 max-lg:border-t max-lg:border-[#efe9e5] max-lg:pt-4 lg:border-l lg:border-[#efe9e5] lg:pl-4",
+              )}
+            >
+              <span className="section-title mb-2 flex items-center gap-1.5 text-[#2b2323]">
+                <CircleArrowRight className="h-4 w-4 text-[#3e7d6b]" aria-hidden /> 다음 수업 계획
               </span>
               {showStructuredPlans ? (
                 // 교재/학교별 다음 수업 계획 — name 키 구조 (계획은 Todo가 아니다).
@@ -4311,7 +4305,7 @@ export function DailyLogForm({
                     </>
                   )}
                 </div>
-                <p className="secondary-text mt-1 text-[#a79996]">
+                <p className="secondary-text mt-1 text-[#7b746f]">
                   수업 기록을 완료하면 내용이 있는 항목마다 오늘 할 일에 하나씩 등록돼요. 날짜를
                   선택하지 않으면 수업 다음날 할 일로 등록돼요.
                 </p>
@@ -4321,7 +4315,7 @@ export function DailyLogForm({
 
           {/* 수업 안내 공유 — 진도/숙제/다음 계획 작성을 마친 지점(해야 할 일 아래)에서 바로 공유.
               저장 전에도 현재 폼 내용을 선택 공유, 공유할 내용이 없으면 비활성. */}
-          <div>
+          <div className="border-t border-[#efe9e5] pt-4">
             <Button
               type="button"
               variant="outline"
@@ -4334,7 +4328,9 @@ export function DailyLogForm({
           </div>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-medium text-[#4d3a3a]">수업 메모 (선택)</span>
+            <span className="section-title mb-2 block text-[#2b2323]">
+              수업 메모 <span className="text-sm font-normal text-[#7b746f]">(선택)</span>
+            </span>
             <textarea
               value={memo}
               onChange={(event) => setMemo(event.target.value)}
@@ -4346,98 +4342,97 @@ export function DailyLogForm({
         </CardContent>
       </Card>
 
-      <Card className="p-4">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span className="section-title text-[#2b2323]">빠른 체크</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-expanded={bulkOpen}
-              aria-controls="bulk-evaluation-panel"
-              onClick={() => setBulkOpen((open) => !open)}
-            >
-              평가 일괄 입력
-            </Button>
-          </div>
-          {/* 학생 평가 일괄 입력 — 미평가 학생에게만 적용하는 안전한 bulk.
-              count는 form state에서 파생(저장 안 함), 클릭은 DB 호출 없이 state 1회 update. */}
-          {bulkOpen ? (
-            <div
-              id="bulk-evaluation-panel"
-              className="mt-3 space-y-2.5 rounded-2xl bg-[#f8f6fc] p-3"
-            >
-              <div className="text-sm font-semibold text-[#4d3a3a]">학생 평가 일괄 입력</div>
-              <p className="text-sm text-[#8a7b77]">
-                미평가 항목에만 적용돼요 — 이미 입력한 값과 결석 학생은 바뀌지 않아요. 출결은
-                기본이 출석이라 예외 학생만 바꾸면 돼요.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {BULK_EVALUATION_ACTIONS.map((action) => {
-                  const count = bulkUnevaluatedTargets(
-                    students.map((student) => student.studentId),
-                    entries,
-                    action.field,
-                  ).length;
-                  return (
-                    <Button
-                      key={action.field}
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      className="min-h-[44px]"
-                      aria-label={`미평가 학생의 ${action.group}${action.objectParticle} 모두 ${action.valueLabel}${action.toParticle} 표시`}
-                      onClick={() => runBulkEvaluation(action)}
-                    >
-                      {action.group} · 미평가 {count}명 → {action.valueLabel}
-                    </Button>
-                  );
-                })}
-              </div>
-              {bulkNotice ? (
-                <p
-                  role="status"
-                  className="rounded-xl border border-[#d8ebe0] bg-[#f0faf5] px-3 py-2 text-sm text-[#2f6d54]"
-                >
-                  {bulkNotice}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-      </Card>
-
       {/* 대시보드 빠른 실행 [출결]의 hash 목적지 — 학생별 출결 버튼이 이 목록 안에 있다 */}
       <div id="attendance" className={cn(DAILY_LOG_ANCHOR_CLASS, "space-y-3")}>
-        {/* 학생 평가 머리 줄 — [모두 접기]/[모두 펴기]: 다 쓴 학생을 접어 페이지 길이를 줄인다
+        {/* 학생 평가 머리 줄 — 다른 카드 제목과 같은 크기. [평가 일괄 입력](예전엔 버튼 하나뿐인
+            "빠른 체크" 카드가 따로 있었다) + [모두 접기]/[모두 펴기]: 다 쓴 학생을 접어 페이지 길이를 줄인다
             (100% 사용자 조작 UI-only, dirty/autosave/payload 무관) */}
         {students.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <span className="section-title text-[#2b2323]">
-              학생 평가 <span className="text-sm font-normal text-[#8a7b77]">{students.length}명</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
+            <h3 className="card-title flex items-center gap-2 text-[#2b2b31]">
+              <Users className="h-4 w-4 text-[#6652b9]" aria-hidden />
+              학생 평가 <span className="text-sm font-normal text-[#7b746f]">{students.length}명</span>
+            </h3>
+            <span className="flex flex-wrap gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={bulkOpen}
+                aria-controls="bulk-evaluation-panel"
+                onClick={() => setBulkOpen((open) => !open)}
+              >
+                평가 일괄 입력
+              </Button>
+              {students.length > 1 ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={allStudentsCollapsed}
+                    onClick={collapseAllStudents}
+                    className="gap-1"
+                  >
+                    <ChevronsDownUp className="h-4 w-4" aria-hidden /> 모두 접기
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={noStudentCollapsed}
+                    onClick={expandAllStudents}
+                    className="gap-1"
+                  >
+                    <ChevronsUpDown className="h-4 w-4" aria-hidden /> 모두 펴기
+                  </Button>
+                </>
+              ) : null}
             </span>
-            {students.length > 1 ? (
-              <span className="flex gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={allStudentsCollapsed}
-                  onClick={collapseAllStudents}
-                  className="gap-1"
-                >
-                  <ChevronsDownUp className="h-4 w-4" aria-hidden /> 모두 접기
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={noStudentCollapsed}
-                  onClick={expandAllStudents}
-                  className="gap-1"
-                >
-                  <ChevronsUpDown className="h-4 w-4" aria-hidden /> 모두 펴기
-                </Button>
-              </span>
+          </div>
+        ) : null}
+
+        {/* 학생 평가 일괄 입력 — 미평가 학생에게만 적용하는 안전한 bulk.
+            count는 form state에서 파생(저장 안 함), 클릭은 DB 호출 없이 state 1회 update. */}
+        {bulkOpen ? (
+          <div
+            id="bulk-evaluation-panel"
+            className="space-y-2.5 rounded-2xl border border-[#e6e0f2] bg-[#f8f6fc] p-3"
+          >
+            <div className="text-sm font-semibold text-[#4d3a3a]">학생 평가 일괄 입력</div>
+            <p className="text-sm text-[#7b746f]">
+              미평가 항목에만 적용돼요 — 이미 입력한 값과 결석 학생은 바뀌지 않아요. 출결은
+              기본이 출석이라 예외 학생만 바꾸면 돼요.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {BULK_EVALUATION_ACTIONS.map((action) => {
+                const count = bulkUnevaluatedTargets(
+                  students.map((student) => student.studentId),
+                  entries,
+                  action.field,
+                ).length;
+                return (
+                  <Button
+                    key={action.field}
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="min-h-[44px]"
+                    aria-label={`미평가 학생의 ${action.group}${action.objectParticle} 모두 ${action.valueLabel}${action.toParticle} 표시`}
+                    onClick={() => runBulkEvaluation(action)}
+                  >
+                    {action.group} · 미평가 {count}명 → {action.valueLabel}
+                  </Button>
+                );
+              })}
+            </div>
+            {bulkNotice ? (
+              <p
+                role="status"
+                className="rounded-xl border border-[#d8ebe0] bg-[#f0faf5] px-3 py-2 text-sm text-[#2f6d54]"
+              >
+                {bulkNotice}
+              </p>
             ) : null}
           </div>
         ) : null}
@@ -4476,8 +4471,10 @@ export function DailyLogForm({
               id={studentCardAnchorId(student.studentId)}
               className={cn(DAILY_LOG_ANCHOR_CLASS, "p-4")}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              {/* 폰(sm 미만): 1줄 = 이름 · [접기], 2줄 = 출결 4칸(같은 폭) — 예전엔 한 줄에 몰려 "출/석"처럼
+                  글자가 세로로 꺾였다. 오른쪽 묶음을 max-sm:contents로 풀어 order로 자리를 바꾼다. */}
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#e8e1ff] to-[#f6dfe9] text-xs font-semibold text-[#4a3c52]"
@@ -4490,9 +4487,12 @@ export function DailyLogForm({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2 max-sm:contents">
                 <div
-                  className={cn("flex gap-1.5", isCollapsed && "hidden")}
+                  className={cn(
+                    "flex gap-1.5 max-sm:order-last max-sm:grid max-sm:w-full max-sm:grid-cols-4",
+                    isCollapsed && "hidden",
+                  )}
                   role="group"
                   aria-label={`${student.name} 출결`}
                 >
@@ -4500,10 +4500,10 @@ export function DailyLogForm({
                     type="button"
                     onClick={() => updateEntry(student.studentId, { attendance: "present" })}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition",
+                      "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm font-medium transition max-sm:px-2",
                       entry.attendance === "present"
-                        ? "border-[#bfe3d2] bg-[#edf9f3] text-[#2f6d54]"
-                        : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                        ? "border-[#7fc1a1] bg-[#e4f4ec] font-semibold text-[#22604a]"
+                        : "border-[#ece0db] bg-white text-[#6b6b74] hover:bg-[#faf6f3]",
                     )}
                   >
                     <CircleCheck className="h-3.5 w-3.5" /> 출석
@@ -4512,10 +4512,10 @@ export function DailyLogForm({
                     type="button"
                     onClick={() => updateEntry(student.studentId, { attendance: "late" })}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition",
+                      "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm font-medium transition max-sm:px-2",
                       entry.attendance === "late"
-                        ? "border-[#ecd9b4] bg-[#fdf3e4] text-[#8a6828]"
-                        : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                        ? "border-[#d9b874] bg-[#fbeed5] font-semibold text-[#7a5a1c]"
+                        : "border-[#ece0db] bg-white text-[#6b6b74] hover:bg-[#faf6f3]",
                     )}
                   >
                     <Clock3 className="h-3.5 w-3.5" /> 지각
@@ -4524,10 +4524,10 @@ export function DailyLogForm({
                     type="button"
                     onClick={() => updateEntry(student.studentId, { attendance: "early_leave" })}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition",
+                      "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm font-medium transition max-sm:px-2",
                       entry.attendance === "early_leave"
-                        ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                        : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                        ? "border-[#a99be0] bg-[#ebe6fb] font-semibold text-[#463a8c]"
+                        : "border-[#ece0db] bg-white text-[#6b6b74] hover:bg-[#faf6f3]",
                     )}
                   >
                     <DoorOpen className="h-3.5 w-3.5" /> 조퇴
@@ -4536,10 +4536,10 @@ export function DailyLogForm({
                     type="button"
                     onClick={() => updateEntry(student.studentId, { attendance: "absent" })}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition",
+                      "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm font-medium transition max-sm:px-2",
                       entry.attendance === "absent"
-                        ? "border-[#f0ccc7] bg-[#fff0ef] text-[#96534c]"
-                        : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                        ? "border-[#e3a29a] bg-[#fde6e4] font-semibold text-[#8f453e]"
+                        : "border-[#ece0db] bg-white text-[#6b6b74] hover:bg-[#faf6f3]",
                     )}
                   >
                     <CircleX className="h-3.5 w-3.5" /> 결석
@@ -4577,13 +4577,13 @@ export function DailyLogForm({
                   onChange에서 값 재작성 없음 — 한글 조합이 그대로 보존된다. */}
               {entry.attendance !== "present" ? (
                 <label className="mt-3 block">
-                  <span className="form-label mb-1 block text-[#8a7b77]">
+                  <span className="form-label mb-1 block text-[#7b746f]">
                     {entry.attendance === "late"
                       ? "지각 사유"
                       : entry.attendance === "early_leave"
                         ? "조퇴 사유"
                         : "결석 사유"}{" "}
-                    <span className="font-normal text-[#a79996]">(선택)</span>
+                    <span className="font-normal text-[#7b746f]">(선택)</span>
                   </span>
                   <textarea
                     value={entry.attendanceReason}
@@ -4613,9 +4613,10 @@ export function DailyLogForm({
                     return (
                       <div
                         aria-label={`${student.name} 지난 수업 참고`}
-                        className="mt-3 min-w-0 rounded-xl border border-[#e9e2f5] bg-[#faf8ff] px-3 py-2"
+                        // 오늘 평가 칸(연보라)과 붙어 하나로 보이지 않게 중립 회색 띠
+                        className="mt-3 min-w-0 rounded-xl border border-[#ebe7e4] bg-[#f7f5f3] px-3 py-2"
                       >
-                        <div className="caption-text text-[#7a6ea8]">
+                        <div className="caption-text text-[#6b6b74]">
                           지난 수업 · {formatShortDateWithWeekday(previousEvaluations.classDate)}
                         </div>
                         {prevChips.length > 0 ? (
@@ -4741,8 +4742,8 @@ export function DailyLogForm({
                 </div>
               ) : (
                 <div className="mt-3 space-y-3">
-                  <div className="space-y-2.5 rounded-2xl bg-[#f8f6fc] p-3">
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                  <div className="space-y-3 rounded-2xl border border-[#ece6f8] bg-[#f8f6fc] p-3">
+                      <div className="flex flex-wrap items-center gap-2">
                         <SegmentedToggle
                           label="숙제"
                           value={entry.homeworkStatus}
@@ -4753,10 +4754,10 @@ export function DailyLogForm({
                           onChange={(next) => updateEntry(student.studentId, { homeworkStatus: next })}
                           activeClass={
                             entry.homeworkStatus === "missing"
-                              ? "border-[#f0ccc7] bg-[#fff0ef] text-[#96534c]"
+                              ? "border-[#e3a29a] bg-[#fde6e4] text-[#8f453e]"
                               : entry.homeworkStatus === "partial"
-                                ? "border-[#ecd9b4] bg-[#fdf3e4] text-[#8a6828]"
-                                : "border-[#bfe3d2] bg-[#edf9f3] text-[#2f6d54]"
+                                ? "border-[#d9b874] bg-[#fbeed5] text-[#7a5a1c]"
+                                : "border-[#7fc1a1] bg-[#e4f4ec] text-[#22604a]"
                           }
                         />
 
@@ -4767,16 +4768,28 @@ export function DailyLogForm({
                           options={[{ value: "completed", label: "완료" }, { value: "incomplete", label: "미완료" }]}
                           onChange={(next) => updateEntry(student.studentId, { onlineReviewCompleted: next === "" ? null : next === "completed" })}
                           activeClass={entry.onlineReviewCompleted === false
-                            ? "border-[#f0ccc7] bg-[#fff0ef] text-[#96534c]"
-                            : "border-[#bfe3d2] bg-[#edf9f3] text-[#2f6d54]"}
+                            ? "border-[#e3a29a] bg-[#fde6e4] text-[#8f453e]"
+                            : "border-[#7fc1a1] bg-[#e4f4ec] text-[#22604a]"}
                         />
 
                       </div>
 
                       {/* 시험 결과 — 단어/문법/독해 3칸 고정. 그 종류 시험이 없으면 "오늘 시험 없음"(가짜 입력칸 없음),
                           같은 종류가 여러 개면 추가한 순서대로 쌓는다. 오늘 시험 [일괄 입력]과 같은 state. */}
+                      {assessments.length === 0 ? (
+                        // 오늘 시험이 하나도 없으면 "오늘 시험 없음" 빈 칸 3개(폰에선 세로로 3칸) 대신 한 줄만
+                        <div
+                          role="group"
+                          aria-label={`${student.name} 시험 결과`}
+                          data-student-assessments
+                          className="flex flex-wrap items-baseline gap-x-2"
+                        >
+                          <span className="form-label font-semibold text-[#4d3a3a]">시험 결과</span>
+                          <span className="text-sm text-[#7b746f]">오늘 시험 없음</span>
+                        </div>
+                      ) : (
                       <div role="group" aria-label={`${student.name} 시험 결과`} data-student-assessments>
-                        <div className="form-label mb-1.5 font-semibold text-[#7c6d69]">시험 결과</div>
+                        <div className="form-label mb-1.5 font-semibold text-[#4d3a3a]">시험 결과</div>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                           {ASSESSMENT_CATEGORIES.filter((meta) => meta.cardColumn).map((meta) => {
                             const items = assessments.filter((item) => item.category === meta.key);
@@ -4788,7 +4801,7 @@ export function DailyLogForm({
                               >
                                 <div className="mb-1.5 text-sm font-semibold text-[#4d3a3a]">{meta.label}</div>
                                 {items.length === 0 ? (
-                                  <p className="text-sm text-[#a79996]">오늘 시험 없음</p>
+                                  <p className="text-sm text-[#7b746f]">오늘 시험 없음</p>
                                 ) : (
                                   <div className="space-y-2.5">
                                     {items.map((item, index) => (
@@ -4839,6 +4852,7 @@ export function DailyLogForm({
                           );
                         })}
                       </div>
+                      )}
 
                       {/* 틀린 단어 — draft autosave에는 payload로만 담기고 final 저장 시 rows 반영 */}
                       <VocabMistakeChips
@@ -4847,7 +4861,7 @@ export function DailyLogForm({
                         onChange={(next) => updateEntry(student.studentId, { vocabMistakes: next })}
                       />
 
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <SegmentedToggle
                           label="집중"
                           value={entry.focusLevel}
@@ -4856,7 +4870,7 @@ export function DailyLogForm({
                             label: focusLevelLabels[value],
                           }))}
                           onChange={(next) => updateEntry(student.studentId, { focusLevel: next })}
-                          activeClass="border-[#c9dcec] bg-[#eef6fb] text-[#3c6478]"
+                          activeClass="border-[#8fb6d1] bg-[#e3eff8] text-[#2f5568]"
                         />
                         <SegmentedToggle
                           label="참여"
@@ -4866,7 +4880,7 @@ export function DailyLogForm({
                             label: participationLevelLabels[value],
                           }))}
                           onChange={(next) => updateEntry(student.studentId, { participationLevel: next })}
-                          activeClass="border-[#d3cbee] bg-[#f0ecfb] text-[#54479c]"
+                          activeClass="border-[#a99be0] bg-[#ebe6fb] text-[#463a8c]"
                         />
                         <SegmentedToggle
                           label="질문"
@@ -4876,7 +4890,7 @@ export function DailyLogForm({
                             label: questionLevelLabels[value],
                           }))}
                           onChange={(next) => updateEntry(student.studentId, { questionLevel: next })}
-                          activeClass="border-[#c9dcec] bg-[#eef6fb] text-[#3c6478]"
+                          activeClass="border-[#8fb6d1] bg-[#e3eff8] text-[#2f5568]"
                         />
                         <SegmentedToggle
                           label="배려"
@@ -4886,7 +4900,7 @@ export function DailyLogForm({
                             label: kindnessLevelLabels[value],
                           }))}
                           onChange={(next) => updateEntry(student.studentId, { kindnessLevel: next })}
-                          activeClass="border-[#f0d3dd] bg-[#fbeef3] text-[#a05a7c]"
+                          activeClass="border-[#dba3bb] bg-[#fae6ee] text-[#8e4568]"
                         />
                         <SegmentedToggle
                           label="노력"
@@ -4896,7 +4910,7 @@ export function DailyLogForm({
                             label: effortLevelLabels[value],
                           }))}
                           onChange={(next) => updateEntry(student.studentId, { effortLevel: next })}
-                          activeClass="border-[#cbe0d3] bg-[#e9f6ef] text-[#2f6d54]"
+                          activeClass="border-[#8cc6a6] bg-[#e1f2e8] text-[#245c43]"
                         />
                       </div>
 
@@ -5138,17 +5152,17 @@ export function DailyLogForm({
           aria-expanded={reflectionOpen}
           className="flex w-full items-center justify-between gap-2 text-left"
         >
-          <span className="section-title flex items-center gap-2 text-[#2b2323]">
+          <span className="card-title flex flex-wrap items-center gap-x-2 text-[#2b2b31]">
             <Sparkles className="h-4 w-4 text-[#8a6fc9]" aria-hidden />
             오늘 수업 회고 (선택)
-            <span className="text-sm font-normal text-[#8a7b77]">
+            <span className="text-sm font-normal text-[#7b746f]">
               30초 돌아보기 — 쓰는 만큼 다음 수업이 좋아져요
             </span>
           </span>
           {reflectionOpen ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#8a7b77]" aria-hidden />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#7b746f]" aria-hidden />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#8a7b77]" aria-hidden />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#7b746f]" aria-hidden />
           )}
         </button>
 
@@ -5210,7 +5224,7 @@ export function DailyLogForm({
         </div>
       ) : null}
 
-      <p className="secondary-text pb-1 text-[#8a7b77]">
+      <p className="secondary-text pb-1 text-[#7b746f]">
         임시 저장한 일지는 목록에서 &quot;작성 중&quot;으로 표시돼요.
       </p>
 
@@ -5218,30 +5232,35 @@ export function DailyLogForm({
           항상 접근 가능하고, 폼 끝에 있어 맨 아래에서는 자연 흐름 위치로 돌아온다(마지막 입력
           미가림). 기존 handler/pending 재사용 — 두 번째 저장 구현 없음. z-30 = 다이얼로그(80)/
           공유 시트·드로어(60~80) 아래, 폼 내용 위. safe-area 하단 패딩 포함(iPad/iPhone PWA). */}
-      <div className="sticky bottom-0 z-30 rounded-t-2xl border border-b-0 border-[#efe4dc] bg-[#fffdfb]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(60,48,90,0.08)] backdrop-blur">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div
+        data-scroll-jump-avoid="bottom"
+        className="sticky bottom-0 z-30 rounded-t-2xl border border-b-0 border-[#efe4dc] bg-[#fffdfb] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(60,48,90,0.08)] sm:px-4 sm:pt-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        {/* 폰: 상태 한 줄(작게) + 버튼 한 줄 — 예전처럼 3줄로 늘어나 입력 칸을 가리지 않게.
+            sm 이상: 상태 왼쪽 · 버튼 오른쪽 한 줄 */}
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
           {/* 저장 상태 — 실제 저장 mutation 성공/실패/진행이 단일 소스 (색+텍스트, aria-live) */}
-          <div aria-live="polite" data-save-status={autosave.status} className="min-w-0 text-sm">
+          <div aria-live="polite" data-save-status={autosave.status} className="min-w-0 text-xs sm:text-sm">
             {autosave.status === "saving" ? (
-              <span className="flex items-center gap-1.5 text-[#a79996]">
+              <span className="flex items-center gap-1.5 text-[#7b746f]">
                 <Cloud className="h-3.5 w-3.5" aria-hidden /> 저장 중...
               </span>
             ) : autosave.status === "saved" ? (
               <span className="flex items-center gap-1.5 text-[#2f6d54]">
                 <CircleCheck className="h-3.5 w-3.5" aria-hidden /> 임시 저장됨
                 {autosave.savedAtLabel ? (
-                  <span className="text-[#7ba58f]">· 마지막 저장 {autosave.savedAtLabel}</span>
+                  <span className="text-[#3d7f64]">· 마지막 저장 {autosave.savedAtLabel}</span>
                 ) : null}
               </span>
             ) : autosave.status === "dirty" ? (
               <span className="text-[#a2643c]">저장되지 않은 변경사항</span>
             ) : autosave.status === "error" ? (
-              <span className="text-[#b0766f]">⚠ 저장하지 못했어요 · 입력 내용은 그대로 유지됩니다</span>
+              <span className="text-[#a1574f]">⚠ 저장하지 못했어요 · 입력 내용은 그대로 유지됩니다</span>
             ) : (
-              <span className="text-[#a79996]">{dailyLogId ? "저장된 기록" : "작성 전"}</span>
+              <span className="text-[#7b746f]">{dailyLogId ? "저장된 기록" : "작성 전"}</span>
             )}
           </div>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <div className="flex items-center gap-2 sm:ml-auto">
             <SaveActions
               isPending={isPending}
               onDraft={() => save("draft")}
@@ -5252,9 +5271,12 @@ export function DailyLogForm({
                   variant="outline"
                   disabled={!lessonShareAvailable}
                   onClick={() => setLessonShareOpen(true)}
-                  className="min-h-[44px] gap-1.5"
+                  title="수업 안내 공유"
+                  className="min-h-[44px] shrink-0 gap-1.5 max-sm:px-3"
                 >
-                  <Share2 className="h-4 w-4" aria-hidden /> 수업 안내 공유
+                  <Share2 className="h-4 w-4" aria-hidden />
+                  {/* 폰에서는 아이콘만 — 이름은 스크린리더용으로 남긴다 */}
+                  <span className="max-sm:sr-only">수업 안내 공유</span>
                 </Button>
               }
             />
@@ -5299,7 +5321,7 @@ export function DailyLogForm({
               >
                 <div ref={attachMultiAssignPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.3)]">
                   <div {...multiAssignHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />여러 학생에게 숙제 배정</div>
-                  <p className="mt-1 text-sm leading-5 text-[#8a7b77]">
+                  <p className="mt-1 text-sm leading-5 text-[#7b746f]">
                     선택한 학생마다 각각의 숙제로 추가돼요 — 나중에 내용·완료를 학생별로 따로
                     관리할 수 있어요.
                   </p>
@@ -5383,7 +5405,7 @@ export function DailyLogForm({
                       ) : null}
                     </div>
                     {candidates.length === 0 ? (
-                      <p className="mt-2 rounded-xl bg-[#faf4ef] px-3 py-2.5 text-sm text-[#8a7b77]">
+                      <p className="mt-2 rounded-xl bg-[#faf4ef] px-3 py-2.5 text-sm text-[#7b746f]">
                         {useSchoolControl && !multiSchool.trim()
                           ? "학교·학년을 먼저 선택해주세요."
                           : "선택할 수 있는 학생이 없어요."}

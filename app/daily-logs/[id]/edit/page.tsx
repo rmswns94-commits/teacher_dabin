@@ -6,7 +6,7 @@ import { DailyLogExamPreview } from "@/components/daily-log-exam-preview";
 import { DailyLogForm, type DailyLogFormStudent } from "@/components/daily-log-form";
 import { DailyLogPicker } from "@/components/daily-log-picker";
 import { assessmentsToDrafts, lessonAssessmentsOf, scoresToInputs } from "@/lib/assessments";
-import { LessonHistoryWorkspace } from "@/components/lesson-history-panel";
+import { LessonHistoryToggle, LessonHistoryWorkspace } from "@/components/lesson-history-panel";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatKoreanDate, todayDateString } from "@/lib/dates";
@@ -250,6 +250,7 @@ export default async function EditDailyLogPage({
                 backHref={`/daily-logs/${log.id}`}
                 title={log.status === "draft" ? "수업 일지 이어쓰기" : "수업 일지 수정"}
                 description={`${formatKoreanDate(log.class_date, true)} · ${log.group?.name ?? "그룹 정보 없음"}`}
+                action={<LessonHistoryToggle />}
               />
 
               {/* 같은 날짜의 이전/다음 정규 수업 바로가기 — 클릭 시 공용 resolver로만 이동 (DB 무접촉) */}

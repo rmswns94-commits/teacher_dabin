@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { DailyLogExamPreview } from "@/components/daily-log-exam-preview";
 import { DailyLogForm } from "@/components/daily-log-form";
 import { DailyLogPicker } from "@/components/daily-log-picker";
-import { LessonHistoryWorkspace } from "@/components/lesson-history-panel";
+import { LessonHistoryToggle, LessonHistoryWorkspace } from "@/components/lesson-history-panel";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -180,6 +180,7 @@ export default async function NewDailyLogPage({
                 backHref="/daily-logs"
                 title="오늘 수업 기록하기"
                 description="반을 선택하면 소속 학생이 자동으로 표시돼요."
+                action={<LessonHistoryToggle />}
               />
 
               <Card className="mb-5">

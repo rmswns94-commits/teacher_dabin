@@ -76,6 +76,8 @@ export function DailyLogSectionNav({
   const [available, setAvailable] = useState<DailyLogSection[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [activeStudent, setActiveStudent] = useState<string | null>(null);
+  // 화면 맨 위에 붙어 있는 중 — 위쪽 모서리를 펴서 뒤 내용이 모서리 틈으로 비치지 않게 한다
+  const [stuck, setStuck] = useState(false);
   // 점프 직후 smooth scroll이 지나가는 중간 섹션/학생으로 active가 깜빡이지 않게,
   // 목적지가 기준선에 도달하거나 scroll이 멈출 때까지 scroll 추적을 잠시 보류한다
   const pendingJumpRef = useRef<string | null>(null);
@@ -133,7 +135,8 @@ export function DailyLogSectionNav({
   }, [sections]);
 
   // nav 실제 높이 → 이동 목표 멈춤 위치 (CSS 변수 + active 기준선).
-  // sticky top-0이지만 main의 위쪽 padding만큼 내려와 붙으므로 그 값도 더한다.
+  // sticky는 스크롤 영역(main)의 위쪽 padding만큼 내려와 붙는다 — 그 틈으로 뒤 내용이 비쳐 보였다.
+  // top을 padding만큼 음수로 두어 스크롤 영역 맨 위(상단 바 바로 아래)에 딱 붙인다.
   useEffect(() => {
     const nav = navRef.current;
     if (!navVisible || !nav) {
@@ -142,16 +145,21 @@ export function DailyLogSectionNav({
     const target = nav.closest("main") ?? document.documentElement;
     const measure = () => {
       const paddingTop = parseFloat(getComputedStyle(target).paddingTop) || 0;
-      const offset = Math.round(paddingTop + nav.offsetHeight + NAV_GAP_PX);
+      nav.style.top = `${-paddingTop}px`;
+      const offset = Math.round(nav.offsetHeight + NAV_GAP_PX);
       offsetRef.current = offset;
       target.style.setProperty(NAV_OFFSET_VAR, `${offset}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(nav);
+    // 화면 폭이 바뀌면 main padding(반응형)도 바뀔 수 있다
+    window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", measure);
       target.style.removeProperty(NAV_OFFSET_VAR);
+      nav.style.removeProperty("top");
     };
   }, [navVisible]);
 
@@ -170,6 +178,11 @@ export function DailyLogSectionNav({
     const update = () => {
       const rootTop = rootEl ? rootEl.getBoundingClientRect().top : 0;
       const line = offsetRef.current + ACTIVE_LINE_SLACK_PX;
+      const navEl = navRef.current;
+      if (navEl) {
+        const isStuck = navEl.getBoundingClientRect().top - rootTop <= 1;
+        setStuck((prev) => (prev === isStuck ? prev : isStuck));
+      }
       const topOf = (id: string) => {
         const el = document.getElementById(id);
         return el ? el.getBoundingClientRect().top - rootTop : null;
@@ -320,7 +333,13 @@ export function DailyLogSectionNav({
     <nav
       ref={navRef}
       aria-label="일지 섹션 빠른 이동"
-      className="sticky top-0 z-20 rounded-2xl border border-[#efe4dc] bg-[#fffdfb]/95 px-2 py-1.5 shadow-[0_6px_18px_rgba(60,48,90,0.06)] backdrop-blur"
+      // 맨 위로/맨 아래로 버튼(ScrollJumpControls)이 이 줄을 덮지 않고 그 아래로 비켜 선다
+      data-scroll-jump-avoid="top"
+      className={cn(
+        // 불투명 배경 — 반투명+blur면 뒤로 지나가는 글자가 비쳐 겹쳐 보였다
+        "sticky top-0 z-20 border border-[#efe4dc] bg-[#fffdfb] px-2 py-1.5 shadow-[0_6px_18px_rgba(60,48,90,0.06)]",
+        stuck ? "rounded-b-2xl border-t-transparent" : "rounded-2xl",
+      )}
     >
       <div className="flex gap-1.5 overflow-x-auto">
         {available.map((section) => (
@@ -333,8 +352,8 @@ export function DailyLogSectionNav({
             className={cn(
               "min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition",
               active === section.id
-                ? "bg-[#f0ecfb] text-[#54479c]"
-                : "text-[#6b6b74] hover:bg-[#f4f4f6]",
+                ? "bg-[#f0ecfb] font-semibold text-[#54479c]"
+                : "text-[#4a4a52] hover:bg-[#f4f4f6]",
             )}
           >
             {section.label}
@@ -346,7 +365,7 @@ export function DailyLogSectionNav({
           순서는 카드와 같은 가나다순, 많으면 가로로 밀어서 본다. */}
       {showStudents ? (
         <div className="mt-1.5 flex items-center gap-1 border-t border-[#efe4dc] pt-1.5">
-          <span className="shrink-0 pl-2 pr-1 text-xs font-semibold text-[#a79996]">학생</span>
+          <span className="shrink-0 pl-2 pr-1 text-xs font-semibold text-[#7b746f]">학생</span>
           <div
             ref={studentRowRef}
             aria-label="학생 카드로 이동"
@@ -368,13 +387,13 @@ export function DailyLogSectionNav({
                     isActive
                       ? "bg-[#f0ecfb] text-[#54479c]"
                       : student.absent
-                        ? "text-[#b5a29e] hover:bg-[#f4f4f6]"
-                        : "text-[#6b6b74] hover:bg-[#f4f4f6]",
+                        ? "text-[#7b746f] hover:bg-[#f4f4f6]"
+                        : "text-[#4a4a52] hover:bg-[#f4f4f6]",
                   )}
                 >
                   {student.name}
                   {student.absent ? (
-                    <span className="text-xs font-normal">결석</span>
+                    <span className="rounded-md bg-[#fbeceb] px-1 text-xs font-normal text-[#a1574f]">결석</span>
                   ) : student.evaluated ? (
                     <Check className="h-3.5 w-3.5 text-[#3d7f64]" aria-hidden />
                   ) : null}

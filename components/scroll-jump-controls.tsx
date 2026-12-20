@@ -24,6 +24,52 @@ type Visible = { top: boolean; bottom: boolean };
 
 const HIDDEN: Visible = { top: false, bottom: false };
 
+// 화면에 붙어 있는 줄(작성 화면의 섹션 이동 줄·하단 저장 바)과 겹치지 않게 비켜 서는 위치.
+// 페이지가 그 줄에 data-scroll-jump-avoid="top" | "bottom"을 달아 두면 여기서 위치를 재서 피한다.
+// null = 기본 위치 (CSS class)
+type Offsets = { top: number | null; bottom: number | null };
+
+const NO_OFFSETS: Offsets = { top: null, bottom: null };
+
+const BUTTON_SIZE = 44; // h-11 (md 이상은 40이지만 넉넉하게)
+const BUTTON_RIGHT = 16; // right-4
+const AVOID_GAP = 8; // 피할 줄과 버튼 사이 간격
+const NEAR_EDGE = 40; // 기본 위치에서 이만큼 안쪽까지 걸친 줄만 피한다
+
+// 피할 줄이 버튼 자리와 겹치면 버튼이 설 위치(px)를 돌려준다
+function measureOffsets(container: HTMLElement): Offsets {
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const buttonLeft = viewportWidth - BUTTON_RIGHT - BUTTON_SIZE;
+  const buttonRight = viewportWidth - BUTTON_RIGHT;
+  // 기본 ↑ 위치: lg 미만은 고정 상단 바(h-14) 아래 68px, lg 이상은 16px
+  const defaultTop = window.matchMedia("(min-width: 1024px)").matches ? 16 : 68;
+  const defaultBottomEdge = viewportHeight - BUTTON_RIGHT;
+
+  let top: number | null = null;
+  let bottom: number | null = null;
+  const bars = container.querySelectorAll<HTMLElement>("[data-scroll-jump-avoid]");
+  for (const bar of bars) {
+    const rect = bar.getBoundingClientRect();
+    const overlapsX = rect.left < buttonRight && rect.right > buttonLeft;
+    if (!overlapsX || rect.height === 0) {
+      continue;
+    }
+    if (bar.dataset.scrollJumpAvoid === "top") {
+      const nearTop = rect.top <= defaultTop + BUTTON_SIZE + NEAR_EDGE && rect.bottom > defaultTop - NEAR_EDGE;
+      if (nearTop) {
+        top = Math.max(top ?? 0, Math.round(rect.bottom + AVOID_GAP));
+      }
+    } else if (bar.dataset.scrollJumpAvoid === "bottom") {
+      const nearBottom = rect.bottom >= defaultBottomEdge - BUTTON_SIZE - NEAR_EDGE && rect.top < viewportHeight;
+      if (nearBottom) {
+        bottom = Math.max(bottom ?? 0, Math.round(viewportHeight - rect.top + AVOID_GAP));
+      }
+    }
+  }
+  return { top: top !== null && top > defaultTop ? top : null, bottom };
+}
+
 // 스크롤 컨테이너 = anchor의 부모(app-main div)의 직계 <main>
 function findContainer(anchor: HTMLSpanElement | null) {
   return anchor?.parentElement?.querySelector<HTMLElement>(":scope > main") ?? null;
@@ -32,6 +78,7 @@ function findContainer(anchor: HTMLSpanElement | null) {
 export function ScrollJumpControls() {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState<Visible>(HIDDEN);
+  const [offsets, setOffsets] = useState<Offsets>(NO_OFFSETS);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -56,6 +103,10 @@ export function ScrollJumpControls() {
       // 값이 실제로 바뀔 때만 갱신 — 스크롤 이벤트마다 재렌더하지 않는다
       setVisible((prev) =>
         prev.top === next.top && prev.bottom === next.bottom ? prev : next,
+      );
+      const nextOffsets = next.top || next.bottom ? measureOffsets(container) : NO_OFFSETS;
+      setOffsets((prev) =>
+        prev.top === nextOffsets.top && prev.bottom === nextOffsets.bottom ? prev : nextOffsets,
       );
     };
 
@@ -119,6 +170,8 @@ export function ScrollJumpControls() {
             // 모바일은 fixed 상단 바(h-14) 아래, lg+는 viewport 우상단 safe spacing
             "top-[calc(68px+env(safe-area-inset-top))] lg:top-[calc(16px+env(safe-area-inset-top))]",
           )}
+          // 섹션 이동 줄처럼 위에 붙은 줄이 있으면 그 바로 아래로 (줄 오른쪽 끝을 덮지 않게)
+          style={offsets.top !== null ? { top: offsets.top } : undefined}
         >
           <ChevronUp className="h-[18px] w-[18px]" aria-hidden />
         </button>
@@ -130,7 +183,11 @@ export function ScrollJumpControls() {
           aria-label="페이지 맨 아래로 이동"
           title="맨 아래로"
           className={buttonClass}
-          style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
+          // 하단 저장 바처럼 아래에 붙은 줄이 있으면 그 위로 (완료 버튼을 덮지 않게)
+          style={{
+            bottom:
+              offsets.bottom !== null ? offsets.bottom : "calc(16px + env(safe-area-inset-bottom))",
+          }}
         >
           <ChevronDown className="h-[18px] w-[18px]" aria-hidden />
         </button>
