@@ -900,7 +900,9 @@ export default async function StudentDetailPage({
             </Card>
           </div>
 
-          <div className="space-y-5">
+          {/* 오른쪽 칸의 작은 카드들(학부모 전달·칭찬·소속 그룹·보충·메모) — 한 칸으로 쌓이는
+              태블릿 폭(md~xl)에서는 두 개씩 나란히 놓아 빈 카드가 길게 이어지지 않게 한다 */}
+          <div className="grid content-start items-start gap-5 md:grid-cols-2 xl:grid-cols-1">
             {pendingParentNotes.length > 0 || completedParentNotes.length > 0 ? (
               <Card>
                 <CardHeader>

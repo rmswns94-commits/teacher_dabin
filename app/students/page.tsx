@@ -272,13 +272,14 @@ export default async function StudentsPage({
                 {activeFilter ? <input type="hidden" name="filter" value={activeFilter} /> : null}
                 {activeSortParam ? <input type="hidden" name="sort" value={activeSortParam} /> : null}
                 {statusFilter ? <input type="hidden" name="status" value={statusFilter} /> : null}
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f6f0fb] text-[#5e4eb5]">
-                  <Search className="h-4 w-4" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f6f0fb] text-[#5e4eb5]">
+                  <Search className="h-4 w-4" aria-hidden />
                 </div>
                 <input
                   defaultValue={params.q ?? ""}
                   name="q"
-                  className="flex-1 border-none bg-transparent text-base text-[#433d3d] outline-none placeholder:text-[#9b8e8a]"
+                  aria-label="학생 이름 또는 학교 이름 검색"
+                  className="min-w-0 flex-1 border-none bg-transparent text-base text-[#433d3d] outline-none placeholder:text-[#9b8e8a]"
                   placeholder="학생 이름 또는 학교 이름 검색"
                 />
                 <Button type="submit" variant="secondary" size="sm">

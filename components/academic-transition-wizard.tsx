@@ -278,7 +278,7 @@ export function AcademicTransitionWizard({
                 onChange={(event) => setQuery(event.target.value)}
                 aria-label="학생 이름 또는 학교 검색"
                 placeholder="이름 · 학교 검색"
-                className="min-h-[42px] min-w-0 flex-1 rounded-2xl border border-[#ece0db] bg-[#fffdfb] px-3 py-2 text-base outline-none focus:border-[#c9b9e8] placeholder:text-[#a79996]"
+                className="min-h-[42px] min-w-0 flex-1 basis-56 rounded-2xl border border-[#ece0db] bg-[#fffdfb] px-3 py-2 text-base outline-none focus:border-[#c9b9e8] placeholder:text-[#a79996]"
               />
               <Button
                 type="button"
