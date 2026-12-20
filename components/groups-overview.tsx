@@ -146,8 +146,8 @@ function GroupCard({ group }: { group: GroupCardData }) {
             )}
           </div>
 
-          {/* 교재 */}
-          <div className="rounded-2xl border border-[#f0f0f3] px-3.5 py-3">
+          {/* 교재 — 현재 진도와 같은 회색 칸 (다음 수업만 라벤더로 강조) */}
+          <div className="rounded-2xl bg-[#f7f7f9] px-3.5 py-3">
             <div className="flex items-center gap-1.5 section-title text-[#6b6b74]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden /> 교재
             </div>

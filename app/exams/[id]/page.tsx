@@ -133,39 +133,32 @@ export default async function SchoolExamDetailPage({
           {/* ── Calendar 아래: 시험 정보 → 대상 학생 → 범위 → 약점/오답 → 메모 ── */}
           <div className="mt-5 grid gap-5 pb-8 xl:grid-cols-[1.1fr_0.9fr]">
             <div className="space-y-5">
+              {/* 기간·범위·메모는 한 카드 안의 세 칸 — 한 줄짜리 내용마다 카드를 따로 두지 않는다.
+                  준비 상태(준비 전/중/완료) 선택은 제거 — 위 Planner의 완료 개수(진행률)가 보여준다 */}
               <Card>
                 <CardHeader>
                   <CardTitle>시험 정보</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* 준비 상태(준비 전/중/완료) 선택은 제거 — 준비 상태는 위 Planner의
-                      완료 개수(진행률)가 자동으로 보여준다 */}
-                  <div className="flex items-center gap-2 rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-sm tabular-nums text-[#564d4d]">
-                    <CalendarRange className="h-4 w-4 shrink-0 text-[#746d68]" />
-                    {formatExamPeriod(exam.event.start_date, exam.event.end_date)}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>시험 범위</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="whitespace-pre-line rounded-2xl bg-[#f8f6fc] p-4 text-sm leading-5 text-[#453b3b]">
-                    {exam.scope_text || "아직 등록된 시험 범위가 없어요. [수정]에서 적어둘 수 있어요."}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>강사 메모</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="whitespace-pre-line rounded-2xl bg-[#f8f3ef] p-4 text-sm leading-5 text-[#564d4d]">
-                    {exam.memo || "등록된 메모가 아직 없어요."}
-                  </div>
+                  <section>
+                    <h3 className="section-title text-[#5f5757]">시험 기간</h3>
+                    <div className="mt-1.5 flex items-center gap-2 rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-sm tabular-nums text-[#453b3b]">
+                      <CalendarRange className="h-4 w-4 shrink-0 text-[#746d68]" aria-hidden />
+                      {formatExamPeriod(exam.event.start_date, exam.event.end_date)}
+                    </div>
+                  </section>
+                  <section>
+                    <h3 className="section-title text-[#5f5757]">시험 범위</h3>
+                    <div className="mt-1.5 whitespace-pre-line rounded-2xl bg-[#f8f6fc] px-3.5 py-3 text-sm leading-6 text-[#453b3b]">
+                      {exam.scope_text || "아직 등록된 시험 범위가 없어요. [수정]에서 적어둘 수 있어요."}
+                    </div>
+                  </section>
+                  <section>
+                    <h3 className="section-title text-[#5f5757]">강사 메모</h3>
+                    <div className="mt-1.5 whitespace-pre-line rounded-2xl bg-[#f8f3ef] px-3.5 py-3 text-sm leading-6 text-[#453b3b]">
+                      {exam.memo || "등록된 메모가 아직 없어요."}
+                    </div>
+                  </section>
                 </CardContent>
               </Card>
             </div>

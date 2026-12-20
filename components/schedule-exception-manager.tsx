@@ -327,7 +327,7 @@ export function ScheduleExceptionManager({
   }
 
   return (
-    <div className="mt-3">
+    <div className="mb-5 mt-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openWizard}>
           <Clock className="h-3.5 w-3.5" aria-hidden /> 수업 변경

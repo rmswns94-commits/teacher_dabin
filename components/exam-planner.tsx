@@ -538,8 +538,10 @@ export function ExamPlanner({
                       <div className="mt-px space-y-0.5 text-sm leading-tight">
                         {/* 아주 좁은 컨테이너(모바일)만 본문 대신 개수 marker —
                             날짜를 탭하면 Sheet에서 전체 multiline 본문을 확인한다 */}
-                        <span className="mx-auto inline-flex rounded-full bg-[#d9efe3] px-2 py-0.5 font-medium text-[#37795e] @min-[540px]:hidden">
-                          계획 {dayPlans.length}
+                        {/* 폰 칸(약 45px)에는 숫자만 — "계획 1"이 세로로 쪼개지지 않게 (할 일 달력과 같은 모양) */}
+                        <span className="mx-auto inline-flex max-w-full items-center whitespace-nowrap rounded-full bg-[#d9efe3] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-[#37795e] @min-[540px]:hidden">
+                          <span className="hidden @min-[400px]:inline">계획&nbsp;</span>
+                          {dayPlans.length}
                         </span>
                         {dayPlans.map((plan) => (
                           <div key={plan.id} className="hidden min-w-0 items-start @min-[540px]:flex">
