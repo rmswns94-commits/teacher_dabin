@@ -167,12 +167,13 @@ for (const file of files) {
   }
 }
 
-const roleOf = (prop, hex) => {
+const roleOf = (prop, hex, variants) => {
   if (prop === "bg" || prop === "from" || prop === "via" || prop === "to") return "bg";
   if (prop === "text" || prop === "decoration") return "text";
   if (prop === "accent") return "accent";
   if (prop === "fill" || prop === "stroke") return hexToOklch(hex).L >= 0.85 ? "bg" : "text";
-  if (prop === "ring" || prop === "outline") return "focus";
+  // 포커스 표시(focus:/focus-visible:/focus-within:)만 강한 색 — 장식용 ring은 일반 선과 같다
+  if ((prop === "ring" || prop === "outline") && variants.some((v) => v.startsWith("focus"))) return "focus";
   return "line"; // border*, divide, ring, outline
 };
 
@@ -206,7 +207,7 @@ const rules = [];
 const skipped = [];
 const assigned = new Map(); // `${role}:${hex}` → slot (보고용)
 for (const t of tokens.values()) {
-  const role = roleOf(t.prop, t.hex);
+  const role = roleOf(t.prop, t.hex, t.variants);
   // border-white 등 흰 선은 카드와 같은 색 (색 바탕 위의 "오려낸" 테두리)
   const slot = t.hex === "ffffff" && role !== "bg" ? "card" : slotFor(t.hex, role, { placeholder: t.variants.includes("placeholder") });
   assigned.set(`${role}:${t.hex}${t.variants.includes("placeholder") ? ":ph" : ""}`, slot);
