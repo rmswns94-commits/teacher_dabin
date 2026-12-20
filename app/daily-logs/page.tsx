@@ -822,12 +822,13 @@ export default async function DailyLogsPage({
           </Card>
 
           {selectedDate ? (
-            <div className="mt-6">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <h2 className="card-title text-[#2d2928]">
+            // 고른 날 영역 — 달력과 구분되게 카드 하나로 묶는다. 날짜(큰 제목) 아래 소제목들은 한 단계 작게.
+            <Card className="mt-6 p-4 md:p-5">
+              <div className="flex flex-wrap items-baseline gap-2 border-b border-[#efe9e5] pb-3">
+                <h2 className="text-xl font-bold text-[#2d2928]">
                   {formatKoreanDate(selectedDate, true)}
                 </h2>
-                <span className="text-sm text-[#8a7b77]">
+                <span className="text-sm text-[#7b746f]">
                   {dateLogs.length > 0 ? `수업 ${dateLogs.length}개` : ""}
                 </span>
               </div>
@@ -856,8 +857,8 @@ export default async function DailyLogsPage({
               {/* 보강 — 그날 1회 진행하는 실제 수업. 반 아이콘·이름·시간을 그대로 보여준다 */}
               {!closedDateSet.has(selectedDate) &&
               (supplementsByDate.get(selectedDate) ?? []).length > 0 ? (
-                <div className="mt-3">
-                  <h3 className="card-title text-[#8f5470]">보강 수업</h3>
+                <div className="mt-4">
+                  <h3 className="section-title text-[#8f5470]">보강 수업</h3>
                   <ul className="mt-2 space-y-2">
                     {[...(supplementsByDate.get(selectedDate) ?? [])]
                       .sort((a, b) => a.startTime.localeCompare(b.startTime))
@@ -887,8 +888,8 @@ export default async function DailyLogsPage({
 
               {/* 정규수업 1회 변경 — 이 날짜에 수업이 사라졌거나(휴강·날짜 변경) 새로 생긴 이유 */}
               {!closedDateSet.has(selectedDate) && (changesByDate.get(selectedDate) ?? []).length > 0 ? (
-                <div className="mt-3">
-                  <h3 className="card-title text-[#8f5470]">수업 변경</h3>
+                <div className="mt-4">
+                  <h3 className="section-title text-[#8f5470]">수업 변경</h3>
                   <ul className="mt-2 space-y-2">
                     {(changesByDate.get(selectedDate) ?? []).map((change) => (
                       <li
@@ -909,9 +910,12 @@ export default async function DailyLogsPage({
                 </div>
               ) : null}
 
-              <div className="mt-3">
+              <div className="mt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="card-title text-[#8f5470]">오늘의 일정</h3>
+                  {/* 달력에서 고른 날이 오늘이 아닐 수 있다 — "오늘의 일정"이라 쓰면 오늘로 읽혔다 */}
+                  <h3 className="section-title text-[#8f5470]">
+                    {selectedDate === today ? "오늘 일정" : "이날 일정"}
+                  </h3>
                   <EventCreateButton
                     groups={groupOptions}
                     defaultDate={selectedDate}
@@ -921,7 +925,7 @@ export default async function DailyLogsPage({
                   />
                 </div>
                 {(eventsByDate.get(selectedDate) ?? []).length === 0 ? (
-                  <p className="mt-1.5 text-sm text-[#a08d97]">이날은 따로 등록된 일정이 없어요.</p>
+                  <p className="mt-1 text-sm text-[#7b746f]">이날은 따로 등록된 일정이 없어요.</p>
                 ) : (
                   <div className="mt-2 space-y-2">
                     {(eventsByDate.get(selectedDate) ?? []).map((event) => (
@@ -933,7 +937,7 @@ export default async function DailyLogsPage({
 
               {(makeupsByDate.get(selectedDate) ?? []).length > 0 ? (
                 <div className="mt-5">
-                  <h3 className="card-title text-[#8f5470]">보충 수업</h3>
+                  <h3 className="section-title text-[#8f5470]">보충 수업</h3>
                   <div className="mt-2 space-y-2">
                     {(makeupsByDate.get(selectedDate) ?? []).map((makeup) => (
                       <Link
@@ -956,7 +960,7 @@ export default async function DailyLogsPage({
                           <span className="text-sm text-[#6b6b74]">{makeup.group.name}</span>
                         ) : null}
                         {makeup.missed_progress ? (
-                          <span className="min-w-0 whitespace-pre-line break-words text-sm text-[#8a8a93]">
+                          <span className="min-w-0 whitespace-pre-line break-words text-sm text-[#6b6b74]">
                             {makeup.missed_progress}
                           </span>
                         ) : null}
@@ -966,19 +970,17 @@ export default async function DailyLogsPage({
                 </div>
               ) : null}
 
-              <h3 className="card-title mt-5 text-[#8f5470]">수업 기록</h3>
+              <h3 className="section-title mt-5 border-t border-[#efe9e5] pt-4 text-[#8f5470]">수업 기록</h3>
 
               {dateLogs.length === 0 ? (
-                <Card className="mt-2">
-                  <CardContent className="flex flex-col items-start gap-3 p-5 text-sm text-[#655d5d]">
-                    이 날짜에는 작성된 수업 기록이 없어요.
-                    <Button variant="secondary" size="sm" className="gap-1.5" asChild>
-                      <Link href={`/daily-logs/new?date=${selectedDate}`}>
-                        <Plus className="h-3.5 w-3.5" /> 수업 기록 작성하기
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                <div className="mt-2 flex flex-col items-start gap-3 text-sm text-[#655d5d]">
+                  이 날짜에는 작성된 수업 기록이 없어요.
+                  <Button variant="secondary" size="sm" className="gap-1.5" asChild>
+                    <Link href={`/daily-logs/new?date=${selectedDate}`}>
+                      <Plus className="h-3.5 w-3.5" /> 수업 기록 작성하기
+                    </Link>
+                  </Button>
+                </div>
               ) : (
                 <>
                   {/* 반 목록: content 전체 폭을 쓰는 가로 Card. 선택 전에는 빈 상세 panel 없음 */}
@@ -1006,11 +1008,12 @@ export default async function DailyLogsPage({
                           aria-current={isActive ? "true" : undefined}
                           aria-expanded={isActive}
                           className={cn(
-                            "scroll-mt-3 flex items-center gap-3.5 rounded-2xl border-2 border-dashed px-4 py-4 transition",
+                            // 실선 카드 — 점선은 "아직 비어 있음"처럼 읽혀 이미 쓴 기록과 맞지 않았다
+                            "scroll-mt-3 flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 transition",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8]",
                             isActive
-                              ? "border-[#d9c9ef] bg-[#f5f1fb] shadow-sm"
-                              : "border-[#f0dae2] bg-white/90 hover:border-[#e8cfda] hover:bg-[#fdf6f8]",
+                              ? "border-[#b9a8e6] bg-[#f5f1fb] shadow-sm"
+                              : "border-[#e6e6ea] bg-[#fcfbfd] hover:border-[#d9c9ef] hover:bg-[#f8f5fd]",
                           )}
                         >
                           <span
@@ -1028,7 +1031,7 @@ export default async function DailyLogsPage({
                               {log.group?.name ?? "수업 그룹"}
                             </span>
                             {meta.length > 0 ? (
-                              <span className="mt-0.5 block text-sm tabular-nums text-[#8a7b77]">
+                              <span className="mt-0.5 block text-sm tabular-nums text-[#6b6b74]">
                                 {meta.join(" · ")}
                               </span>
                             ) : null}
@@ -1036,7 +1039,7 @@ export default async function DailyLogsPage({
 
                           <span className="flex shrink-0 items-center gap-1.5">
                             <DailyLogStatusBadge status={log.status} />
-                            <ChevronRight className="h-4 w-4 text-[#c9b6bd]" aria-hidden />
+                            <ChevronRight className="h-4 w-4 text-[#9a8e95]" aria-hidden />
                           </span>
                         </Link>
 
@@ -1044,9 +1047,6 @@ export default async function DailyLogsPage({
                             (목록 맨 끝이 아니라 — 첫 카드를 눌러도 스크롤 없이 보인다) */}
                         {isActive && detail ? (
                           <div className="pb-2 pt-1">
-                            <h3 className="card-title mb-2 text-[#8f5470]">
-                              선택한 수업
-                            </h3>
                             <LessonLogDetail
                               detail={detail}
                               timeRange={timeFor(detail.group_id, detail.class_date)}
@@ -1060,9 +1060,9 @@ export default async function DailyLogsPage({
                   </div>
                 </>
               )}
-            </div>
+            </Card>
           ) : (
-            <div className="mt-6 text-center text-sm text-[#8a7b77]">
+            <div className="mt-6 text-center text-sm text-[#7b746f]">
               달력에서 날짜를 선택하면 그날의 수업 기록을 볼 수 있어요.
             </div>
           )}

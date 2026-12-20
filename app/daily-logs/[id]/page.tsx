@@ -47,7 +47,8 @@ export default async function DailyLogDetailPage({
         ) : null}
 
         <div className="pb-8">
-          <LessonLogDetail detail={log} timeRange={null} praises={praiseRows} />
+          {/* 반 이름·날짜·수업 제목은 위 페이지 제목에 있어 카드 머리에서는 뺀다 (중복 방지) */}
+          <LessonLogDetail detail={log} timeRange={null} praises={praiseRows} showIdentity={false} />
         </div>
       </main>
     </AppShell>

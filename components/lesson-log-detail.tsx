@@ -39,9 +39,10 @@ import {
 import type { DailyLogDetail } from "@/lib/supabase/queries/daily-logs";
 import type { PraiseCategory } from "@/lib/supabase/types";
 
+// 카드 안 큰 구획(출결·학생 기록 / 시험 / 학부모 전달) 제목 — 실선 + 진한 글씨로 구획을 또렷하게
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-5 border-t border-dashed border-[#f0dae2] pt-4 section-title text-[#8f5470]">
+    <div className="mt-6 border-t border-[#efe9e5] pt-4 section-title text-[#2b2b31]">
       {children}
     </div>
   );
@@ -53,10 +54,13 @@ export function LessonLogDetail({
   detail,
   timeRange,
   praises = [],
+  showIdentity = true,
 }: {
   detail: DailyLogDetail;
   timeRange: string | null;
   praises?: { student_id: string; category: string; comment?: string | null }[];
+  // 반 이름·날짜·수업 제목을 카드 머리에 보일지 — 상세 페이지는 페이지 제목에 이미 있어 false
+  showIdentity?: boolean;
 }) {
   const counts = { present: 0, late: 0, early_leave: 0, absent: 0 };
   for (const log of detail.lessonLogs) {
@@ -149,25 +153,35 @@ export function LessonLogDetail({
   return (
     <Card>
       <CardContent className="p-5">
-        {/* 수업 정보 */}
+        {/* 수업 정보 — 작성 상태는 배지로 이름 옆에 (예전엔 배지 하나뿐인 "상태" 칸이 따로 있었다) */}
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-lg font-semibold text-[#2d2928]">
-              {detail.group?.name ?? "수업 그룹"}
-            </div>
-            <div className="secondary-text mt-0.5 tabular-nums text-[#7b746f]">
-              {formatKoreanDate(detail.class_date, true)}
-              {timeRange ? ` · ${timeRange}` : ""}
-            </div>
-            {detail.group ? (
-              <div className="mt-1.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              {showIdentity ? (
+                <span className="text-lg font-semibold text-[#2d2928]">
+                  {detail.group?.name ?? "수업 그룹"}
+                </span>
+              ) : null}
+              <DailyLogStatusBadge status={detail.status} />
+              {detail.group ? (
                 <Link
                   href={`/groups/${detail.group.id}`}
                   className="secondary-text text-[#5c4ca8] hover:underline"
                 >
                   반 보기
                 </Link>
-              </div>
+              ) : null}
+            </div>
+            {showIdentity ? (
+              <>
+                <div className="secondary-text mt-0.5 tabular-nums text-[#7b746f]">
+                  {formatKoreanDate(detail.class_date, true)}
+                  {timeRange ? ` · ${timeRange}` : ""}
+                </div>
+                {detail.title ? (
+                  <div className="body-text mt-1.5 font-medium text-[#2a2323]">{detail.title}</div>
+                ) : null}
+              </>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -185,24 +199,9 @@ export function LessonLogDetail({
           </div>
         </div>
 
-        {/* 수업 요약 — 상태 · 수업 제목 · 공통 진도 (수업 내용은 공통 진도로 통합됨) */}
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded-2xl bg-[#f8f3ef] p-3.5">
-            <div className="section-title text-[#8b7b77]">
-              상태
-            </div>
-            <div className="mt-2">
-              <DailyLogStatusBadge status={detail.status} />
-            </div>
-          </div>
-          <div className="rounded-2xl bg-[#f5f2ff] p-3.5">
-            <div className="section-title text-[#8b7b77]">
-              수업 제목
-            </div>
-            <div className="body-text mt-1.5 font-medium text-[#2a2323]">
-              {detail.title || "입력된 제목이 없어요."}
-            </div>
-          </div>
+        {/* 수업 요약 — 진도 · 숙제 · 다음 계획 · 할 일을 한 격자에. items-start: 옆 칸 높이에 맞춰
+            색 상자가 늘어나 텅 비어 보이지 않게 각자 내용 높이만큼만 (수업 내용은 공통 진도로 통합됨) */}
+        <div className="mt-4 grid items-start gap-3 md:grid-cols-2">
           <div className="rounded-2xl bg-[#edf9f3] p-3.5">
             <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden /> 공통 진도
@@ -212,111 +211,106 @@ export function LessonLogDetail({
                 raw={mergedProgress || (!(detail.school_progress?.length || detail.textbook_progress?.length) ? "기록된 진도가 없어요." : "")} />
             </div>
           </div>
+          {detail.homeworkAssignments.length > 0 ? (
+            // 오늘 숙제(구조화) — 완료일 오름차순, 원문 전체(줄바꿈 보존, truncate 없음)
+            <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
+              <div className="flex items-center gap-1.5 section-title text-[#94702f]">
+                <NotebookTabs className="h-3.5 w-3.5" aria-hidden /> 오늘 숙제
+                <span className="secondary-text font-normal text-[#94702f]">
+                  · {detail.homeworkAssignments.length}개
+                </span>
+              </div>
+              {/* 목록형 preview: 7개 초과면 접기 — 개수 표시(N개)는 전체 기준 그대로 */}
+              <div className="mt-1.5">
+              <MixedContextList items={detail.homeworkAssignments} expandable renderItem={(hw) => (
+                  <div key={hw.id} className="min-w-0">
+                    <div className="text-sm font-semibold text-[#94702f]">
+                      {formatKoreanDate(hw.due_date)}까지
+                    </div>
+                    {/* 대상(공통/학생) 칩 + 교재·학교 칩 + 내용 — 공용 표시 컴포넌트 */}
+                    <HomeworkItemBody item={hw} className="mt-1 text-[#5c4a2e]" />
+                  </div>
+                )} />
+              </div>
+            </div>
+          ) : null}
+          {detail.homework &&
+          // 구조화 숙제의 파생 mirror 텍스트는 중복이라 숨긴다 (진짜 legacy 메모만 표시).
+          // 대상 라벨이 없던 옛 mirror 형식도 인식한다 — 과거 일지에 중복 블록이 생기지 않게.
+          !isDerivedHomeworkMirror(
+            detail.homework,
+            detail.homeworkAssignments.map((hw) => ({
+              content: hw.content,
+              dueDate: hw.due_date,
+              textbook: hw.textbook,
+              school: hw.school,
+              // 저장 mirror가 학년 라벨까지 포함하므로 같은 기준으로 재구성해야 일치한다
+              grade: hw.grade ?? null,
+              assignedStudentName: hw.assignedStudentName,
+            })),
+          ) ? (
+            <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
+              <div className="flex items-center gap-1.5 section-title text-[#94702f]">
+                <NotebookTabs className="h-3.5 w-3.5" aria-hidden />
+                {detail.homeworkAssignments.length > 0 ? "숙제 메모" : "오늘 숙제"}
+                {detail.homework_due_date ? (
+                  <span className="secondary-text font-normal text-[#94702f]">· {formatKoreanDate(detail.homework_due_date)}</span>
+                ) : null}
+              </div>
+              <div className="body-text mt-1.5 whitespace-pre-line text-[#5c4a2e]">
+                {detail.homework}
+              </div>
+            </div>
+          ) : null}
+          {hasPlans ? (
+            <div className="rounded-2xl bg-[#eef7f2] p-3.5">
+              <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
+                <CircleArrowRight className="h-3.5 w-3.5" aria-hidden /> 다음 수업 계획
+                {detail.next_plan_date ? (
+                  <span className="secondary-text font-normal text-[#3e7d6b]">· {formatKoreanDate(detail.next_plan_date)}</span>
+                ) : null}
+              </div>
+              <div className="mt-1.5 min-w-0 text-[#33473f]">
+                <SavedLessonSections school={detail.school_plans} textbook={detail.textbook_plans} raw={detail.next_lesson_plan} />
+              </div>
+            </div>
+          ) : null}
+          {tasks.length > 0 ? (
+            // 저장된 할 일 내용/context + 연결된 Todo의 완료 상태 (조회만, 복제 없음)
+            <div className="rounded-2xl bg-[#f5f1fb] p-3.5">
+              <div className="flex items-center gap-1.5 section-title text-[#5d4ba5]">
+                <CheckCheck className="h-3.5 w-3.5" aria-hidden /> 해야 할 일
+                <span className="secondary-text font-normal text-[#6d5aa8]">
+                  · {tasks.length}개
+                </span>
+              </div>
+              <div className="mt-1.5">
+              <MixedContextList items={tasks} expandable renderItem={(task) => (
+                  <div key={task.id} className="min-w-0">
+                    <div className="secondary-text flex flex-wrap items-center gap-1.5 text-[#6d5aa8]">
+                      {task.dueDate ? (
+                        <span className="tabular-nums">{formatKoreanDate(task.dueDate)}</span>
+                      ) : null}
+                      {task.completed !== null ? <span
+                        className={
+                          task.completed
+                            ? "rounded-full bg-[#e4f4ec] px-2 py-0.5 text-[#3d7f64]"
+                            : "rounded-full bg-[#f0eae4] px-2 py-0.5 text-[#6b6b74]"
+                        }
+                      >
+                        {task.completed ? "완료됨" : "미완료"}
+                      </span> : null}
+                      <ContextChip item={task} />
+                    </div>
+                    <div className="body-text mt-1 whitespace-pre-wrap break-words text-[#4a4160]">
+                      {task.text}
+                    </div>
+                  </div>
+                )} />
+              </div>
+            </div>
+          ) : null}
         </div>
-
-        {detail.homework || hasPlans || detail.homeworkAssignments.length > 0 || tasks.length > 0 ? (
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {detail.homeworkAssignments.length > 0 ? (
-              // 오늘 숙제(구조화) — 완료일 오름차순, 원문 전체(줄바꿈 보존, truncate 없음)
-              <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
-                <div className="flex items-center gap-1.5 section-title text-[#94702f]">
-                  <NotebookTabs className="h-3.5 w-3.5" aria-hidden /> 오늘 숙제
-                  <span className="secondary-text font-normal text-[#ad8c53]">
-                    · {detail.homeworkAssignments.length}개
-                  </span>
-                </div>
-                {/* 목록형 preview: 7개 초과면 접기 — 개수 표시(N개)는 전체 기준 그대로 */}
-                <div className="mt-1.5">
-                <MixedContextList items={detail.homeworkAssignments} expandable renderItem={(hw) => (
-                    <div key={hw.id} className="min-w-0">
-                      <div className="text-sm font-semibold text-[#ad8c53]">
-                        {formatKoreanDate(hw.due_date)}까지
-                      </div>
-                      {/* 대상(공통/학생) 칩 + 교재·학교 칩 + 내용 — 공용 표시 컴포넌트 */}
-                      <HomeworkItemBody item={hw} className="mt-1 text-[#5c4a2e]" />
-                    </div>
-                  )} />
-                </div>
-              </div>
-            ) : null}
-            {detail.homework &&
-            // 구조화 숙제의 파생 mirror 텍스트는 중복이라 숨긴다 (진짜 legacy 메모만 표시).
-            // 대상 라벨이 없던 옛 mirror 형식도 인식한다 — 과거 일지에 중복 블록이 생기지 않게.
-            !isDerivedHomeworkMirror(
-              detail.homework,
-              detail.homeworkAssignments.map((hw) => ({
-                content: hw.content,
-                dueDate: hw.due_date,
-                textbook: hw.textbook,
-                school: hw.school,
-                // 저장 mirror가 학년 라벨까지 포함하므로 같은 기준으로 재구성해야 일치한다
-                grade: hw.grade ?? null,
-                assignedStudentName: hw.assignedStudentName,
-              })),
-            ) ? (
-              <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
-                <div className="flex items-center gap-1.5 section-title text-[#94702f]">
-                  <NotebookTabs className="h-3.5 w-3.5" aria-hidden />
-                  {detail.homeworkAssignments.length > 0 ? "숙제 메모" : "오늘 숙제"}
-                  {detail.homework_due_date ? (
-                    <span className="secondary-text font-normal text-[#ad8c53]">· {formatKoreanDate(detail.homework_due_date)}</span>
-                  ) : null}
-                </div>
-                <div className="body-text mt-1.5 whitespace-pre-line text-[#5c4a2e]">
-                  {detail.homework}
-                </div>
-              </div>
-            ) : null}
-            {hasPlans ? (
-              <div className="rounded-2xl bg-[#eef7f2] p-3.5">
-                <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
-                  <CircleArrowRight className="h-3.5 w-3.5" aria-hidden /> 다음 수업 계획
-                  {detail.next_plan_date ? (
-                    <span className="secondary-text font-normal text-[#5f9683]">· {formatKoreanDate(detail.next_plan_date)}</span>
-                  ) : null}
-                </div>
-                <div className="mt-1.5 min-w-0 text-[#33473f]">
-                  <SavedLessonSections school={detail.school_plans} textbook={detail.textbook_plans} raw={detail.next_lesson_plan} />
-                </div>
-              </div>
-            ) : null}
-            {tasks.length > 0 ? (
-              // 저장된 할 일 내용/context + 연결된 Todo의 완료 상태 (조회만, 복제 없음)
-              <div className="rounded-2xl bg-[#f5f1fb] p-3.5">
-                <div className="flex items-center gap-1.5 section-title text-[#5d4ba5]">
-                  <CheckCheck className="h-3.5 w-3.5" aria-hidden /> 해야 할 일
-                  <span className="secondary-text font-normal text-[#8a7ba8]">
-                    · {tasks.length}개
-                  </span>
-                </div>
-                <div className="mt-1.5">
-                <MixedContextList items={tasks} expandable renderItem={(task) => (
-                    <div key={task.id} className="min-w-0">
-                      <div className="secondary-text flex flex-wrap items-center gap-1.5 text-[#8a7ba8]">
-                        {task.dueDate ? (
-                          <span className="tabular-nums">{formatKoreanDate(task.dueDate)}</span>
-                        ) : null}
-                        {task.completed !== null ? <span
-                          className={
-                            task.completed
-                              ? "rounded-full bg-[#e4f4ec] px-2 py-0.5 text-[#3d7f64]"
-                              : "rounded-full bg-[#f0eae4] px-2 py-0.5 text-[#8a7b77]"
-                          }
-                        >
-                          {task.completed ? "완료됨" : "미완료"}
-                        </span> : null}
-                        <ContextChip item={task} />
-                      </div>
-                      <div className="body-text mt-1 whitespace-pre-wrap break-words text-[#4a4160]">
-                        {task.text}
-                      </div>
-                    </div>
-                  )} />
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
 
         {detail.memo ? (
           <div className="mt-3 rounded-2xl bg-[#f8f3ef] p-3.5">
@@ -368,7 +362,7 @@ export function LessonLogDetail({
           <span className="rounded-full bg-[#f9e7e5] px-2 py-1 tabular-nums text-[#a26660]">결석 {counts.absent}</span>
         </div>
 
-        <div className="mt-2 divide-y divide-dashed divide-[#f4e2e8]">
+        <div className="mt-2 divide-y divide-[#f0ebe8]">
           {detail.lessonLogs.map((lessonLog) => {
             const makeup = makeupByLessonLog.get(lessonLog.id);
             const studentPraises = lessonLog.student
@@ -395,7 +389,7 @@ export function LessonLogDetail({
                 {/* 출결 사유 — 지각/조퇴/결석에 사유가 있을 때만 (없으면 줄 자체를 만들지 않는다) */}
                 {lessonLog.attendance !== "present" && lessonLog.attendance_reason ? (
                   <div className="secondary-text mt-1 whitespace-pre-wrap break-words text-[#564d4d]">
-                    <span className="font-semibold text-[#8a7b77]">사유 </span>
+                    <span className="font-semibold text-[#7b746f]">사유 </span>
                     {lessonLog.attendance_reason}
                   </div>
                 ) : null}
@@ -469,7 +463,7 @@ export function LessonLogDetail({
                       <div className="text-[#8a5d52]">보완 · {parseNoteItems(lessonLog.improvements).join(" · ")}</div>
                     ) : null}
                     {lessonLog.memo ? (
-                      <div className="whitespace-pre-line break-words text-[#8a7b77]">메모 · {lessonLog.memo}</div>
+                      <div className="whitespace-pre-line break-words text-[#7b746f]">메모 · {lessonLog.memo}</div>
                     ) : null}
                   </div>
                 )}
