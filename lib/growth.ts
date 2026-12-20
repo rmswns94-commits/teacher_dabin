@@ -370,6 +370,91 @@ export function growthBadgeDetail(
   }
 }
 
+// ---- 응원 문구 "조금만 더!" — 아깝게 놓친 성장왕 ----
+// 최소 기록은 채웠는데 하나만 더 잘했으면 받았을 성장왕만 고른다. 판정 결과 숫자(stats)만 쓰고 저장하지 않는다.
+// - 숙제왕: 마감일 수 최소 기준을 채웠고, 안 한 숙제 1개만 더 했으면 80%
+// - 복습왕 · 태도 5종: 평가 중 1번만 더 좋았으면 기준 비율
+// - 단어왕 · 문법왕 · 독해왕: 시험 1번만 더 통과했으면 80% (월 결산 시험 집계가 있을 때만)
+// - 틈새왕: 진행 중인 기간에 남은 보충이 딱 1개 (끝난 기간엔 더 할 수 없다)
+// - 개근은 제외 — 지각·결석을 콕 집는 말이 되기 쉽다.
+// - 기록 수가 모자란 경우도 제외 — 학생이 못 한 게 아니라 수업이 적었던 것 (예: 주 1회 반의 주간 태도 평가).
+export type GrowthNearMiss = { type: GrowthAchievementType; unit: "개" | "번" };
+
+// 학생 화면에 보여 줄 최대 개수 (교사용 주간 리포트는 전부)
+export const GROWTH_NEAR_MISS_STUDENT_LIMIT = 2;
+
+const attitudeTypes = new Set<GrowthAchievementType>(attitudeRules.map((rule) => rule.type));
+const testTypes = new Set<GrowthAchievementType>(growthTestCategories.map((meta) => meta.type));
+
+// 하나만 더 좋았으면 기준 비율을 넘는가 (이미 넘었거나, 둘 이상 모자라면 false)
+function oneShort(stat: GrowthStat | undefined, ratio: number) {
+  if (!stat || stat.positive >= stat.evaluated) {
+    return false;
+  }
+  return !meetsRatio(stat.positive, stat.evaluated, ratio) && meetsRatio(stat.positive + 1, stat.evaluated, ratio);
+}
+
+export function growthNearMisses(
+  growth: Pick<WeeklyGrowthResult, "achieved" | "stats" | "homeworkDueDates">,
+  options: { mode: "week" | "month"; ongoing: boolean },
+): GrowthNearMiss[] {
+  const minRecords = GROWTH_MIN_RECORDS[options.mode];
+  const achieved = new Set(growth.achieved);
+  const out: GrowthNearMiss[] = [];
+  for (const type of growthAchievementValues) {
+    if (achieved.has(type)) {
+      continue;
+    }
+    const stat = growth.stats[type];
+    if (type === "homework_master") {
+      if (growth.homeworkDueDates >= minRecords && oneShort(stat, GROWTH_CONFIG.homework.ratio)) {
+        out.push({ type, unit: "개" });
+      }
+    } else if (type === "review_master" || attitudeTypes.has(type)) {
+      const ratio = type === "review_master" ? GROWTH_CONFIG.review.ratio : GROWTH_CONFIG.attitude.ratio;
+      if ((stat?.evaluated ?? 0) >= minRecords && oneShort(stat, ratio)) {
+        out.push({ type, unit: "번" });
+      }
+    } else if (testTypes.has(type)) {
+      if ((stat?.evaluated ?? 0) >= GROWTH_CONFIG.test.minSamples && oneShort(stat, GROWTH_CONFIG.test.passRatio)) {
+        out.push({ type, unit: "번" });
+      }
+    } else if (type === "makeup_master") {
+      if (options.ongoing && stat && stat.evaluated >= GROWTH_CONFIG.all.minSamples && stat.evaluated - stat.positive === 1) {
+        out.push({ type, unit: "개" });
+      }
+    }
+  }
+  return out;
+}
+
+// 학생 화면 문장. 지난 평가는 바꿀 수 없어서 "차이예요"(사실)로, 지금 할 수 있는 것(진행 중인 기간의 숙제·보충)만 "~하면"으로 쓴다.
+export function growthNearMissSentence(miss: GrowthNearMiss, ongoing: boolean): string {
+  const label = growthLabels[miss.type];
+  if (miss.type === "homework_master" && ongoing) {
+    return "숙제 1개만 더 해 오면 숙제왕이에요!";
+  }
+  if (miss.type === "makeup_master") {
+    return "보충 1개만 끝내면 틈새왕이에요!";
+  }
+  if (testTypes.has(miss.type)) {
+    return `${label}까지 시험 1번 차이예요!`;
+  }
+  return `${label}까지 딱 1${miss.unit} 차이예요!`;
+}
+
+// 교사용 짧은 표기 (예: "📚 숙제왕 1개 차이")
+export function growthNearMissShort(miss: GrowthNearMiss): string {
+  const head = `${growthEmojis[miss.type]} ${growthLabels[miss.type]}`;
+  if (miss.type === "makeup_master") {
+    return `${head} 보충 1개 남음`;
+  }
+  if (testTypes.has(miss.type)) {
+    return `${head} 시험 1번 차이`;
+  }
+  return `${head} 1${miss.unit} 차이`;
+}
+
 // ---- 안내 카드 문구 (성장노트 "왕은 어떻게 선정되나요?") ----
 // 숫자는 전부 GROWTH_MIN_RECORDS / GROWTH_CONFIG에서 파생 — 설명용 threshold를 따로 하드코딩하지 않는다.
 

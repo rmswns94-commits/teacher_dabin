@@ -40,12 +40,15 @@ import {
   growthBadgeDetail,
   growthEmojis,
   growthLabels,
+  growthNearMisses,
+  growthNearMissShort,
   monthlyTestStatsByStudent,
   recentVocabPercentsOf,
   scopeMakeupsToWeek,
 } from "@/lib/growth";
 import { periodHomeworkFor } from "@/lib/growth-awards";
-import { getGrowthHomeworkRows } from "@/lib/supabase/queries/growth-notes";
+import { getGrowthHomeworkRows, getStudentAssessmentHistory } from "@/lib/supabase/queries/growth-notes";
+import { vocabularyStreakChallenge, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 import { nextClassDateAfter } from "@/lib/schedule";
 import {
   TIMELINE_PAGE_SIZE,
@@ -232,6 +235,7 @@ export default async function StudentDetailPage({
     schedules,
     vocabMistakes,
     homeworkRows,
+    assessmentHistory,
   ] = await Promise.all([
       getStudentByIdForCurrentUser(id),
       getCurrentUserGroups(),
@@ -247,6 +251,8 @@ export default async function StudentDetailPage({
       getStudentVocabMistakes(id, addDaysStr(today, -180)),
       // 숙제왕 — 선택 주 배정 숙제 (학생 1명 batch 1쿼리)
       getGrowthHomeworkRows(homeworkPeriod.start, homeworkPeriod.end, [id]),
+      // 단어 연속 만점 예고 — streak는 180일 창 밖에서 이어질 수 있어 확정 시험 이력 전체로 센다 (성장노트와 같은 source)
+      getStudentAssessmentHistory(id, today),
     ]);
 
   if (!student) {
@@ -433,6 +439,17 @@ export default async function StudentDetailPage({
     // 틈새왕: 이미 불러온 보충 기록에서 선택 주에 귀속되는 것만
     weekMakeups: scopeMakeupsToWeek(makeups, weekStart, weekEnd),
   });
+  // 응원 문구 "조금만 더!" — 학생 성장노트와 같은 규칙. 교사 화면은 개수 제한 없이 전부 보여 준다.
+  const weekNearMisses = growthNearMisses(weeklyGrowth, { mode: "week", ongoing: today <= weekEnd });
+  const weekStreakChallenge = assessmentHistory.complete
+    ? vocabularyStreakChallenge(vocabularyTestsOf(assessmentHistory.rows).get(id) ?? [], homeworkPeriod.end)
+    : null;
+  const weekCheers = [
+    ...weekNearMisses.map(growthNearMissShort),
+    ...(weekStreakChallenge
+      ? [`✨ 단어 만점 ${weekStreakChallenge.current}연속 (다음 만점이면 ${weekStreakChallenge.milestone}연속)`]
+      : []),
+  ];
 
   return (
     <AppShell>
@@ -848,6 +865,11 @@ export default async function StudentDetailPage({
                               `${growthLabels[type as GrowthAchievementType]} ${stat!.positive}/${stat!.evaluated}`,
                           )
                           .join(" · ")}
+                      </div>
+                    ) : null}
+                    {weekCheers.length > 0 ? (
+                      <div data-week-cheers className="secondary-text text-[#8a6418]">
+                        🌟 조금만 더: {weekCheers.join(" · ")}
                       </div>
                     ) : null}
 

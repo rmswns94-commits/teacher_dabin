@@ -159,6 +159,9 @@ function board({ mode, anchor, today }) {
 
   const achievements = {};
   const badges = {};
+  const nearMisses = {};
+  // 응원 문구 — 오늘이 기간 안이면 진행 중
+  const ongoing = today <= periodEnd;
   for (const id of STUDENTS) {
     const rows = lessonRows.filter((row) => row.student_id === id);
     const periodRows = rows.filter((row) => row.class_date >= periodStart);
@@ -176,6 +179,7 @@ function board({ mode, anchor, today }) {
     });
     achievements[id] = result.achieved;
     badges[id] = note.growthBadgesOf(result, wordKingMonth?.label ?? null);
+    nearMisses[id] = growth.growthNearMisses(result, { mode, ongoing }).map((miss) => miss.type);
   }
   const metrics = awardsLib.buildStudentGrowthMetrics({
     studentIds: STUDENTS,
@@ -193,7 +197,7 @@ function board({ mode, anchor, today }) {
   const titleCounts = STUDENTS.map((id) => achievements[id].length + (won.get(id)?.length ?? 0));
   const max = note.kingOfKingsMaxCount(titleCounts);
   const kings = STUDENTS.filter((id, index) => note.isKingOfKings(titleCounts[index], max));
-  return { achievements, badges, winners, awards, kings };
+  return { achievements, badges, nearMisses, winners, awards, kings };
 }
 
 const scenarios = {
@@ -207,7 +211,7 @@ const scenarios = {
 if (process.env.FIXTURE_PRINT) {
   for (const [name, scenario] of Object.entries(scenarios)) {
     const result = board(scenario);
-    console.log(name, JSON.stringify({ achievements: result.achievements, winners: result.winners, kings: result.kings }));
+    console.log(name, JSON.stringify({ achievements: result.achievements, nearMisses: result.nearMisses, winners: result.winners, kings: result.kings }));
   }
   process.exit(0);
 }
@@ -225,6 +229,9 @@ const EXPECTED = {
       // 숙제 3/4(75% — h12는 주 끝난 뒤 완료) · 복습 4/5(80%) · 노력 2/3 · 전부 정시
       D: ["review_master", "effort_master", "attendance_master"],
     },
+    // 응원 문구(1개 차이): B 복습 1/2 → 2/2, 참여 1/2 → 2/2 / D 숙제 3/4 → 4/4 (마감일 4번)
+    // A·C는 받을 수 있는 건 다 받았고 나머지는 최소 기록 미달 · B 숙제는 마감일 1번이라 제외 · B 지각은 개근이라 제외
+    nearMisses: { A: [], B: ["review_master", "presentation_master"], C: [], D: ["homework_master"] },
     // 도약왕: D만 이전 주 기록 3개(복습 0/3) → 이번 주 7/9. 만점왕: 월중 주라 선정 안 함
     winners: { improvement: ["D"], vocabPerfect: [] },
     // A 4개 · B 0 · C 3 · D 3 + 도약왕 = 4
@@ -241,6 +248,8 @@ const EXPECTED = {
       // 숙제 4/4(11/24 완료가 월 안) / 복습 4/8(50%) / 노력 3회(미달) / 독해 1/1
       D: ["homework_master", "attendance_master", "reading_master"],
     },
+    // 응원 문구: B 문법 3/4 → 4/4. D 복습 4/8은 1번 더 좋아도 5/8(63%)라 제외. 나머지는 월간 최소 4회 미달
+    nearMisses: { A: [], B: ["grammar_master"], C: [], D: [] },
     // 도약왕: 10월 기록 없음 → 후보 없음. 만점왕: A 3연속1+5연속1 = 2, B 3연속 2 = 2 → 공동
     winners: { improvement: [], vocabPerfect: ["A", "B"] },
     // A 2+1 · B 1+1 · C 4 · D 3
@@ -254,6 +263,8 @@ const EXPECTED = {
       C: ["vocabulary_master", "grammar_master"],
       D: ["reading_master"],
     },
+    // 11월 결산 시험만 — B 문법 3/4
+    nearMisses: { A: [], B: ["grammar_master"], C: [], D: [] },
     winners: { improvement: [], vocabPerfect: ["A", "B"] },
     // A 1+1 · B 1+1 · C 2 · D 1
     kings: ["A", "B", "C"],
@@ -263,6 +274,7 @@ const EXPECTED = {
 for (const [name, scenario] of Object.entries(scenarios)) {
   const result = board(scenario);
   check(`${name}: 성장왕`, () => assert.deepEqual(result.achievements, EXPECTED[name].achievements));
+  check(`${name}: 응원 문구(아깝게 놓친 성장왕)`, () => assert.deepEqual(result.nearMisses, EXPECTED[name].nearMisses));
   check(`${name}: 왕 winners`, () => assert.deepEqual(result.winners, EXPECTED[name].winners));
   check(`${name}: 왕중왕`, () => assert.deepEqual(result.kings, EXPECTED[name].kings));
 }
@@ -332,6 +344,80 @@ check("이름·이모지 중복 없음 (성장왕 + 왕)", () => {
   const emojis = [...growth.growthAchievementValues.map((type) => growth.growthEmojis[type]), ...awardsLib.growthAwardKeys.map((key) => awardsLib.growthAwardMeta[key].emoji)];
   assert.equal(new Set(labels).size, labels.length);
   assert.equal(new Set(emojis).size, emojis.length);
+});
+
+// ── 응원 문구 "조금만 더!" ──
+check("응원 문구 문장 — 진행 중인 숙제·보충만 '~하면', 나머지는 '차이예요'", () => {
+  const sentence = (type, unit, ongoing) => growth.growthNearMissSentence({ type, unit }, ongoing);
+  assert.equal(sentence("homework_master", "개", true), "숙제 1개만 더 해 오면 숙제왕이에요!");
+  assert.equal(sentence("homework_master", "개", false), "숙제왕까지 딱 1개 차이예요!");
+  assert.equal(sentence("review_master", "번", true), "복습왕까지 딱 1번 차이예요!");
+  assert.equal(sentence("focus_master", "번", false), "집중왕까지 딱 1번 차이예요!");
+  assert.equal(sentence("grammar_master", "번", false), "문법왕까지 시험 1번 차이예요!");
+  assert.equal(sentence("makeup_master", "개", true), "보충 1개만 끝내면 틈새왕이에요!");
+  assert.equal(growth.growthNearMissShort({ type: "homework_master", unit: "개" }), "📚 숙제왕 1개 차이");
+  assert.equal(growth.growthNearMissShort({ type: "grammar_master", unit: "번" }), "✏️ 문법왕 시험 1번 차이");
+  assert.equal(growth.growthNearMissShort({ type: "makeup_master", unit: "개" }), "🧩 틈새왕 보충 1개 남음");
+});
+check("응원 문구 제외 — 최소 기록 미달 · 2개 이상 차이 · 개근 · 끝난 주의 틈새왕", () => {
+  const rec = (fields) => ({ attendance: "present", focusLevel: null, participationLevel: null, questionLevel: null, kindnessLevel: null, effortLevel: null, onlineReviewCompleted: null, ...fields });
+  const misses = (input, ongoing = false) =>
+    growth.growthNearMisses(growth.computeWeeklyGrowth({ mode: "week", recentVocabPercents: [], ...input }), { mode: "week", ongoing }).map((m) => m.type);
+  // 집중 평가 1회(좋음) — 주 2회 미달이라 응원하지 않는다 (주 1회 반이 매주 "1번 차이"가 되지 않게)
+  assert.deepEqual(misses({ weekRecords: [rec({ focusLevel: "good" })] }), []);
+  // 집중 1/5 → 1번 더 좋아도 2/5(40%) — 응원 없음 / 2/4 → 3/4(75%) 응원
+  assert.deepEqual(misses({ weekRecords: [rec({ focusLevel: "good" }), ...Array(4).fill(rec({ focusLevel: "normal" }))] }), []);
+  assert.deepEqual(misses({ weekRecords: [rec({ focusLevel: "good" }), rec({ focusLevel: "good" }), rec({ focusLevel: "normal" }), rec({ focusLevel: "normal" })] }), ["focus_master"]);
+  // 지각 1번 — 개근은 응원 문구에서 뺀다
+  assert.deepEqual(misses({ weekRecords: [rec({}), rec({ attendance: "late" })] }), []);
+  // 숙제 마감일 2번 2/3 → 3/3이면 받음. 마감일 1번이면 제외
+  assert.deepEqual(misses({ weekRecords: [], periodHomework: { dueDates: 2, total: 3, completed: 2 } }), ["homework_master"]);
+  assert.deepEqual(misses({ weekRecords: [], periodHomework: { dueDates: 1, total: 3, completed: 2 } }), []);
+  // 틈새왕: 남은 보충 1개 — 진행 중인 주만
+  const makeup = (status) => ({ status, scheduled_date: "2026-11-18", completed_date: status === "completed" ? "2026-11-18" : null });
+  assert.deepEqual(misses({ weekRecords: [], weekMakeups: [makeup("completed"), makeup("scheduled")] }, true), ["makeup_master"]);
+  assert.deepEqual(misses({ weekRecords: [], weekMakeups: [makeup("completed"), makeup("scheduled")] }, false), []);
+  assert.deepEqual(misses({ weekRecords: [], weekMakeups: [makeup("scheduled"), makeup("scheduled")] }, true), []);
+});
+check("단어 연속 만점 예고 — 다음 시험이 만점이면 3/5연속, 보는 주 뒤에 시험이 있으면 없음", () => {
+  const tests = (dates) => dates.map((date) => ({ date, perfect: true }));
+  assert.deepEqual(streakLib.vocabularyStreakChallenge(tests(["2026-11-02", "2026-11-04"]), "2026-11-08"), { current: 2, milestone: 3 });
+  assert.deepEqual(streakLib.vocabularyStreakChallenge(tests(["a", "b", "c", "d"].map((_, i) => `2026-11-0${i + 1}`)), "2026-11-08"), { current: 4, milestone: 5 });
+  assert.equal(streakLib.vocabularyStreakChallenge(tests(["2026-11-01", "2026-11-02", "2026-11-03"]), "2026-11-08"), null);
+  // 5연속 달성 뒤 0부터 다시 → 만점 7번 연속이면 현재 2 → 3연속 예고
+  assert.deepEqual(streakLib.vocabularyStreakChallenge(tests([1, 2, 3, 4, 5, 6, 7].map((d) => `2026-11-0${d}`)), "2026-11-08"), { current: 2, milestone: 3 });
+  // C: 11/3·11/5 만점 → 11/16 주(끝 11/22) 기준으론 2연속이지만 11/24에 이미 다음 시험을 봤다 → 예고 없음
+  const cTests = streakLib.vocabularyTestsOf(HISTORY).get("C");
+  assert.equal(streakLib.vocabularyStreakChallenge(cTests, "2026-11-22"), null);
+  assert.deepEqual(streakLib.vocabularyStreakChallenge(cTests.filter((t) => t.date <= "2026-11-22"), "2026-11-22"), { current: 2, milestone: 3 });
+  // 수업 브리핑도 같은 규칙
+  assert.equal(streakLib.nextStreakMilestone(2), 3);
+  assert.equal(streakLib.nextStreakMilestone(4), 5);
+  assert.equal(streakLib.nextStreakMilestone(3), null);
+});
+check("학생 성장노트 '조금만 더!' — 최대 2개 + 만점 예고, 숙제 목표와 중복 없음", () => {
+  const rec = (fields) => ({ attendance: "present", homeworkStatus: null, focusLevel: null, participationLevel: null, questionLevel: null, kindnessLevel: null, effortLevel: null, onlineReviewCompleted: null, vocabRetest: false, strengths: null, ...fields });
+  const base = { studentName: "학생", groupNames: [], weekStart: "2026-11-16", weekEnd: "2026-11-22", recentVocabPercents: [], weekPraiseComments: [], weekMakeups: [] };
+  // 숙제 3/4 · 복습 1/2 · 집중 1/2 · 발표 1/2 → 4개 응원 후보 중 앞 2개 + 만점 예고
+  const vm = note.buildGrowthNoteViewModel({
+    ...base,
+    ongoing: true,
+    weekRecords: [
+      rec({ onlineReviewCompleted: true, focusLevel: "good", participationLevel: "active" }),
+      rec({ onlineReviewCompleted: false, focusLevel: "normal", participationLevel: "normal" }),
+    ],
+    periodHomework: { dueDates: 2, total: 4, completed: 3 },
+    streakChallenge: { current: 2, milestone: 3 },
+  });
+  assert.deepEqual(vm.cheers.map((c) => c.key), ["homework_master", "review_master", "vocab-streak"]);
+  assert.equal(vm.cheers[0].text, "숙제 1개만 더 해 오면 숙제왕이에요!");
+  assert.equal(vm.cheers[2].text, "단어시험 1번만 더 만점이면 3연속 만점이에요!");
+  assert.equal(vm.cheersOngoing, true);
+  assert.ok(!vm.nextGoals.includes("다음 주에는 숙제를 모두 챙겨보기"));
+  // 숙제 1/4처럼 많이 모자라면 응원 문구 대신 기존 목표
+  const far = note.buildGrowthNoteViewModel({ ...base, ongoing: false, weekRecords: [rec({})], periodHomework: { dueDates: 2, total: 4, completed: 1 } });
+  assert.deepEqual(far.cheers, []);
+  assert.ok(far.nextGoals.includes("다음 주에는 숙제를 모두 챙겨보기"));
 });
 
 // 월말평가 석차 배지(1~3등) — 이번 작업과 무관하게 그대로인지 (lib/assessments assessmentRankBadgesOf)

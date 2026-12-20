@@ -138,6 +138,25 @@ export function computeVocabularyStreak(
   };
 }
 
+// 다음 시험이 만점이면 달성하는 연속 만점 (현재 2 → 3연속, 4 → 5연속, 그 외 없음)
+export function nextStreakMilestone(current: number): 3 | 5 | null {
+  return current === VOCAB_STREAK_MILESTONES.three - 1 ? 3 : current === VOCAB_STREAK_MILESTONES.five - 1 ? 5 : null;
+}
+
+// 성장노트 "조금만 더!" 만점 예고 — 보는 기간의 끝(asOf)까지 기준으로 "다음 단어시험이 만점이면 N연속".
+// asOf 뒤에 이미 본 시험이 있으면 그 "다음 시험"은 지나간 것이라 예고하지 않는다 (지난 주를 열어도 틀린 예고가 없다).
+export function vocabularyStreakChallenge(
+  tests: readonly Pick<VocabularyTest, "date" | "perfect">[],
+  asOf: string,
+): { current: number; milestone: 3 | 5 } | null {
+  if (tests.some((test) => test.date > asOf)) {
+    return null;
+  }
+  const { current } = computeVocabularyStreak(tests);
+  const milestone = nextStreakMilestone(current);
+  return milestone ? { current, milestone } : null;
+}
+
 // ── 수업 브리핑 (학생 체크) ──
 // 1) 현재 수업: 브리핑 기준 시점(cutoff) 이전 완료 기록의 streak가 2 → "이번 수업 만점이면 3연속 달성 예정",
 //    4 → "5연속 달성 예정". cutoff 이전 기록만 보므로 오늘 점수를 입력/완료해도 수업이 끝날 때까지 그대로다.
@@ -162,7 +181,7 @@ export function vocabularyBriefingStates(input: {
     const tests = input.testsByStudent.get(studentId) ?? [];
     const before = computeVocabularyStreak(tests.filter((test) => test.date < input.cutoff));
     const all = input.todayLogId ? computeVocabularyStreak(tests) : null;
-    const challenge = before.current === 2 ? 3 : before.current === 4 ? 5 : null;
+    const challenge = nextStreakMilestone(before.current);
     const achievedLast = input.previousLogId
       ? before.events.filter((event) => event.logId === input.previousLogId).map((event) => event.milestone)
       : [];

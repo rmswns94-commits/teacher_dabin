@@ -22,6 +22,7 @@ import {
   getStudentByIdForCurrentUser,
   getStudentGroupsForCurrentUser,
 } from "@/lib/supabase/queries/students";
+import { vocabularyStreakChallenge, vocabularyTestsOf } from "@/lib/vocabulary-streak";
 
 // 한국 기준 주 시작(월요일). 날짜 문자열만으로 계산해 timezone 밀림이 없다.
 function weekStartOf(ymd: string) {
@@ -131,6 +132,12 @@ export default async function GrowthNoteDetailPage({
     testMonthLabel: wordKingMonth?.label ?? null,
     weekPraiseComments,
     weekMakeups: scopeMakeupsToWeek(makeupRows, weekStart, weekEnd),
+    // 오늘이 이 주 안이면 진행 중 (주 시작은 이번 주 이후가 될 수 없다)
+    ongoing: today <= weekEnd,
+    // 단어 연속 만점 예고 — 이 주 끝(진행 중이면 오늘)까지의 확정 단어시험 기준. 이력 조회가 잘렸으면 streak를 믿을 수 없어 생략
+    streakChallenge: history.complete
+      ? vocabularyStreakChallenge(vocabularyTestsOf(history.rows).get(studentId) ?? [], homeworkPeriod.end)
+      : null,
   });
 
   const prevWeek = addDaysStr(weekStart, -7);
@@ -233,6 +240,26 @@ export default async function GrowthNoteDetailPage({
                 </ul>
               )}
             </section>
+
+            {/* 1.5. 조금만 더! — 아깝게 놓친 성장왕 + 단어 연속 만점 예고 (없으면 섹션 없음) */}
+            {note.cheers.length > 0 ? (
+              <section data-growth-cheers className="rounded-3xl border border-[#f3e6c4] bg-[#fffbef] p-5">
+                <h2 className="section-title text-[#8a6418]">🌟 조금만 더!</h2>
+                <p className="mt-1 text-sm text-[#a08446]">
+                  {note.cheersOngoing ? "이번 주가 끝나기 전에 도전해 봐요" : "다음 주에 다시 도전해 봐요"}
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {note.cheers.map((cheer) => (
+                    <li key={cheer.key} data-growth-cheer={cheer.key} className="flex items-start gap-3">
+                      <span aria-hidden className="text-xl leading-7">
+                        {cheer.emoji}
+                      </span>
+                      <span className="body-text font-medium text-[#6e5016]">{cheer.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             {/* 2. 이번 주의 한마디 */}
             <section className="rounded-3xl border border-[#eae2f5] bg-[#faf7ff] p-5">

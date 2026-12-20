@@ -5,6 +5,9 @@ import {
   growthBadgeDetail,
   growthEmojis,
   growthLabels,
+  growthNearMisses,
+  growthNearMissSentence,
+  GROWTH_NEAR_MISS_STUDENT_LIMIT,
   type MakeupLike,
   type PeriodHomework,
   type WeeklyGrowthInput,
@@ -76,7 +79,20 @@ export type StudentGrowthNoteViewModel = {
   attendance: { attended: number; total: number; sentence: string | null } | null;
   teacherHighlights: string[];
   nextGoals: string[];
+  // 응원 문구 "조금만 더!" — 아깝게 놓친 성장왕(최대 2개) + 단어 연속 만점 예고 (없으면 빈 배열 → 섹션 숨김)
+  cheers: GrowthCheer[];
+  // 이번 주가 아직 진행 중인지 — 섹션 안내 문구("이번 주가 끝나기 전에" / "다음 주에")
+  cheersOngoing: boolean;
 };
+
+export type GrowthCheer = { key: string; emoji: string; text: string };
+
+// 단어 연속 만점 예고 — lib/vocabulary-streak vocabularyStreakChallenge 결과
+export type GrowthStreakChallenge = { current: number; milestone: 3 | 5 };
+
+export function streakChallengeSentence(challenge: GrowthStreakChallenge) {
+  return `단어시험 1번만 더 만점이면 ${challenge.milestone}연속 만점이에요!`;
+}
 
 export function toGrowthBadge(type: GrowthAchievementType, detail?: string): GrowthBadge {
   return {
@@ -287,6 +303,10 @@ export type BuildGrowthNoteInput = {
   weekPraiseComments: string[];
   // 이번 주 평가 대상 보충수업 (scopeMakeupsToWeek 적용 후)
   weekMakeups: MakeupLike[];
+  // 오늘이 이 주 안인지 (응원 문구 말투 · 틈새왕 응원은 진행 중인 주만)
+  ongoing: boolean;
+  // 단어 연속 만점 예고 (다음 시험이 만점이면 3/5연속) — 없으면 null
+  streakChallenge?: GrowthStreakChallenge | null;
 };
 
 export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGrowthNoteViewModel {
@@ -390,12 +410,27 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
     ),
   ].slice(0, 3);
 
+  // 응원 문구 "조금만 더!" — 아깝게 놓친 성장왕(학생 화면은 최대 2개) 다음에 단어 연속 만점 예고
+  const nearMisses = growthNearMisses(growth, { mode: "week", ongoing: input.ongoing }).slice(
+    0,
+    GROWTH_NEAR_MISS_STUDENT_LIMIT,
+  );
+  const cheers: GrowthCheer[] = nearMisses.map((miss) => ({
+    key: miss.type,
+    emoji: growthEmojis[miss.type],
+    text: growthNearMissSentence(miss, input.ongoing),
+  }));
+  if (input.streakChallenge) {
+    cheers.push({ key: "vocab-streak", emoji: "✨", text: streakChallengeSentence(input.streakChallenge) });
+  }
+
   // 다음 주 작은 목표: 학생에게 보여도 되는 wording만 deterministic 생성 (최대 2개)
   const nextGoals: string[] = [];
   if (input.weekRecords.some((record) => record.vocabRetest)) {
     nextGoals.push("단어를 한 번 더 복습해서 다시 도전해보기");
   }
-  if (homework && homework.completed < homework.evaluated) {
+  // 숙제왕 응원 문구가 이미 같은 말을 하면 목표에서 뺀다
+  if (homework && homework.completed < homework.evaluated && !nearMisses.some((miss) => miss.type === "homework_master")) {
     nextGoals.push("다음 주에는 숙제를 모두 챙겨보기");
   }
 
@@ -414,5 +449,7 @@ export function buildGrowthNoteViewModel(input: BuildGrowthNoteInput): StudentGr
     attendance,
     teacherHighlights,
     nextGoals: nextGoals.slice(0, 2),
+    cheers,
+    cheersOngoing: input.ongoing,
   };
 }
