@@ -1228,7 +1228,7 @@ export function DailyLogForm({
       ? restored.homeworkDueDate
       : initial?.homeworkDueDate ?? "",
   );
-  // 수업 회고 (강사 자기 성찰) — 전부 선택 입력, 값이 있으면 카드 자동 펼침
+  // 수업 회고 (강사 자기 성찰) — 전부 선택 입력, 카드는 기본 펼침
   const [reflectionGood, setReflectionGood] = useState(
     restoredText(restored?.reflectionGood, initial?.reflectionGood ?? ""),
   );
@@ -1238,13 +1238,7 @@ export function DailyLogForm({
   const [reflectionNext, setReflectionNext] = useState(
     restoredText(restored?.reflectionNext, initial?.reflectionNext ?? ""),
   );
-  const [reflectionOpen, setReflectionOpen] = useState(() =>
-    Boolean(
-      restoredText(restored?.reflectionGood, initial?.reflectionGood ?? "") ||
-        restoredText(restored?.reflectionHard, initial?.reflectionHard ?? "") ||
-        restoredText(restored?.reflectionNext, initial?.reflectionNext ?? ""),
-    ),
-  );
+  const [reflectionOpen, setReflectionOpen] = useState(true);
   const [nextLessonPlan, setNextLessonPlan] = useState(
     restoredText(restored?.nextLessonPlan, initial?.nextLessonPlan ?? ""),
   );
@@ -5134,9 +5128,9 @@ export function DailyLogForm({
         })}
       </div>
 
-      {/* 수업 회고 (강사 자기 성찰) — 전부 선택 입력. 기본 접힘, 값이 있으면 자동 펼침.
+      {/* 수업 회고 (강사 자기 성찰) — 전부 선택 입력. 기본 펼침 (접기 토글 유지).
           "다음에 다르게 해볼 것"은 같은 반의 다음 일지 작성 화면에 지난 다짐으로 리마인드된다. */}
-      <Card className="p-4">
+      <Card id="reflection" className={cn(DAILY_LOG_ANCHOR_CLASS, "p-4")}>
         <button
           type="button"
           onClick={() => setReflectionOpen((open) => !open)}

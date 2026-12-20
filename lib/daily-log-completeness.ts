@@ -18,9 +18,10 @@ import type { AttendanceCounts } from "@/lib/attendance";
 import { emptyAttendanceCounts } from "@/lib/attendance";
 import type { AttendanceStatus, HomeworkStatus } from "@/lib/supabase/types";
 
-// Daily Log 폼의 실제 섹션 anchor id — DailyLogSectionNav(DAILY_LOG_NAV_SECTIONS)와 같은 id 집합.
+// Daily Log 폼의 실제 섹션 anchor id. DailyLogSectionNav(DAILY_LOG_NAV_SECTIONS)는 이 중
+// progress/homework/attendance/reflection만 버튼으로 보여주고, next-plan은 [빠진 항목 확인] 목적지로만 쓴다.
 // 대시보드의 [빠진 항목 확인]은 이 id를 hash(#progress …)로 붙여 기존 anchor(DAILY_LOG_ANCHOR_CLASS의 scroll-mt)로 이동한다.
-export type DailyLogSectionId = "progress" | "homework" | "attendance" | "next-plan";
+export type DailyLogSectionId = "progress" | "homework" | "attendance" | "next-plan" | "reflection";
 
 export type ChecklistState = "done" | "review" | "optional";
 
@@ -223,7 +224,7 @@ export function buildDailyLogChecklist(source: DailyLogCompletenessSource): Chec
       label: "수업 회고",
       state: source.reflectionFilled ? "done" : "optional",
       detail: source.reflectionFilled ? "입력 완료" : "비어 있어요 · 선택",
-      section: "next-plan",
+      section: "reflection",
     },
   ];
 }

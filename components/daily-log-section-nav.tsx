@@ -44,7 +44,7 @@ export const DAILY_LOG_NAV_SECTIONS: DailyLogSection[] = [
   { id: "progress", label: "진도" },
   { id: "homework", label: "숙제" },
   { id: "attendance", label: "학생 평가" },
-  { id: "next-plan", label: "다음 계획" },
+  { id: "reflection", label: "수업 회고" },
 ];
 
 // 학생 카드 anchor id (카드 본문 id `student-card-body-…`와 별개)
