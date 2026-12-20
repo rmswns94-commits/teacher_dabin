@@ -279,7 +279,7 @@ function NavLink({
       {badgeCount && badgeCount > 0 ? (
         <span
           aria-label={`일정을 잡아야 할 보충 ${badgeCount}건`}
-          className="ml-auto rounded-full bg-[#fdeee3] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#a2643c]"
+          className="ml-auto rounded-full bg-[#fdeee3] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#9c5e36]"
         >
           {badgeCount}
         </span>
@@ -392,7 +392,7 @@ export function Sidebar({
             onClick={() => setGroupsOpenPref(!groupsOpen)}
             aria-label={groupsOpen ? "수업 그룹 목록 접기" : "수업 그룹 목록 펼치기"}
             aria-expanded={groupsOpen}
-            className="mr-2 flex h-7 w-7 items-center justify-center rounded-lg text-[#7a7a84] transition hover:bg-white hover:text-[#4c4c55]"
+            className="mr-2 flex h-7 w-7 items-center justify-center rounded-lg text-[#6b6b74] transition hover:bg-white hover:text-[#4c4c55]"
           >
             {groupsOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           </button>
@@ -508,13 +508,13 @@ export function Sidebar({
             </div>
             <BetaBadge />
           </div>
-          <div className="caption-text text-[#8a8a93]">오늘도 차근차근</div>
+          <div className="caption-text text-[#6b6b74]">오늘도 차근차근</div>
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="메뉴 닫기"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7a7a84] transition hover:bg-[#f4f4f6] lg:hidden"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6b6b74] transition hover:bg-[#f4f4f6] lg:hidden"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
@@ -523,7 +523,7 @@ export function Sidebar({
           type="button"
           onClick={() => setCollapsedPref(true)}
           aria-label="사이드바 접기"
-          className="hidden h-10 w-10 items-center justify-center rounded-xl text-[#7a7a84] transition hover:bg-[#f4f4f6] hover:text-[#4c4c55] lg:flex"
+          className="hidden h-10 w-10 items-center justify-center rounded-xl text-[#6b6b74] transition hover:bg-[#f4f4f6] hover:text-[#4c4c55] lg:flex"
         >
           <PanelLeftClose className="h-5 w-5" aria-hidden />
         </button>
@@ -547,7 +547,7 @@ export function Sidebar({
 
         {visibleSections.map((section) => (
           <div key={section.label} className="py-3.5">
-            <div className="caption-text mb-2 px-2 font-semibold uppercase tracking-[0.06em] text-[#9a9aa3]">
+            <div className="caption-text mb-2 px-2 font-semibold uppercase tracking-[0.06em] text-[#6b6b74]">
               {section.label}
             </div>
             <ul className="space-y-1">

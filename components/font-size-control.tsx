@@ -89,7 +89,7 @@ export function FontSizeControl() {
           );
         })}
       </div>
-      <p className="mt-2 text-sm text-[#8a7b77]">
+      <p className="mt-2 text-sm text-[#746d68]">
         앱의 글씨 크기만 커져요. 선택한 설정은 이 기기에 자동 저장돼요.
       </p>
     </div>

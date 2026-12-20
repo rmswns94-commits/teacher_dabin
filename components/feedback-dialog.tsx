@@ -58,7 +58,7 @@ export function FeedbackDialog() {
         onClick={openDialog}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#e9def0] bg-[#fbf8ff] px-3 py-2 text-sm font-medium text-[#5d5370] transition hover:bg-[#f4eefb]"
       >
-        <MessageSquareHeart className="h-4 w-4 text-[#8a76c0]" aria-hidden />
+        <MessageSquareHeart className="h-4 w-4 text-[#7661a9]" aria-hidden />
         피드백 보내기
       </button>
 
@@ -78,7 +78,7 @@ export function FeedbackDialog() {
             ) : (
               <>
                 <div {...dialogHandleProps} className={`text-base font-semibold text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />피드백 보내기 💌</div>
-                <p className="mt-1 text-sm text-[#8a7b77]">어떤 점이 불편했나요?</p>
+                <p className="mt-1 text-sm text-[#746d68]">어떤 점이 불편했나요?</p>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {categories.map((item) => (
@@ -91,7 +91,7 @@ export function FeedbackDialog() {
                         "rounded-full border px-3 py-1.5 text-xs font-medium transition",
                         category === item.value
                           ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                          : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                          : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                       )}
                     >
                       {item.label}

@@ -136,7 +136,7 @@ function EventFormDialog({
               className="rounded-2xl border border-[#ece0db] bg-white px-3 py-2 text-base outline-none"
               aria-label="시작일"
             />
-            <span className="text-sm text-[#8a7b77]">~</span>
+            <span className="text-sm text-[#746d68]">~</span>
             <input
               type="date"
               value={values.endDate}
@@ -145,7 +145,7 @@ function EventFormDialog({
               aria-label="종료일 (하루짜리면 비워두세요)"
             />
           </div>
-          <p className="mt-1 text-sm text-[#a79996]">하루짜리 일정이면 종료일은 비워두세요.</p>
+          <p className="mt-1 text-sm text-[#746d68]">하루짜리 일정이면 종료일은 비워두세요.</p>
         </div>
 
         <label className="mt-3 block">
@@ -181,7 +181,7 @@ function EventFormDialog({
                     bound="start"
                     className="rounded-xl border border-[#ece0db] bg-white px-3 py-2 text-base outline-none"
                   />
-                  <span className="text-sm text-[#8a7b77]">~</span>
+                  <span className="text-sm text-[#746d68]">~</span>
                   <TimeSelect
                     value={values.endTime}
                     onChange={(next) => update({ endTime: next })}
@@ -193,13 +193,13 @@ function EventFormDialog({
                     className="rounded-xl border border-[#ece0db] bg-white px-3 py-2 text-base outline-none"
                   />
                 </div>
-                <p className="mt-2 text-sm leading-5 text-[#3d7f64]">
+                <p className="mt-2 text-sm leading-5 text-[#37795e]">
                   시간을 넣으면 그날 하루만 이 반의 수업으로 잡혀요. 대시보드와 수업일지에서
                   정규수업처럼 쓸 수 있고, 반복 시간표는 바뀌지 않아요.
                 </p>
               </>
             ) : (
-              <p className="mt-1.5 text-sm leading-5 text-[#8a7b77]">
+              <p className="mt-1.5 text-sm leading-5 text-[#746d68]">
                 위에서 수업 반을 먼저 선택하면 보강 시간을 정할 수 있어요.
               </p>
             )}
@@ -223,7 +223,7 @@ function EventFormDialog({
           <div className="mt-4 rounded-2xl border border-[#efe4dc] bg-[#fffaf6] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span id="academy-closure-label" className="flex items-center gap-1.5 text-sm font-medium text-[#4d3a3a]">
-                <School className="h-4 w-4 text-[#c08a5e]" aria-hidden /> 학원 휴강
+                <School className="h-4 w-4 text-[#956236]" aria-hidden /> 학원 휴강
               </span>
               <button
                 type="button"
@@ -236,7 +236,7 @@ function EventFormDialog({
                   "flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition disabled:opacity-50",
                   closureOn
                     ? "border-[#e0b894] bg-[#fdf1e4] text-[#9a6234]"
-                    : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                    : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                 )}
               >
                 {closureOn ? <Check className="h-4 w-4" aria-hidden /> : null}
@@ -245,7 +245,7 @@ function EventFormDialog({
             </div>
 
             {!dateKnown ? (
-              <p className="mt-2 text-sm leading-5 text-[#a79996]">
+              <p className="mt-2 text-sm leading-5 text-[#746d68]">
                 이 달 달력에 있는 날짜만 휴강으로 등록할 수 있어요. 해당 날짜가 있는 달을 열어주세요.
               </p>
             ) : closureOn ? (
@@ -257,13 +257,13 @@ function EventFormDialog({
                 끄고 저장하면 이 날짜의 정규수업이 기존 시간표대로 다시 적용됩니다.
               </p>
             ) : (
-              <p className="mt-2 text-sm leading-5 text-[#a79996]">
+              <p className="mt-2 text-sm leading-5 text-[#746d68]">
                 켜면 이 날짜의 정규수업 전체가 휴강 처리돼요.
               </p>
             )}
 
             {closureOn && dateKnown && makeupCount > 0 ? (
-              <p className="mt-2 rounded-xl bg-[#f4f9f6] px-3 py-2 text-sm leading-5 text-[#3d7f64]">
+              <p className="mt-2 rounded-xl bg-[#f4f9f6] px-3 py-2 text-sm leading-5 text-[#37795e]">
                 이 날짜에 예약된 보충수업 {makeupCount}건이 있어요. 학원 휴강으로 등록해도 보충수업
                 일정은 자동으로 삭제되지 않아요.
               </p>
@@ -426,7 +426,7 @@ export function EventCreateButton({
                 : "해제하면 해당 날짜의 정규수업은 기존 시간표대로 다시 적용됩니다."}
             </p>
             {confirmClosure.next && makeupCount > 0 ? (
-              <p className="mt-2 rounded-xl bg-[#f4f9f6] px-3 py-2 text-sm leading-5 text-[#3d7f64]">
+              <p className="mt-2 rounded-xl bg-[#f4f9f6] px-3 py-2 text-sm leading-5 text-[#37795e]">
                 이 날짜에 예약된 보충수업 {makeupCount}건은 그대로 남아요.
               </p>
             ) : null}
@@ -513,7 +513,7 @@ export function CalendarEventItem({
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#2d2928]">
           {event.title}
         </span>
-        <span className="shrink-0 text-sm tabular-nums text-[#8a7b77]">{rangeLabel}</span>
+        <span className="shrink-0 text-sm tabular-nums text-[#746d68]">{rangeLabel}</span>
       </button>
 
       {expanded ? (
@@ -521,7 +521,7 @@ export function CalendarEventItem({
           <div>기간 · {rangeLabel}</div>
           <div>대상 · {event.group?.name ?? "전체 일정"}</div>
           {event.memo ? <div className="whitespace-pre-line">메모 · {event.memo}</div> : null}
-          {error ? <div className="mt-1 text-[#a2665f]">{error}</div> : null}
+          {error ? <div className="mt-1 text-[#985d57]">{error}</div> : null}
 
           <div className="mt-2 flex gap-1.5">
             <button

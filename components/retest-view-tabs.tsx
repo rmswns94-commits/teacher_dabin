@@ -22,7 +22,7 @@ export function RetestViewTabs({ active }: { active: "active" | "passed" }) {
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8]",
             active === tab.key
               ? "bg-[#f3eefa] text-[#5c4ca8]"
-              : "text-[#8a7b77] hover:bg-white/70 hover:text-[#564d4d]",
+              : "text-[#746d68] hover:bg-white/70 hover:text-[#564d4d]",
           )}
         >
           {tab.label}

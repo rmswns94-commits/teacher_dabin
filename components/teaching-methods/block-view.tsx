@@ -99,12 +99,12 @@ function ImageFigure({
           />
         </button>
       ) : (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#dcdce2] px-4 py-10 text-sm text-[#8a8a93]">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#dcdce2] px-4 py-10 text-sm text-[#6b6b74]">
           <ImageOff className="h-4 w-4" aria-hidden /> 이미지를 불러오지 못했어요
         </div>
       )}
       {block.caption ? (
-        <figcaption className="mt-1.5 text-center text-sm text-[#8a8a93]">{block.caption}</figcaption>
+        <figcaption className="mt-1.5 text-center text-sm text-[#6b6b74]">{block.caption}</figcaption>
       ) : null}
     </figure>
   );
@@ -258,7 +258,7 @@ export function BlockList({
             <div
               className={cn(
                 "min-w-0 flex-1 whitespace-pre-wrap break-words leading-7",
-                block.checked && "text-[#9a9aa3] line-through",
+                block.checked && "text-[#6b6b74] line-through",
               )}
             >
               <InlineText text={block.text} />
@@ -324,7 +324,7 @@ export function BlockList({
             <ExternalLink className="h-4 w-4 shrink-0 text-[#6b6b74]" aria-hidden />
             <span className="min-w-0">
               <span className="block truncate font-medium text-[#232327]">{block.label || hostOf(block.url)}</span>
-              <span className="block truncate text-xs text-[#8a8a93]">{hostOf(block.url)}</span>
+              <span className="block truncate text-xs text-[#6b6b74]">{hostOf(block.url)}</span>
             </span>
           </a>
         );

@@ -32,7 +32,7 @@ export type KingBoardCard = {
 };
 
 const awardThemes: Record<GrowthAwardKey, { card: string; title: string; chip: string }> = {
-  improvement: { card: "border-[#cfe7e2] bg-gradient-to-br from-[#f2fafc] to-[#e2f2ee]", title: "text-[#2e7d72]", chip: "bg-white/70" },
+  improvement: { card: "border-[#cfe7e2] bg-gradient-to-br from-[#f2fafc] to-[#e2f2ee]", title: "text-[#2a7a6f]", chip: "bg-white/70" },
   vocabPerfect: { card: "border-[#e6dcf6] bg-gradient-to-br from-[#fbf9ff] to-[#f1eafc]", title: "text-[#5d4ba5]", chip: "bg-white/70" },
 };
 
@@ -42,7 +42,7 @@ function EvidenceRow({ label, value, note }: { label: string; value: string; not
       <span className="text-sm text-[#655d5d]">{label}</span>
       <span className="text-sm font-semibold tabular-nums text-[#2d2928]">
         {value}
-        {note ? <span className="ml-1.5 text-xs font-normal text-[#a79996]">{note}</span> : null}
+        {note ? <span className="ml-1.5 text-xs font-normal text-[#746d68]">{note}</span> : null}
       </span>
     </div>
   );
@@ -112,7 +112,7 @@ function WinnerRow({
             👑
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[#8a7b77]">
+        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[#746d68]">
           {open ? "근거 닫기" : "선정 근거"}
           {open ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
         </span>
@@ -148,10 +148,10 @@ function AwardCard({ card }: { card: AwardBoardCard }) {
         </span>
         <span className={cn("card-title", theme.title)}>{card.label}</span>
       </div>
-      <p className="mt-1 text-sm leading-5 text-[#8b7550]">{card.description}</p>
+      <p className="mt-1 text-sm leading-5 text-[#816b46]">{card.description}</p>
 
       {card.winners.length === 0 ? (
-        <p className="mt-3 rounded-2xl bg-white/60 px-3 py-2.5 text-sm text-[#8a7b77]" data-growth-award-empty>
+        <p className="mt-3 rounded-2xl bg-white/60 px-3 py-2.5 text-sm text-[#746d68]" data-growth-award-empty>
           {card.emptyText}
         </p>
       ) : (
@@ -167,9 +167,9 @@ function AwardCard({ card }: { card: AwardBoardCard }) {
                 panelId={panelId}
                 onToggle={() => setOpenStudentId(open ? null : winner.studentId)}
               >
-                <div className="caption-text pt-1 text-[#8a7b77]">선정 근거</div>
+                <div className="caption-text pt-1 text-[#746d68]">선정 근거</div>
                 <EvidenceBody evidence={winner.evidence} />
-                <div className="caption-text pt-0.5 text-[#a79996]">선정 기준 · {card.minimumLabel}</div>
+                <div className="caption-text pt-0.5 text-[#746d68]">선정 기준 · {card.minimumLabel}</div>
               </WinnerRow>
             );
           })}
@@ -196,7 +196,7 @@ function KingCard({ king, periodUnit }: { king: KingBoardCard; periodUnit: strin
         </span>
         <span className="card-title text-[#8a6a25]">왕중왕</span>
       </div>
-      <p className="mt-1 text-sm leading-5 text-[#99804f]">{periodUnit} 성장 배지와 왕을 가장 많이 받은 학생</p>
+      <p className="mt-1 text-sm leading-5 text-[#826a39]">{periodUnit} 성장 배지와 왕을 가장 많이 받은 학생</p>
       <ul className="mt-3 space-y-2">
         {king.winners.map((winner) => {
           const panelId = `${baseId}-${winner.studentId}`;
@@ -209,12 +209,12 @@ function KingCard({ king, periodUnit }: { king: KingBoardCard; periodUnit: strin
               panelId={panelId}
               onToggle={() => setOpenStudentId(open ? null : winner.studentId)}
             >
-              <div className="caption-text pt-1 text-[#8a7b77]">{periodUnit} 받은 왕</div>
+              <div className="caption-text pt-1 text-[#746d68]">{periodUnit} 받은 왕</div>
               <div className="flex flex-wrap gap-1.5">
                 {winner.titles.map((title) => (
                   <span
                     key={title.key}
-                    className="rounded-full bg-[#f0f7f2] px-2.5 py-1 text-xs font-semibold text-[#3d7f64]"
+                    className="rounded-full bg-[#f0f7f2] px-2.5 py-1 text-xs font-semibold text-[#37795e]"
                   >
                     {title.emoji} {title.label}
                   </span>

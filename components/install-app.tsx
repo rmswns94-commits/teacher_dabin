@@ -43,7 +43,7 @@ export function InstallAppButton() {
 
   if (isStandalone) {
     return (
-      <div className="flex items-center justify-center gap-1.5 px-3 py-1 text-sm text-[#8a8a93]">
+      <div className="flex items-center justify-center gap-1.5 px-3 py-1 text-sm text-[#6b6b74]">
         <Smartphone className="h-3.5 w-3.5" />
         앱으로 사용 중이에요
       </div>
@@ -105,7 +105,7 @@ export function InstallAppButton() {
                 3. 오른쪽 위 <strong>&ldquo;추가&rdquo;</strong>를 눌러주세요.
               </li>
             </ol>
-            <p className="mt-3 text-sm leading-5 text-[#8a8a93]">
+            <p className="mt-3 text-sm leading-5 text-[#6b6b74]">
               설치하면 홈 화면에서 강사 일지를 바로 열 수 있어요.
             </p>
             <button

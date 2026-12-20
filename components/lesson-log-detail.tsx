@@ -174,7 +174,7 @@ export function LessonLogDetail({
             </div>
             {showIdentity ? (
               <>
-                <div className="secondary-text mt-0.5 tabular-nums text-[#7b746f]">
+                <div className="secondary-text mt-0.5 tabular-nums text-[#746d68]">
                   {formatKoreanDate(detail.class_date, true)}
                   {timeRange ? ` · ${timeRange}` : ""}
                 </div>
@@ -203,7 +203,7 @@ export function LessonLogDetail({
             색 상자가 늘어나 텅 비어 보이지 않게 각자 내용 높이만큼만 (수업 내용은 공통 진도로 통합됨) */}
         <div className="mt-4 grid items-start gap-3 md:grid-cols-2">
           <div className="rounded-2xl bg-[#edf9f3] p-3.5">
-            <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
+            <div className="flex items-center gap-1.5 section-title text-[#397967]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden /> 공통 진도
             </div>
             <div className="mt-1.5 min-w-0 text-[#2a2323]">
@@ -214,9 +214,9 @@ export function LessonLogDetail({
           {detail.homeworkAssignments.length > 0 ? (
             // 오늘 숙제(구조화) — 완료일 오름차순, 원문 전체(줄바꿈 보존, truncate 없음)
             <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
-              <div className="flex items-center gap-1.5 section-title text-[#94702f]">
+              <div className="flex items-center gap-1.5 section-title text-[#8b6725]">
                 <NotebookTabs className="h-3.5 w-3.5" aria-hidden /> 오늘 숙제
-                <span className="secondary-text font-normal text-[#94702f]">
+                <span className="secondary-text font-normal text-[#8b6725]">
                   · {detail.homeworkAssignments.length}개
                 </span>
               </div>
@@ -224,7 +224,7 @@ export function LessonLogDetail({
               <div className="mt-1.5">
               <MixedContextList items={detail.homeworkAssignments} expandable renderItem={(hw) => (
                   <div key={hw.id} className="min-w-0">
-                    <div className="text-sm font-semibold text-[#94702f]">
+                    <div className="text-sm font-semibold text-[#8b6725]">
                       {formatKoreanDate(hw.due_date)}까지
                     </div>
                     {/* 대상(공통/학생) 칩 + 교재·학교 칩 + 내용 — 공용 표시 컴포넌트 */}
@@ -250,11 +250,11 @@ export function LessonLogDetail({
             })),
           ) ? (
             <div className="rounded-2xl bg-[#fdf6ec] p-3.5">
-              <div className="flex items-center gap-1.5 section-title text-[#94702f]">
+              <div className="flex items-center gap-1.5 section-title text-[#8b6725]">
                 <NotebookTabs className="h-3.5 w-3.5" aria-hidden />
                 {detail.homeworkAssignments.length > 0 ? "숙제 메모" : "오늘 숙제"}
                 {detail.homework_due_date ? (
-                  <span className="secondary-text font-normal text-[#94702f]">· {formatKoreanDate(detail.homework_due_date)}</span>
+                  <span className="secondary-text font-normal text-[#8b6725]">· {formatKoreanDate(detail.homework_due_date)}</span>
                 ) : null}
               </div>
               <div className="body-text mt-1.5 whitespace-pre-line text-[#5c4a2e]">
@@ -264,10 +264,10 @@ export function LessonLogDetail({
           ) : null}
           {hasPlans ? (
             <div className="rounded-2xl bg-[#eef7f2] p-3.5">
-              <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
+              <div className="flex items-center gap-1.5 section-title text-[#397967]">
                 <CircleArrowRight className="h-3.5 w-3.5" aria-hidden /> 다음 수업 계획
                 {detail.next_plan_date ? (
-                  <span className="secondary-text font-normal text-[#3e7d6b]">· {formatKoreanDate(detail.next_plan_date)}</span>
+                  <span className="secondary-text font-normal text-[#397967]">· {formatKoreanDate(detail.next_plan_date)}</span>
                 ) : null}
               </div>
               <div className="mt-1.5 min-w-0 text-[#33473f]">
@@ -294,7 +294,7 @@ export function LessonLogDetail({
                       {task.completed !== null ? <span
                         className={
                           task.completed
-                            ? "rounded-full bg-[#e4f4ec] px-2 py-0.5 text-[#3d7f64]"
+                            ? "rounded-full bg-[#e4f4ec] px-2 py-0.5 text-[#37795e]"
                             : "rounded-full bg-[#f0eae4] px-2 py-0.5 text-[#6b6b74]"
                         }
                       >
@@ -333,7 +333,7 @@ export function LessonLogDetail({
             <div className="mt-2 space-y-2.5">
               {detail.reflection_good ? (
                 <div>
-                  <div className="secondary-text font-semibold text-[#3e7d6b]">잘된 점</div>
+                  <div className="secondary-text font-semibold text-[#397967]">잘된 점</div>
                   <div className="body-text mt-0.5 whitespace-pre-line text-[#4a4160]">{detail.reflection_good}</div>
                 </div>
               ) : null}
@@ -356,10 +356,10 @@ export function LessonLogDetail({
         {/* 출결 + 학생별 기록 */}
         <SectionHeading>출결 · 학생 기록</SectionHeading>
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
-          <span className="rounded-full bg-[#e4f4ec] px-2 py-1 tabular-nums text-[#3d7f64]">출석 {counts.present}</span>
-          <span className="rounded-full bg-[#fdf3e4] px-2 py-1 tabular-nums text-[#94702f]">지각 {counts.late}</span>
+          <span className="rounded-full bg-[#e4f4ec] px-2 py-1 tabular-nums text-[#37795e]">출석 {counts.present}</span>
+          <span className="rounded-full bg-[#fdf3e4] px-2 py-1 tabular-nums text-[#8b6725]">지각 {counts.late}</span>
           <span className="rounded-full bg-[#f3eefc] px-2 py-1 tabular-nums text-[#614ea7]">조퇴 {counts.early_leave}</span>
-          <span className="rounded-full bg-[#f9e7e5] px-2 py-1 tabular-nums text-[#a26660]">결석 {counts.absent}</span>
+          <span className="rounded-full bg-[#f9e7e5] px-2 py-1 tabular-nums text-[#985d58]">결석 {counts.absent}</span>
         </div>
 
         <div className="mt-2 divide-y divide-[#f0ebe8]">
@@ -389,7 +389,7 @@ export function LessonLogDetail({
                 {/* 출결 사유 — 지각/조퇴/결석에 사유가 있을 때만 (없으면 줄 자체를 만들지 않는다) */}
                 {lessonLog.attendance !== "present" && lessonLog.attendance_reason ? (
                   <div className="secondary-text mt-1 whitespace-pre-wrap break-words text-[#564d4d]">
-                    <span className="font-semibold text-[#7b746f]">사유 </span>
+                    <span className="font-semibold text-[#746d68]">사유 </span>
                     {lessonLog.attendance_reason}
                   </div>
                 ) : null}
@@ -463,7 +463,7 @@ export function LessonLogDetail({
                       <div className="text-[#8a5d52]">보완 · {parseNoteItems(lessonLog.improvements).join(" · ")}</div>
                     ) : null}
                     {lessonLog.memo ? (
-                      <div className="whitespace-pre-line break-words text-[#7b746f]">메모 · {lessonLog.memo}</div>
+                      <div className="whitespace-pre-line break-words text-[#746d68]">메모 · {lessonLog.memo}</div>
                     ) : null}
                   </div>
                 )}
@@ -526,7 +526,7 @@ export function LessonLogDetail({
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-xs ${
                         lessonLog.parent_note_status === "completed"
-                          ? "bg-[#e4f4ec] text-[#3d7f64]"
+                          ? "bg-[#e4f4ec] text-[#37795e]"
                           : "bg-[#f9e7e5] text-[#a25a54]"
                       }`}
                     >

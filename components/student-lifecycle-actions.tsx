@@ -112,8 +112,8 @@ export function StudentLifecycleActions({
 
   return (
     <div className="mt-5 border-t border-dashed border-[#f0e7e2] pt-4">
-      <div className="form-label font-semibold text-[#8a7b77]">상태 관리 · {lifecycleLabels[status]}</div>
-      <p className="secondary-text mt-1 text-[#a89a95]">
+      <div className="form-label font-semibold text-[#746d68]">상태 관리 · {lifecycleLabels[status]}</div>
+      <p className="secondary-text mt-1 text-[#746d68]">
         휴원·퇴원 처리해도 지금까지의 수업 일지, 출결, 숙제, 보충, 성장 기록은 모두 보존돼요.
       </p>
       <div className="mt-2.5 flex flex-wrap gap-2">
@@ -251,7 +251,7 @@ export function StudentLifecycleActions({
             </p>
 
             <label className="mt-3 block">
-              <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">현재 반</span>
+              <span className="form-label mb-1.5 block font-semibold text-[#746d68]">현재 반</span>
               <select
                 value={fromGroupId}
                 onChange={(event) => setFromGroupId(event.target.value)}
@@ -268,7 +268,7 @@ export function StudentLifecycleActions({
             </label>
 
             <label className="mt-3 block">
-              <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">이동할 반</span>
+              <span className="form-label mb-1.5 block font-semibold text-[#746d68]">이동할 반</span>
               <select
                 value={toGroupId}
                 onChange={(event) => setToGroupId(event.target.value)}

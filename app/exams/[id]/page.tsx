@@ -141,7 +141,7 @@ export default async function SchoolExamDetailPage({
                   {/* 준비 상태(준비 전/중/완료) 선택은 제거 — 준비 상태는 위 Planner의
                       완료 개수(진행률)가 자동으로 보여준다 */}
                   <div className="flex items-center gap-2 rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-sm tabular-nums text-[#564d4d]">
-                    <CalendarRange className="h-4 w-4 shrink-0 text-[#7c6d69]" />
+                    <CalendarRange className="h-4 w-4 shrink-0 text-[#746d68]" />
                     {formatExamPeriod(exam.event.start_date, exam.event.end_date)}
                   </div>
                 </CardContent>
@@ -214,7 +214,7 @@ export default async function SchoolExamDetailPage({
                                 </li>
                               ))}
                               {studentWeaknesses.length > 3 ? (
-                                <li className="text-sm text-[#a79996]">
+                                <li className="text-sm text-[#746d68]">
                                   +{studentWeaknesses.length - 3}개 (학생 상세에서 확인)
                                 </li>
                               ) : null}

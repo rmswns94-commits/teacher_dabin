@@ -131,7 +131,7 @@ export function ScheduleSetEditor({
                   onClick={() => startEdit(block)}
                   disabled={isPending}
                   aria-label={`${formatDayList(block.days)} ${block.startTime} 수업 시간 수정`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#a79996] transition hover:bg-[#faf6f3] hover:text-[#564d4d]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#746d68] transition hover:bg-[#faf6f3] hover:text-[#564d4d]"
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden />
                 </button>
@@ -140,7 +140,7 @@ export function ScheduleSetEditor({
                   onClick={() => removeBlock(block)}
                   disabled={isPending}
                   aria-label={`${formatDayList(block.days)} ${block.startTime} 수업 시간 삭제`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#a79996] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden />
                 </button>
@@ -157,10 +157,10 @@ export function ScheduleSetEditor({
 
         <WeekdayTimePicker value={picker} onChange={setPicker} />
 
-        {error ? <p className="mt-2 text-sm text-[#a2665f]">{error}</p> : null}
+        {error ? <p className="mt-2 text-sm text-[#985d57]">{error}</p> : null}
 
         {pendingDays.length > 0 ? (
-          <p className="mt-2 text-sm text-[#3d7f64]">
+          <p className="mt-2 text-sm text-[#37795e]">
             선택한 {formatDayList(pendingDays)} {picker.startTime}~{picker.endTime} 시간은 아래
             저장 버튼으로도 함께 저장돼요.
           </p>

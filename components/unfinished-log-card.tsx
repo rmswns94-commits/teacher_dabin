@@ -73,11 +73,11 @@ export function UnfinishedLogCard({
   return (
     <Card className="mt-4 rounded-3xl border-[#f0ddcb] bg-[#fffaf4] shadow-[0_2px_12px_rgba(90,70,120,0.06)]">
       <CardContent className="p-4">
-        <div className="section-title flex items-center gap-1.5 text-[#a2643c]">
+        <div className="section-title flex items-center gap-1.5 text-[#9c5e36]">
           <NotebookPen className="h-3.5 w-3.5" aria-hidden /> 마무리가 필요한 수업
           <span className="tabular-nums">· {visible.length}</span>
         </div>
-        <p className="secondary-text mt-1 text-[#8a7b77]">
+        <p className="secondary-text mt-1 text-[#746d68]">
           수업이 끝났지만 아직 완료하지 않은 수업일지예요.
         </p>
         <ul className="mt-2.5 space-y-1.5">
@@ -91,7 +91,7 @@ export function UnfinishedLogCard({
                   <span className="min-w-0 break-words">{row.groupName}</span>
                   <ExamPeriodMark show={row.examPeriod} className="text-xs" />
                 </div>
-                <div className="secondary-text tabular-nums text-[#8a7b77]">{row.timeLabel}</div>
+                <div className="secondary-text tabular-nums text-[#746d68]">{row.timeLabel}</div>
               </div>
               <Button variant="secondary" size="sm" className="min-h-11 shrink-0 gap-1.5" asChild>
                 <Link href={row.href}>

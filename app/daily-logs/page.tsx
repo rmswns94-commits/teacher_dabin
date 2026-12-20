@@ -485,12 +485,12 @@ export default async function DailyLogsPage({
                           "rounded-full px-1.5 py-0.5 text-xs font-semibold",
                           draft.kind === "log"
                             ? "bg-[#efe8fb] text-[#5d4ba5]"
-                            : "bg-[#e4f4ec] text-[#3d7f64]",
+                            : "bg-[#e4f4ec] text-[#37795e]",
                         )}
                       >
                         {draft.kind === "log" ? "임시저장" : "자동 저장"}
                       </span>
-                      <span className="text-sm tabular-nums text-[#a79996]">
+                      <span className="text-sm tabular-nums text-[#746d68]">
                         마지막 저장 {kstStamp(draft.updatedAt)}
                       </span>
                       <span className="ml-auto shrink-0 text-sm font-medium text-[#5c4ca8]">
@@ -539,7 +539,7 @@ export default async function DailyLogsPage({
                       <div className="text-base font-bold tracking-[0.06em] text-[#2d2928]">
                         / {MONTH_NAMES_EN[Number(month.slice(5)) - 1]}
                       </div>
-                      <div className="text-xs font-semibold tracking-[0.04em] text-[#a08d97] md:text-sm">
+                      <div className="text-xs font-semibold tracking-[0.04em] text-[#746d68] md:text-sm">
                         / {month.slice(0, 4)}
                       </div>
                     </div>
@@ -548,20 +548,20 @@ export default async function DailyLogsPage({
                     <Link
                       href={buildQuery({ month: addMonths(month, -1), groupId, status })}
                       aria-label="이전 달"
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#eee9f6] text-[#8a7b77] transition hover:bg-[#faf8ff]"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#eee9f6] text-[#746d68] transition hover:bg-[#faf8ff]"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden />
                     </Link>
                     <Link
                       href={buildQuery({ month: addMonths(month, 1), groupId, status })}
                       aria-label="다음 달"
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#eee9f6] text-[#8a7b77] transition hover:bg-[#faf8ff]"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#eee9f6] text-[#746d68] transition hover:bg-[#faf8ff]"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden />
                     </Link>
                     <Link
                       href={buildQuery({ month: currentMonth, date: today, groupId, status })}
-                      className="rounded-xl border border-[#eee9f6] px-2.5 py-1.5 text-sm text-[#8a7b77] transition hover:bg-[#faf8ff] hover:text-[#564d4d]"
+                      className="rounded-xl border border-[#eee9f6] px-2.5 py-1.5 text-sm text-[#746d68] transition hover:bg-[#faf8ff] hover:text-[#564d4d]"
                     >
                       오늘
                     </Link>
@@ -578,9 +578,9 @@ export default async function DailyLogsPage({
                     className={cn(
                       "border-l border-[#eee9f6] py-2 first:border-l-0",
                       headerIndex === 0
-                        ? "text-[#c97a7a]"
+                        ? "text-[#a35859]"
                         : headerIndex === 6
-                          ? "text-[#7a8fc9]"
+                          ? "text-[#586ba2]"
                           : "text-[#6b6b74]",
                     )}
                   >
@@ -699,17 +699,17 @@ export default async function DailyLogsPage({
                           className={cn(
                             "flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold tabular-nums md:h-6 md:w-6 md:text-xs",
                             hasHoliday
-                              ? "text-[#cf4f4f]"
+                              ? "text-[#c14244]"
                               : holidayNames
                                 ? // 대한민국 공휴일 — 일요일과 같은 계열의 빨간 날짜
-                                  "text-[#c97a7a]"
+                                  "text-[#a35859]"
                                 : cellMarkers.closed
                                 ? // 학원 휴강일 — 평일이어도 일요일 계열의 부드러운 휴일 색
-                                  "text-[#c0706f]"
+                                  "text-[#a45757]"
                                 : isSunday
-                                  ? "text-[#c97a7a]"
+                                  ? "text-[#a35859]"
                                   : isSaturday
-                                    ? "text-[#7a8fc9]"
+                                    ? "text-[#586ba2]"
                                     : "text-[#4a423f]",
                             // 오늘 표시는 언제나 유지된다 (휴강일이어도 오늘인 걸 알 수 있게)
                             isToday && "bg-[#8b7ae6] font-bold text-white",
@@ -742,13 +742,13 @@ export default async function DailyLogsPage({
                           자세한 내용은 아래 상세와 셀의 aria-label에 있다).
                           개별 반 휴강(😴)·옮겨온 수업(🔁) 표시는 그대로 작은 크기를 유지한다. */}
                       {holidayNames ? (
-                        <span className="mt-0.5 hidden truncate text-[11px] leading-none text-[#c08283] md:block">
+                        <span className="mt-0.5 hidden truncate text-[11px] leading-none text-[#985d5f] md:block">
                           {holidayNames[0]}
                         </span>
                       ) : null}
 
                       {cellMarkers.closed ? (
-                        <span className="mt-0.5 hidden truncate text-[11px] leading-none text-[#a8756f] md:block">
+                        <span className="mt-0.5 hidden truncate text-[11px] leading-none text-[#92615b] md:block">
                           학원 휴강
                         </span>
                       ) : null}
@@ -791,7 +791,7 @@ export default async function DailyLogsPage({
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-[#a08d97]">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-[#746d68]">
                 <span className="flex items-center gap-1">
                   <span aria-hidden className="text-sm leading-none">📘</span> 반 대표 아이콘 = 수업일지
                 </span>
@@ -813,8 +813,8 @@ export default async function DailyLogsPage({
               </div>
 
               {markers.length === 0 ? (
-                <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-[#faf4ef] px-3 py-2.5 text-center text-sm text-[#8a7b77]">
-                  <NotebookPen className="h-3.5 w-3.5 text-[#b9a2a8]" aria-hidden />
+                <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-[#faf4ef] px-3 py-2.5 text-center text-sm text-[#746d68]">
+                  <NotebookPen className="h-3.5 w-3.5 text-[#746d68]" aria-hidden />
                   이번 달에는 아직 작성된 수업일지가 없어요.
                 </div>
               ) : null}
@@ -828,7 +828,7 @@ export default async function DailyLogsPage({
                 <h2 className="text-xl font-bold text-[#2d2928]">
                   {formatKoreanDate(selectedDate, true)}
                 </h2>
-                <span className="text-sm text-[#7b746f]">
+                <span className="text-sm text-[#746d68]">
                   {dateLogs.length > 0 ? `수업 ${dateLogs.length}개` : ""}
                 </span>
               </div>
@@ -869,7 +869,7 @@ export default async function DailyLogsPage({
                             key={`${supplement.groupId}-${supplement.startTime}`}
                             className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-[#d8ebe0] bg-[#f4f9f6] px-3.5 py-2.5 text-sm"
                           >
-                            <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#3d7f64]">
+                            <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#37795e]">
                               보강
                             </span>
                             <span className="flex min-w-0 items-center gap-1 font-medium text-[#232327]">
@@ -925,7 +925,7 @@ export default async function DailyLogsPage({
                   />
                 </div>
                 {(eventsByDate.get(selectedDate) ?? []).length === 0 ? (
-                  <p className="mt-1 text-sm text-[#7b746f]">이날은 따로 등록된 일정이 없어요.</p>
+                  <p className="mt-1 text-sm text-[#746d68]">이날은 따로 등록된 일정이 없어요.</p>
                 ) : (
                   <div className="mt-2 space-y-2">
                     {(eventsByDate.get(selectedDate) ?? []).map((event) => (
@@ -945,7 +945,7 @@ export default async function DailyLogsPage({
                         href="/makeups"
                         className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#e6e6ea] bg-white px-3.5 py-2.5 text-sm transition hover:bg-[#f4faf7]"
                       >
-                        <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-medium text-[#3d7f64]">
+                        <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-medium text-[#37795e]">
                           보충
                         </span>
                         {makeup.start_time ? (
@@ -1020,7 +1020,7 @@ export default async function DailyLogsPage({
                             aria-hidden
                             className={cn(
                               "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl",
-                              isActive ? "bg-white text-[#6d5aa8]" : "bg-[#f5f1fb] text-[#8b7ae6]",
+                              isActive ? "bg-white text-[#6d5aa8]" : "bg-[#f5f1fb] text-[#715ec8]",
                             )}
                           >
                             <BookOpen className="h-[18px] w-[18px]" />
@@ -1039,7 +1039,7 @@ export default async function DailyLogsPage({
 
                           <span className="flex shrink-0 items-center gap-1.5">
                             <DailyLogStatusBadge status={log.status} />
-                            <ChevronRight className="h-4 w-4 text-[#9a8e95]" aria-hidden />
+                            <ChevronRight className="h-4 w-4 text-[#746d68]" aria-hidden />
                           </span>
                         </Link>
 
@@ -1062,7 +1062,7 @@ export default async function DailyLogsPage({
               )}
             </Card>
           ) : (
-            <div className="mt-6 text-center text-sm text-[#7b746f]">
+            <div className="mt-6 text-center text-sm text-[#746d68]">
               달력에서 날짜를 선택하면 그날의 수업 기록을 볼 수 있어요.
             </div>
           )}

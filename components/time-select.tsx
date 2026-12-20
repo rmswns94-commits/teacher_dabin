@@ -138,7 +138,7 @@ function WheelColumn({
   return (
     // 가운데 선택 영역(absolute)보다 위에 그려져야 숫자가 가려지지 않는다
     <div className="relative z-[1] flex min-w-0 flex-1 flex-col items-center">
-      <span className="secondary-text mb-1 text-[#8a7b77]">{label}</span>
+      <span className="secondary-text mb-1 text-[#746d68]">{label}</span>
       <div
         ref={listRef}
         role="listbox"
@@ -182,7 +182,7 @@ function WheelColumn({
               style={{ height: "var(--wheel-item-h)" }}
               className={cn(
                 "flex cursor-pointer snap-center items-center justify-center tabular-nums transition",
-                selected ? "text-lg font-semibold text-[#2b2323]" : "text-base text-[#a79996]",
+                selected ? "text-lg font-semibold text-[#2b2323]" : "text-base text-[#746d68]",
               )}
             >
               {option}

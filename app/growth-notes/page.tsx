@@ -109,10 +109,10 @@ export default async function GrowthNotesPage({
           {/* 반 선택 — 한 줄에 반 하나 (모든 폭에서 1열, 본문 폭 전체), 카드 전체가 링크. [전체] 버튼/검색/드롭다운 없음 */}
           <section className="mt-6 pb-8">
             <h2 className="card-title text-[#3a2f2c]">내 성장노트 확인하기</h2>
-            <p className="mt-1 text-sm text-[#8a7b77]">반을 선택해주세요.</p>
+            <p className="mt-1 text-sm text-[#746d68]">반을 선택해주세요.</p>
 
             {groups.length === 0 ? (
-              <div className="mt-3 rounded-3xl border border-[#efe4de] bg-[#fffdfb] p-8 text-center text-sm text-[#8a7b77]">
+              <div className="mt-3 rounded-3xl border border-[#efe4de] bg-[#fffdfb] p-8 text-center text-sm text-[#746d68]">
                 아직 등록된 수업 반이 없어요.
               </div>
             ) : (
@@ -130,12 +130,12 @@ export default async function GrowthNotesPage({
                         <div className="card-title truncate text-[#3a2f2c]">
                           {group.name}
                         </div>
-                        <div className="mt-0.5 text-sm text-[#8a7b77]">
+                        <div className="mt-0.5 text-sm text-[#746d68]">
                           성장노트 확인하기{count > 0 ? ` · ${count}명` : ""}
                         </div>
                       </div>
                       <ChevronRight
-                        className="h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#8f7bc4]"
+                        className="h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#7662a9]"
                         aria-hidden
                       />
                     </Link>
@@ -369,7 +369,7 @@ async function GroupStudentList({
 
           <div className="mt-3">
             <h1 className="text-2xl font-bold tracking-[-0.01em] text-[#3a2f2c]">{group.name}</h1>
-            <p className="mt-1 text-sm text-[#8a7b77]">우리 반 성장노트를 확인해요.</p>
+            <p className="mt-1 text-sm text-[#746d68]">우리 반 성장노트를 확인해요.</p>
           </div>
 
           {/* 주간/월간 전환 + 기간 이동 — URL(?view=&date=)이 상태라 F5/뒤로가기에도 유지.
@@ -388,7 +388,7 @@ async function GroupStudentList({
                   "tap-press-subtle rounded-xl px-3 py-1.5 text-sm font-semibold transition",
                   mode === "week"
                     ? "border border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                    : "border border-transparent text-[#8a7b77] hover:bg-[#faf6f3]",
+                    : "border border-transparent text-[#746d68] hover:bg-[#faf6f3]",
                 )}
               >
                 주간
@@ -400,7 +400,7 @@ async function GroupStudentList({
                   "tap-press-subtle rounded-xl px-3 py-1.5 text-sm font-semibold transition",
                   mode === "month"
                     ? "border border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                    : "border border-transparent text-[#8a7b77] hover:bg-[#faf6f3]",
+                    : "border border-transparent text-[#746d68] hover:bg-[#faf6f3]",
                 )}
               >
                 월간
@@ -442,7 +442,7 @@ async function GroupStudentList({
           <GrowthAwardGuideCard mode={mode} />
 
           {summaries.length === 0 ? (
-            <div className="mt-5 rounded-3xl border border-[#efe4de] bg-[#fffdfb] p-8 text-center text-sm text-[#8a7b77]">
+            <div className="mt-5 rounded-3xl border border-[#efe4de] bg-[#fffdfb] p-8 text-center text-sm text-[#746d68]">
               이 반에는 아직 성장노트를 확인할 학생이 없어요.
             </div>
           ) : (
@@ -450,7 +450,7 @@ async function GroupStudentList({
               {/* 이번 기간의 왕 — 반 학생끼리 비교하는 derived 보드 (저장 없음). 학생 클릭 → 근거 inline 펼침. */}
               <section className="mt-5">
                 <h2 className="card-title text-[#3a2f2c]">{periodUnit}의 왕</h2>
-                <p className="mt-1 text-sm text-[#8a7b77]">
+                <p className="mt-1 text-sm text-[#746d68]">
                   학생을 누르면 왜 왕이 되었는지 바로 볼 수 있어요. 왕중왕은 성장 배지와 왕을 합쳐서 세요.
                 </p>
                 <div className="mt-3">
@@ -518,24 +518,24 @@ async function GroupStudentList({
                           ) : null}
                         </div>
                         <ChevronRight
-                          className="h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#8f7bc4] sm:hidden"
+                          className="h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#7662a9] sm:hidden"
                           aria-hidden
                         />
                       </div>
 
                       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:justify-end">
                         {summary.achievements.length === 0 && !(summary.rankBadges ?? []).length ? (
-                          <span className="text-sm text-[#8a7b77]">🌱 성장 기록이 쌓이는 중이에요</span>
+                          <span className="text-sm text-[#746d68]">🌱 성장 기록이 쌓이는 중이에요</span>
                         ) : (
                           // 획득한 왕 title 전부 표시 — "+N" 축약 없음, 카드 안에서 wrap
                           summary.achievements.map((badge) => (
                             <span
                               key={badge.type}
                               data-growth-badge={badge.type}
-                              className="rounded-full bg-[#f0f7f2] px-2.5 py-1 text-xs font-semibold text-[#3d7f64]"
+                              className="rounded-full bg-[#f0f7f2] px-2.5 py-1 text-xs font-semibold text-[#37795e]"
                             >
                               {badge.emoji} {badge.label}
-                              {badge.detail ? <span className="font-normal text-[#5f8d7a]"> · {badge.detail}</span> : null}
+                              {badge.detail ? <span className="font-normal text-[#497764]"> · {badge.detail}</span> : null}
                             </span>
                           ))
                         )}
@@ -555,11 +555,11 @@ async function GroupStudentList({
                           </span>
                         ) : null}
                         {/* 안내만 (버튼 아님 — 카드 전체가 학생 성장노트 링크, 그 화면에 시험 성장 그래프) */}
-                        <span className="px-1 py-1 text-xs font-medium text-[#8f7bc4]">📈 시험 성장 그래프</span>
+                        <span className="px-1 py-1 text-xs font-medium text-[#7662a9]">📈 시험 성장 그래프</span>
                       </div>
 
                       <ChevronRight
-                        className="hidden h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#8f7bc4] sm:block"
+                        className="hidden h-4 w-4 shrink-0 text-[#c4b6b0] transition group-hover:text-[#7662a9] sm:block"
                         aria-hidden
                       />
                     </Link>

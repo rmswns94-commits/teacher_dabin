@@ -53,7 +53,7 @@ type FormValues = {
 
 const TARGET_BADGE: Record<ConsultationTarget, string> = {
   student: "bg-[#f3eefa] text-[#5c4ca8]",
-  parent: "bg-[#fdf3e4] text-[#94702f]",
+  parent: "bg-[#fdf3e4] text-[#8b6725]",
 };
 
 function emptyValues(): FormValues {
@@ -149,7 +149,7 @@ function ConsultationFormDialog({
     >
       <div ref={attachDialogPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.25)]">
         <div {...dialogHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />{label}</div>
-        <p className="mt-1 text-sm text-[#8a7b77]">{studentName} 학생의 상담 기록이에요.</p>
+        <p className="mt-1 text-sm text-[#746d68]">{studentName} 학생의 상담 기록이에요.</p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block min-w-0">
@@ -189,7 +189,7 @@ function ConsultationFormDialog({
                   "min-h-10 rounded-xl px-3.5 py-2 text-sm font-medium transition",
                   values.target === value
                     ? "bg-[#f3eefa] text-[#5c4ca8]"
-                    : "bg-white text-[#8a7b77] ring-1 ring-[#ece0db] hover:text-[#564d4d]",
+                    : "bg-white text-[#746d68] ring-1 ring-[#ece0db] hover:text-[#564d4d]",
                 )}
               >
                 {consultationTargetLabels[value]}
@@ -247,7 +247,7 @@ function ConsultationFormDialog({
             placeholder="다음 주 숙제 수행 여부 확인"
             className="w-full rounded-2xl border border-[#ece0db] bg-white px-3 py-2.5 text-base leading-6 outline-none focus:border-[#e3b9c9]"
           />
-          <span className="secondary-text mt-1 block text-[#a79996]">
+          <span className="secondary-text mt-1 block text-[#746d68]">
             메모만 남습니다. 할 일이나 알림은 만들지 않아요.
           </span>
         </label>
@@ -333,22 +333,22 @@ function ConsultationDetailDialog({
           <span className="rounded-full bg-[#f5f1eb] px-2 py-0.5 text-xs font-semibold text-[#6f625f]">
             {consultationMethodLabels[item.method]}
           </span>
-          <span className="secondary-text text-[#8a7b77]">{studentName}</span>
+          <span className="secondary-text text-[#746d68]">{studentName}</span>
         </div>
 
         <div className="mt-4">
-          <div className="secondary-text font-semibold text-[#8a7b77]">상담 요약</div>
+          <div className="secondary-text font-semibold text-[#746d68]">상담 요약</div>
           <p className="whitespace-pre-wrap break-words text-sm text-[#2b2323]">{item.summary}</p>
         </div>
 
         <div className="mt-3">
-          <div className="secondary-text font-semibold text-[#8a7b77]">상담 내용</div>
+          <div className="secondary-text font-semibold text-[#746d68]">상담 내용</div>
           <p className="whitespace-pre-wrap break-words text-sm text-[#33333b]">{item.content}</p>
         </div>
 
         {item.followUpNote ? (
           <div className="mt-3">
-            <div className="secondary-text font-semibold text-[#8a7b77]">후속 메모</div>
+            <div className="secondary-text font-semibold text-[#746d68]">후속 메모</div>
             <p className="whitespace-pre-wrap break-words text-sm text-[#33333b]">{item.followUpNote}</p>
           </div>
         ) : null}
@@ -493,7 +493,7 @@ export function StudentConsultations({
       </div>
 
       {notice ? (
-        <p role="status" className="mb-3 text-sm text-[#3d7f64]">
+        <p role="status" className="mb-3 text-sm text-[#37795e]">
           {notice}
         </p>
       ) : null}
@@ -504,7 +504,7 @@ export function StudentConsultations({
       ) : null}
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-[#f0e8e4] bg-[#fdfbf8] px-4 py-8 text-center text-sm text-[#8a7b77]">
+        <div className="rounded-2xl border border-[#f0e8e4] bg-[#fdfbf8] px-4 py-8 text-center text-sm text-[#746d68]">
           아직 상담 기록이 없어요.
         </div>
       ) : (
@@ -539,7 +539,7 @@ export function StudentConsultations({
 
               {item.followUpNote ? (
                 <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-[#33333b]">
-                  <span className="secondary-text font-semibold text-[#8a7b77]">후속 메모 </span>
+                  <span className="secondary-text font-semibold text-[#746d68]">후속 메모 </span>
                   {item.followUpNote}
                 </p>
               ) : null}

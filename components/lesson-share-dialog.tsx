@@ -123,7 +123,7 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
         className="h-4 w-4 accent-[#6652b9]"
       />
       <span className="text-base text-[#3d3450]">{label}</span>
-      {!available ? <span className="caption-text text-[#a79996]">작성된 내용 없음</span> : null}
+      {!available ? <span className="caption-text text-[#746d68]">작성된 내용 없음</span> : null}
     </label>
   );
 
@@ -156,7 +156,7 @@ export function LessonShareDialog({ onClose, progress, nextPlan, homeworkItems, 
         {/* 학생별 숙제가 실제로 있을 때만 대상 선택 노출 — 기본은 공통 안내(개별 숙제 미포함).
             특정 학생 선택 = 공통 + 그 학생 숙제만 (다른 학생 개별 숙제는 절대 포함 안 됨). */}
         {hasStudentSpecific && includeHomework ? (
-          <label className="form-label mt-3 flex items-center gap-2 text-[#7c6d69]">
+          <label className="form-label mt-3 flex items-center gap-2 text-[#746d68]">
             <span className="shrink-0">숙제 공유 대상</span>
             <select
               value={audienceStudentId}

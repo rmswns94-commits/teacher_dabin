@@ -122,13 +122,13 @@ export function DashboardTodoCard({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2">
-            <ListTodo className="h-4 w-4 text-[#3e7d6b]" /> To do list
+            <ListTodo className="h-4 w-4 text-[#397967]" /> To do list
             {focusGroup ? (
-              <span className="secondary-text font-normal text-[#8a7b77]">· {focusGroup.name}</span>
+              <span className="secondary-text font-normal text-[#746d68]">· {focusGroup.name}</span>
             ) : null}
           </CardTitle>
           {visibleChecklist.length > 0 ? (
-            <span className="secondary-text tabular-nums text-[#8a7b77]">
+            <span className="secondary-text tabular-nums text-[#746d68]">
               {checklistDone} / {visibleChecklist.length}
             </span>
           ) : null}
@@ -160,7 +160,7 @@ export function DashboardTodoCard({
                   <span
                     className={
                       item.completed
-                        ? "min-w-0 flex-1 whitespace-pre-wrap break-words text-[#8a7b77] [text-decoration:line-through] opacity-70"
+                        ? "min-w-0 flex-1 whitespace-pre-wrap break-words text-[#746d68] [text-decoration:line-through] opacity-70"
                         : "min-w-0 flex-1 whitespace-pre-wrap break-words text-[#2d2928]"
                     }
                   >
@@ -181,7 +181,7 @@ export function DashboardTodoCard({
                 : undefined
             }
           >
-            <div className="caption-text mb-1 px-3 font-semibold uppercase tracking-[0.04em] text-[#8a7fb8]">
+            <div className="caption-text mb-1 px-3 font-semibold uppercase tracking-[0.04em] text-[#71669d]">
               오늘의 할 일
             </div>
             <ExpandableList className="divide-y divide-dashed divide-[#f4e2e8]">
@@ -189,14 +189,14 @@ export function DashboardTodoCard({
                 <div key={`${item.groupId}:${item.id}`}>
                   <ToggleRow groupId={item.groupId} itemId={item.id} completed={item.completed}>
                     <span className="min-w-0 flex-1">
-                      <span className="secondary-text block text-[#8a7b77]">
+                      <span className="secondary-text block text-[#746d68]">
                         <span aria-hidden>{groupIconOf(item.groupIcon)}</span> {item.groupName}
                         {item.window ? ` · ${item.window.start.slice(0, 5)} 수업` : ""}
                       </span>
                       <span
                         className={
                           item.completed
-                            ? "block whitespace-pre-wrap break-words text-[#8a7b77] [text-decoration:line-through] opacity-70"
+                            ? "block whitespace-pre-wrap break-words text-[#746d68] [text-decoration:line-through] opacity-70"
                             : "block whitespace-pre-wrap break-words text-[#2d2928]"
                         }
                       >

@@ -79,12 +79,12 @@ export function ExamTextbooksEditor({
 
   return (
     <div>
-      <div className="flex items-center gap-1.5 section-title text-[#a2643c]">
+      <div className="flex items-center gap-1.5 section-title text-[#9c5e36]">
         <BookMarked className="h-3.5 w-3.5" aria-hidden /> 시험 대비용 교재
       </div>
 
       {books.length === 0 ? (
-        <p className="mt-2 text-sm text-[#8a7b77]">
+        <p className="mt-2 text-sm text-[#746d68]">
           아직 등록된 시험 대비용 교재가 없어요. 등록하면 수업일지 엑셀의 교재 칸에 쓰여요.
         </p>
       ) : (
@@ -105,7 +105,7 @@ export function ExamTextbooksEditor({
                     onClick={() => submitRename(book.id)}
                     disabled={isPending || !editingName.trim()}
                     aria-label="교재 이름 저장"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#3d7f64] transition hover:bg-[#eaf5ef] disabled:opacity-50"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#37795e] transition hover:bg-[#eaf5ef] disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" aria-hidden />
                   </button>
@@ -113,7 +113,7 @@ export function ExamTextbooksEditor({
                     type="button"
                     onClick={() => setEditingId(null)}
                     aria-label="이름 수정 취소"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#f4f4f6]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#f4f4f6]"
                   >
                     <X className="h-4 w-4" aria-hidden />
                   </button>
@@ -140,7 +140,7 @@ export function ExamTextbooksEditor({
                     onClick={() => submitRemove(book)}
                     disabled={isPending}
                     aria-label={`${book.name} 삭제`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#a79996] transition hover:bg-[#fdf4f1] hover:text-[#8f625f] disabled:opacity-50"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f] disabled:opacity-50"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </button>
@@ -184,7 +184,7 @@ export function ExamTextbooksEditor({
               setNewName("");
               setError("");
             }}
-            className="min-h-[40px] shrink-0 px-2 text-sm text-[#8a7b77] transition hover:underline"
+            className="min-h-[40px] shrink-0 px-2 text-sm text-[#746d68] transition hover:underline"
           >
             취소
           </button>
@@ -196,13 +196,13 @@ export function ExamTextbooksEditor({
             setAdding(true);
             setError("");
           }}
-          className="mt-2 flex min-h-[40px] items-center gap-1.5 rounded-xl border border-dashed border-[#e0c9b4] px-3 text-sm text-[#a2643c] transition hover:bg-[#fdf1e6]"
+          className="mt-2 flex min-h-[40px] items-center gap-1.5 rounded-xl border border-dashed border-[#e0c9b4] px-3 text-sm text-[#9c5e36] transition hover:bg-[#fdf1e6]"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden /> 교재 등록
         </button>
       )}
 
-      {error ? <p className="mt-1.5 text-sm text-[#a2665f]">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-sm text-[#985d57]">{error}</p> : null}
     </div>
   );
 }

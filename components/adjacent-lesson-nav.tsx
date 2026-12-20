@@ -62,7 +62,7 @@ export function AdjacentLessonNav({
       {direction === "previous" ? <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden /> : null}
       <span className="min-w-0 truncate">{target.groupName}</span>
       <ExamPeriodMark show={target.isExamPeriod} className="text-xs" />
-      <span className="shrink-0 text-xs font-normal text-[#8a7b77]">{target.startTime}</span>
+      <span className="shrink-0 text-xs font-normal text-[#746d68]">{target.startTime}</span>
       {direction === "next" ? <ChevronRight className="h-4 w-4 shrink-0" aria-hidden /> : null}
     </Button>
   );

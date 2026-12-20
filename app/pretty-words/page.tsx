@@ -59,8 +59,8 @@ export default async function PhilosophyPage({
     cn(
       "rounded-full border px-3 py-1.5 text-xs font-medium transition",
       active
-        ? "border-[#e3c9d6] bg-[#fbeff4] text-[#a05a7c]"
-        : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+        ? "border-[#e3c9d6] bg-[#fbeff4] text-[#9d5779]"
+        : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
     );
 
   return (
@@ -73,7 +73,7 @@ export default async function PhilosophyPage({
                 교육 철학
                 <Doodle kind="flower" className="h-5 w-5 text-[#dcb3c2]" />
               </h1>
-              <p className="mt-1.5 text-sm text-[#7b746f]">흔들릴 때 다시 읽는 나의 지도 원칙</p>
+              <p className="mt-1.5 text-sm text-[#746d68]">흔들릴 때 다시 읽는 나의 지도 원칙</p>
             </div>
           </div>
 
@@ -105,7 +105,7 @@ export default async function PhilosophyPage({
           <section id="my-words" className="scroll-mt-6 border-t border-dashed border-[#e9dcd4] pt-8">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <SectionTitle sub="수업하며 만난 문장과 생각을 여기에 계속 쌓아가요.">
-                마음에 남은 문장 <span aria-hidden className="text-[#d97b9a]">♥</span>
+                마음에 남은 문장 <span aria-hidden className="text-[#aa5170]">♥</span>
               </SectionTitle>
               {words.length > 0 ? <PrettyWordCreateButton label="문장 기록하기" /> : null}
             </div>
@@ -114,7 +114,7 @@ export default async function PhilosophyPage({
               <div className="relative">
                 <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-[28px] border border-[#f0dbe2] bg-gradient-to-br from-[#fdf7f9] to-[#fdfaf5] px-6 py-12 text-center">
                   <div className="body-text text-[#4a3f47]">아직 모아둔 문장이 없어요.</div>
-                  <p className="text-sm leading-5 text-[#8a7b83]">
+                  <p className="text-sm leading-5 text-[#746d68]">
                     오늘 마음에 남은 한마디를
                     <br />첫 페이지에 적어볼까요?
                   </p>

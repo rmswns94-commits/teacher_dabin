@@ -104,7 +104,7 @@ export function StudentVocabCard({
 
         {frequentWords.length > 0 ? (
           <div>
-            <div className="text-sm font-semibold text-[#7c6d69]">자주 틀리는 단어</div>
+            <div className="text-sm font-semibold text-[#746d68]">자주 틀리는 단어</div>
             <div className="mt-1.5 space-y-1">
               {frequentWords.map((item) => {
                 const key = vocabWordKey(item.word);
@@ -119,7 +119,7 @@ export function StudentVocabCard({
                     <span className="min-w-0 truncate font-medium text-[#33333b]">{item.word}</span>
                     <span className="shrink-0 tabular-nums text-[#8a6828]">{item.count}회</span>
                     {registered ? (
-                      <span className="shrink-0 text-[#3d7f64]">약점 노트 등록됨 ✓</span>
+                      <span className="shrink-0 text-[#37795e]">약점 노트 등록됨 ✓</span>
                     ) : (
                       <button
                         type="button"
@@ -135,7 +135,7 @@ export function StudentVocabCard({
                 );
               })}
             </div>
-            {error ? <p className="mt-1.5 text-sm text-[#a2665f]">{error}</p> : null}
+            {error ? <p className="mt-1.5 text-sm text-[#985d57]">{error}</p> : null}
           </div>
         ) : null}
       </CardContent>

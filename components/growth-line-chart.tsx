@@ -201,7 +201,7 @@ export function GrowthLineChart({
                 dominantBaseline="middle"
                 fontSize={11}
                 fill="currentColor"
-                className="text-[#9c92b8]"
+                className="text-[#72698c]"
               >
                 {tick}%
               </text>
@@ -230,7 +230,7 @@ export function GrowthLineChart({
                 strokeWidth={2.25}
                 strokeLinejoin="round"
                 strokeLinecap="round"
-                className="text-[#ab9be3]"
+                className="text-[#7463a7]"
               />
             ) : null,
           )}
@@ -281,7 +281,7 @@ export function GrowthLineChart({
                       cy={yOf(item.value)}
                       r={selected ? 5.5 : 3.75}
                       fill="currentColor"
-                      className={selected ? "text-[#5d4ba5]" : "text-[#7b68c4]"}
+                      className={selected ? "text-[#5d4ba5]" : "text-[#725fba]"}
                     />
                     {showValues || selected ? (
                       <text
@@ -307,7 +307,7 @@ export function GrowthLineChart({
                         stroke="currentColor"
                         strokeWidth={2}
                         strokeLinejoin="round"
-                        className={selected ? "text-[#2f8a78]" : "text-[#3c9f8d]"}
+                        className={selected ? "text-[#1a7b6a]" : "text-[#017c6b]"}
                       />
                     ) : (
                       <>
@@ -315,7 +315,7 @@ export function GrowthLineChart({
                         <polygon
                           points={diamond(x, yOf(secondary), selected ? 6 : 4.5)}
                           fill="currentColor"
-                          className={selected ? "text-[#2f8a78]" : "text-[#3c9f8d]"}
+                          className={selected ? "text-[#1a7b6a]" : "text-[#017c6b]"}
                         />
                       </>
                     )}
@@ -327,7 +327,7 @@ export function GrowthLineChart({
                         fontSize={11}
                         fontWeight={700}
                         fill="currentColor"
-                        className="text-[#2f8a78]"
+                        className="text-[#1a7b6a]"
                       >
                         {Math.round(secondary * 10) / 10}%
                       </text>
@@ -343,7 +343,7 @@ export function GrowthLineChart({
                     fontWeight={selected ? 700 : 400}
                     fill="currentColor"
                     className={cn(
-                      selected ? "text-[#54479c]" : item.muted ? "text-[#cdc5df]" : "text-[#8a7fa8]",
+                      selected ? "text-[#54479c]" : item.muted ? "text-[#cdc5df]" : "text-[#72688f]",
                     )}
                   >
                     {item.label}

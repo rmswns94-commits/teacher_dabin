@@ -174,7 +174,7 @@ export function MakeupCompleteDialog({
             ))}
           </div>
         </fieldset>
-        {error ? <p className="secondary-text text-[#a2665f]">{error}</p> : null}
+        {error ? <p className="secondary-text text-[#985d57]">{error}</p> : null}
       </div>
 
       <div className="mt-5 flex justify-end gap-2">

@@ -93,10 +93,10 @@ export function HolidayClassPanel({
 
   return (
     <div className="mt-3">
-      <h3 className="card-title text-[#b05a63]">{names.join(", ")}</h3>
+      <h3 className="card-title text-[#a9545d]">{names.join(", ")}</h3>
 
       {rows.length === 0 ? (
-        <p className="mt-1.5 text-sm text-[#a08d97]">이 날짜에 정규수업이 있는 반이 없어요.</p>
+        <p className="mt-1.5 text-sm text-[#746d68]">이 날짜에 정규수업이 있는 반이 없어요.</p>
       ) : (
         <>
           <ul className="mt-2 space-y-2">
@@ -116,13 +116,13 @@ export function HolidayClassPanel({
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-xs font-semibold",
-                      row.isNormalClass ? "bg-[#e4f4ec] text-[#3d7f64]" : "bg-[#fdeef0] text-[#b05a63]",
+                      row.isNormalClass ? "bg-[#e4f4ec] text-[#37795e]" : "bg-[#fdeef0] text-[#a9545d]",
                     )}
                   >
                     {row.isNormalClass ? "정상 수업" : "공휴일 휴강"}
                   </span>
                   {!row.isNormalClass && row.blockedByOtherClass ? (
-                    <span className="secondary-text text-[#8a7b77]">
+                    <span className="secondary-text text-[#746d68]">
                       이미 이 반의 다른 수업이 있는 날이에요
                     </span>
                   ) : null}
@@ -171,7 +171,7 @@ export function HolidayClassPanel({
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-2 text-sm text-[#3d7f64]">
+        <p role="status" className="mt-2 text-sm text-[#37795e]">
           {notice}
         </p>
       ) : null}

@@ -139,7 +139,7 @@ export function FileAttachment({
         <FileBadge path={block.path} />
         <div className="min-w-0">
           <div className="break-all font-medium leading-6 text-[#232327]">{block.name}</div>
-          <div className="text-xs text-[#8a8a93]">
+          <div className="text-xs text-[#6b6b74]">
             {meta.label} · {formatFileSize(block.size)}
           </div>
         </div>

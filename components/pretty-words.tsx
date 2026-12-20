@@ -56,7 +56,7 @@ export function PrettyWordsHero({
       <Tape className="bg-[#e6ddf5]/85" />
       <div className="dot-pattern absolute inset-y-0 right-0 w-1/4 rounded-r-[28px] opacity-50" aria-hidden />
       <div className="relative overflow-hidden rounded-[28px] border border-[#e8ddf3] bg-gradient-to-br from-[#fbf8ff] via-[#fdf9f4] to-[#fff6ee] px-6 py-7 text-center shadow-[0_10px_30px_rgba(139,122,230,0.07)]">
-        <div className="caption-text font-semibold uppercase tracking-[0.06em] text-[#a493c9]">
+        <div className="caption-text font-semibold uppercase tracking-[0.06em] text-[#766598]">
           오늘 꺼내본 문장
         </div>
 
@@ -65,7 +65,7 @@ export function PrettyWordsHero({
         </p>
 
         {word.author ? (
-          <div className="mt-2 text-sm text-[#8a7b8f]">— {word.author}</div>
+          <div className="mt-2 text-sm text-[#77687c]">— {word.author}</div>
         ) : null}
 
         <div className="mt-4 flex items-center justify-center gap-2">
@@ -74,7 +74,7 @@ export function PrettyWordsHero({
             <button
               type="button"
               onClick={showAnother}
-              className="flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 text-sm text-[#8f7fae] transition hover:bg-white/70 hover:text-[#5d5370]"
+              className="flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 text-sm text-[#766693] transition hover:bg-white/70 hover:text-[#5d5370]"
             >
               다른 문장 보기 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
             </button>
@@ -207,7 +207,7 @@ export function PrettyWordCreateButton({ label = "이쁜 말 등록하기" }: { 
 
   return (
     <div className="flex items-center gap-3">
-      {savedMessage ? <span className="text-sm text-[#a06b8a]">{savedMessage}</span> : null}
+      {savedMessage ? <span className="text-sm text-[#925e7d]">{savedMessage}</span> : null}
       <Button
         type="button"
         className="gap-2"
@@ -320,7 +320,7 @@ export function PrettyWordCard({ word }: { word: PrettyWordRecord }) {
           <Quote className={cn("h-3.5 w-3.5 shrink-0 rotate-180", variant.accent)} aria-hidden />
           <details className="relative">
             <summary
-              className="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-lg text-[#b0a29d] transition hover:bg-white/70 hover:text-[#564d4d] [&::-webkit-details-marker]:hidden"
+              className="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-lg text-[#746d68] transition hover:bg-white/70 hover:text-[#564d4d] [&::-webkit-details-marker]:hidden"
               aria-label="문장 관리 메뉴"
             >
               <Ellipsis className="h-4 w-4" aria-hidden />
@@ -354,7 +354,7 @@ export function PrettyWordCard({ word }: { word: PrettyWordRecord }) {
         </p>
 
         {word.author ? (
-          <div className="mt-2 text-sm text-[#8a7b8f]">— {word.author}</div>
+          <div className="mt-2 text-sm text-[#77687c]">— {word.author}</div>
         ) : null}
 
         {doodleKind ? (
@@ -362,7 +362,7 @@ export function PrettyWordCard({ word }: { word: PrettyWordRecord }) {
         ) : null}
 
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-sm text-[#a89a95]">
+          <div className="flex items-center gap-1.5 text-sm text-[#746d68]">
             <span>{formatKoreanDate(word.created_at.slice(0, 10))}</span>
             {word.category ? (
               <span className="rounded-full bg-white/70 px-1.5 py-0.5">
@@ -378,13 +378,13 @@ export function PrettyWordCard({ word }: { word: PrettyWordRecord }) {
             className="flex h-9 w-9 items-center justify-center rounded-xl transition hover:bg-white/70"
           >
             <Heart
-              className={cn("h-4 w-4", favorite ? "fill-[#e79fb4] text-[#d97b9a]" : "text-[#c4b3ae]")}
+              className={cn("h-4 w-4", favorite ? "fill-[#e79fb4] text-[#aa5170]" : "text-[#c4b3ae]")}
               aria-hidden
             />
           </button>
         </div>
 
-        {error ? <div className="mt-2 text-sm text-[#a2665f]">{error}</div> : null}
+        {error ? <div className="mt-2 text-sm text-[#985d57]">{error}</div> : null}
       </div>
 
       {editing ? (

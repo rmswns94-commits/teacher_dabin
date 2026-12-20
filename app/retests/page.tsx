@@ -58,7 +58,7 @@ async function ActiveBoard() {
       {cards.length === 0 ? (
         <Card className="p-8 text-center">
           <p className="text-base font-medium text-[#4d3a3a]">진행 중인 재시험이 없어요 ✨</p>
-          <p className="secondary-text mt-1.5 text-[#8a7b77]">
+          <p className="secondary-text mt-1.5 text-[#746d68]">
             수업일지의 시험 결과에서 [재시험 필요]를 누르고 수업 기록을 완료하면 여기에 모여요.
           </p>
         </Card>
@@ -79,24 +79,24 @@ async function ActiveBoard() {
                     <span aria-hidden className="text-xl">{card.key === NO_GROUP_KEY ? "📁" : groupIconOf(card.group?.icon)}</span>
                     <span className="min-w-0 break-words text-base font-semibold text-[#2b2323]">{name}</span>
                     {card.group?.archived ? (
-                      <span className="rounded-full bg-[#f2f0ee] px-2 py-0.5 text-xs text-[#7c6d69]">보관된 반</span>
+                      <span className="rounded-full bg-[#f2f0ee] px-2 py-0.5 text-xs text-[#746d68]">보관된 반</span>
                     ) : null}
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-2">
                     <div className="rounded-2xl bg-[#f8f6fc] px-3 py-2">
-                      <dt className="text-xs text-[#8a7b77]">재시험 대상</dt>
+                      <dt className="text-xs text-[#746d68]">재시험 대상</dt>
                       <dd className="text-lg font-semibold tabular-nums text-[#2b2323]" data-retest-student-count>
                         {summary.studentCount}명
                       </dd>
                     </div>
                     <div className="rounded-2xl bg-[#f8f6fc] px-3 py-2">
-                      <dt className="text-xs text-[#8a7b77]">진행 중 재시험</dt>
+                      <dt className="text-xs text-[#746d68]">진행 중 재시험</dt>
                       <dd className="text-lg font-semibold tabular-nums text-[#5d4ba5]" data-retest-count>
                         {summary.retestCount}건
                       </dd>
                     </div>
                   </dl>
-                  <p className="secondary-text mt-2.5 text-[#7c6d69]" data-retest-breakdown>
+                  <p className="secondary-text mt-2.5 text-[#746d68]" data-retest-breakdown>
                     {ASSESSMENT_CATEGORIES.filter((meta) => summary.byCategory[meta.key] > 0)
                       .map((meta) => `${meta.label} ${summary.byCategory[meta.key]}`)
                       .join(" · ")}
@@ -112,7 +112,7 @@ async function ActiveBoard() {
         </div>
       )}
       {hiddenArchivedCount > 0 ? (
-        <p className="secondary-text mt-4 text-[#8a7b77]">
+        <p className="secondary-text mt-4 text-[#746d68]">
           휴원·퇴원 학생의 진행 중 재시험 {hiddenArchivedCount}건은 목록에서 제외했어요. 기록은 지워지지 않아요.
         </p>
       ) : null}
@@ -144,7 +144,7 @@ async function PassedHistory({ limit }: { limit: number }) {
                   {retestCategoryLabel(item.category)}
                 </span>
                 <span className="font-semibold text-[#2b2323]">{item.studentName}</span>
-                <span className="secondary-text text-[#8a7b77]">{item.sourceGroupName ?? "반 정보 없음"}</span>
+                <span className="secondary-text text-[#746d68]">{item.sourceGroupName ?? "반 정보 없음"}</span>
                 <span className="ml-auto rounded-full bg-[#edf9f3] px-2.5 py-0.5 text-sm font-medium text-[#2f6d54]">
                   통과{item.passedAt ? ` ${retestDateLabel(toDateString(new Date(item.passedAt)))}` : ""}
                 </span>
@@ -153,7 +153,7 @@ async function PassedHistory({ limit }: { limit: number }) {
                 {retestDateLabel(item.classDate)} 수업 등록
                 {item.correctCount !== null && item.totalQuestions ? ` · 기존 시험 ${item.correctCount} / ${item.totalQuestions}` : ""}
               </p>
-              <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#7c6d69]">
+              <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#746d68]">
                 {item.progress ?? "진도 정보 없음"}
               </p>
               {/* 재시험 기록 — 미통과 시도와 (점수를 적은 경우) 통과 점수. 통과해도 지우거나 숨기지 않는다 */}

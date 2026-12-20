@@ -187,7 +187,7 @@ export function RetestGroupBoard({
         <span className="section-title text-[#2b2323]" data-retest-total>
           진행 중 재시험 {summary.retestCount}건
         </span>
-        <span className="secondary-text text-[#8a7b77]">학생 {summary.studentCount}명</span>
+        <span className="secondary-text text-[#746d68]">학생 {summary.studentCount}명</span>
       </div>
 
       <div role="group" aria-label="시험 종류" className="mb-4 flex flex-wrap gap-1.5">
@@ -207,7 +207,7 @@ export function RetestGroupBoard({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8]",
                 filter === option.key
                   ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                  : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                  : "border-[#ece0db] bg-white font-medium text-[#746d68] hover:bg-[#faf6f3]",
               )}
             >
               {option.label} {option.count}
@@ -223,7 +223,7 @@ export function RetestGroupBoard({
           </Link>
         </div>
       ) : students.length === 0 ? (
-        <p className="secondary-text rounded-2xl bg-[#f8f6fc] px-4 py-3 text-[#8a7b77]">이 종류의 진행 중 재시험은 없어요.</p>
+        <p className="secondary-text rounded-2xl bg-[#f8f6fc] px-4 py-3 text-[#746d68]">이 종류의 진행 중 재시험은 없어요.</p>
       ) : (
         <div className="space-y-4">
           {students.map((studentId) => {
@@ -263,7 +263,7 @@ export function RetestGroupBoard({
                               <span
                                 className={cn(
                                   "text-sm font-medium tabular-nums",
-                                  age >= RETEST_AGE_NOTICE_DAYS ? "text-[#a2643c]" : "text-[#564d4d]",
+                                  age >= RETEST_AGE_NOTICE_DAYS ? "text-[#9c5e36]" : "text-[#564d4d]",
                                 )}
                               >
                                 {retestDateLabel(item.classDate)}
@@ -282,18 +282,18 @@ export function RetestGroupBoard({
                               </span>
                             </div>
                             <div className="secondary-text text-[#564d4d]">
-                              <span className="text-[#8a7b77]">해당 수업 진도 </span>
+                              <span className="text-[#746d68]">해당 수업 진도 </span>
                               <span className="whitespace-pre-line break-words">{item.progress ?? "진도 정보 없음"}</span>
                             </div>
                             {item.correctCount !== null && item.totalQuestions ? (
                               <div className="secondary-text tabular-nums text-[#564d4d]">
-                                <span className="text-[#8a7b77]">기존 시험 </span>
+                                <span className="text-[#746d68]">기존 시험 </span>
                                 {item.correctCount} / {item.totalQuestions}
                               </div>
                             ) : item.totalQuestions ? (
-                              <div className="secondary-text text-[#8a7b77]">{item.totalQuestions}문제 시험</div>
+                              <div className="secondary-text text-[#746d68]">{item.totalQuestions}문제 시험</div>
                             ) : null}
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#8a7b77]">
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#746d68]">
                               {item.moved && item.sourceGroupName ? <span>{item.sourceGroupName}에서 등록</span> : null}
                               {item.dailyLogId ? (
                                 <Link href={`/daily-logs/${item.dailyLogId}`} className="font-medium text-[#5d4ba5] underline-offset-2 hover:underline">
@@ -435,18 +435,18 @@ function RetestScoreDialog({
             <DragGrip />
             {item.studentName} · {category} 재시험 {passMode ? "통과" : "미통과"}
           </div>
-          <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#7c6d69]">
+          <p className="secondary-text mt-1 whitespace-pre-line break-words text-[#746d68]">
             {retestDateLabel(item.classDate)} 수업 · {item.progress ?? "진도 정보 없음"}
           </p>
           {item.correctCount !== null && item.totalQuestions ? (
-            <p className="mt-0.5 text-sm tabular-nums text-[#8a7b77]">기존 시험 {item.correctCount} / {item.totalQuestions}</p>
+            <p className="mt-0.5 text-sm tabular-nums text-[#746d68]">기존 시험 {item.correctCount} / {item.totalQuestions}</p>
           ) : null}
 
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             {numberInput("correct", "맞은 개수", "retest-fail-correct")}
             {numberInput("total", "총 문항", "retest-fail-total")}
           </div>
-          <p className="mt-2 text-xs text-[#a79996]">
+          <p className="mt-2 text-xs text-[#746d68]">
             {passMode
               ? "재시험 점수는 선택이에요. 점수를 적으면 성장노트 그래프에 최초 시험과 함께 보여요."
               : `미통과 ${nextNo}회로 기록돼요.`}{" "}
@@ -478,7 +478,7 @@ function RetestScoreDialog({
             </Button>
           </div>
           {passMode && typedScore ? (
-            <p className="mt-2 text-right text-xs text-[#a79996]">적은 점수를 저장하려면 [성적 저장 및 통과]를 눌러주세요.</p>
+            <p className="mt-2 text-right text-xs text-[#746d68]">적은 점수를 저장하려면 [성적 저장 및 통과]를 눌러주세요.</p>
           ) : null}
         </div>
       </div>

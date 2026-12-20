@@ -27,7 +27,7 @@ const SECTIONS = [
     icon: "✨",
     title: "이번 달 잘된 점",
     classLabel: "잘된 점",
-    labelClass: "text-[#3e7d6b]",
+    labelClass: "text-[#397967]",
     boxClass: "border-[#dcebe2] bg-[#f6fbf8]",
   },
   {
@@ -140,7 +140,7 @@ export default async function MonthlyReflectionsPage({
                 <span className="rounded-full bg-[#efe8fb] px-2.5 py-1 text-xs font-medium tabular-nums text-[#5d4ba5]">
                   회고 작성일 {dateCount}일
                 </span>
-                <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#3d7f64]">
+                <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#37795e]">
                   회고 수업 {logCount}개
                 </span>
               </div>

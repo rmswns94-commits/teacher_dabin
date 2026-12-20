@@ -21,7 +21,7 @@ export function RetestAttemptHistory({ attempts }: { attempts: readonly RetestAt
             <span className={attempt.result === "passed" ? "break-words font-medium text-[#2f6d54]" : "break-words"}>
               {formatRetestAttempt(attempt)}
             </span>
-            <span className="text-xs text-[#a79996]">{retestDateLabel(toDateString(new Date(attempt.attemptedAt)))}</span>
+            <span className="text-xs text-[#746d68]">{retestDateLabel(toDateString(new Date(attempt.attemptedAt)))}</span>
           </li>
         ))}
       </ol>

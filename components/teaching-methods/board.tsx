@@ -473,9 +473,9 @@ function PageCard({
         {page.preview ? (
           <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-[#6b6b74]">{page.preview}</p>
         ) : (
-          <p className="mt-1.5 text-sm text-[#b4b4bc]">아직 내용이 없어요</p>
+          <p className="mt-1.5 text-sm text-[#6b6b74]">아직 내용이 없어요</p>
         )}
-        <div className="mt-3 flex items-center gap-2 text-xs text-[#8a8a93]">
+        <div className="mt-3 flex items-center gap-2 text-xs text-[#6b6b74]">
           {page.imageCount > 0 ? (
             <span className="inline-flex items-center gap-1">
               <ImageIcon className="h-3.5 w-3.5" aria-hidden /> {page.imageCount}
@@ -804,7 +804,7 @@ function ReadPage({
           onImageBroken={onImageBroken}
         />
       ) : (
-        <p className="text-sm text-[#b4b4bc]">
+        <p className="text-sm text-[#6b6b74]">
           {readOnly ? "아직 내용이 없어요." : "아직 내용이 없어요. ✏️ 를 눌러 적어 보세요."}
         </p>
       )}
@@ -1063,7 +1063,7 @@ export function TeachingMethodsBoard({
                     />
                   ))}
                   {readOnly && sectionPages.length === 0 ? (
-                    <p className="text-sm text-[#b4b4bc]">아직 페이지가 없어요</p>
+                    <p className="text-sm text-[#6b6b74]">아직 페이지가 없어요</p>
                   ) : null}
                   {!arranging && !readOnly ? (
                     <button
@@ -1089,7 +1089,7 @@ export function TeachingMethodsBoard({
                     />
                   ))}
                   {readOnly ? (
-                    sectionPages.length === 0 ? <p className="text-sm text-[#b4b4bc]">아직 페이지가 없어요</p> : null
+                    sectionPages.length === 0 ? <p className="text-sm text-[#6b6b74]">아직 페이지가 없어요</p> : null
                   ) : (
                     <button
                       type="button"

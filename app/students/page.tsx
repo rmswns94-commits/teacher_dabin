@@ -313,7 +313,7 @@ export default async function StudentsPage({
                     "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition",
                     isActive
                       ? "border-[#d3c8ec] bg-[#f2edf9] text-[#5c4ca8]"
-                      : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                      : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                   )}
                 >
                   {option.label}
@@ -343,8 +343,8 @@ export default async function StudentsPage({
                   className={cn(
                     "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition",
                     isActive
-                      ? "border-[#e3c9d6] bg-[#fbeff4] text-[#a05a7c]"
-                      : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                      ? "border-[#e3c9d6] bg-[#fbeff4] text-[#9d5779]"
+                      : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                   )}
                 >
                   {filter.label}
@@ -369,7 +369,7 @@ export default async function StudentsPage({
                     "flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition",
                     isActive
                       ? "border-[#d3c8ec] bg-[#f2edf9] text-[#5c4ca8]"
-                      : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                      : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                   )}
                 >
                   <Icon className="h-3 w-3 opacity-60" aria-hidden />
@@ -425,7 +425,7 @@ export default async function StudentsPage({
                                 {lifecycleLabels[studentLifecycleStatus(student)]}
                               </span>
                             ) : null}
-                            <span className="secondary-text text-[#8a7b77]">
+                            <span className="secondary-text text-[#746d68]">
                               {[
                                 formatGrade(student.grade),
                                 student.gender ? genderShortLabels[student.gender] : "",
@@ -434,7 +434,7 @@ export default async function StudentsPage({
                                 .join(" · ")}
                             </span>
                             {student.birth_date ? (
-                              <span className="flex items-center gap-0.5 text-sm tabular-nums text-[#b08fa0]">
+                              <span className="flex items-center gap-0.5 text-sm tabular-nums text-[#836474]">
                                 <Cake className="h-3 w-3" aria-hidden />
                                 {formatShortMonthDay(student.birth_date)}
                               </span>
@@ -452,11 +452,11 @@ export default async function StudentsPage({
                                 </span>
                               ))
                             ) : (
-                              <span className="rounded-full bg-[#f3ece3] px-2 py-0.5 text-xs text-[#8a7460]">
+                              <span className="rounded-full bg-[#f3ece3] px-2 py-0.5 text-xs text-[#806a56]">
                                 미배정
                               </span>
                             )}
-                            <span className="secondary-text text-[#a89a95]">
+                            <span className="secondary-text text-[#746d68]">
                               {status.latestDate
                                 ? `최근 수업 · ${formatKoreanDate(status.latestDate)}`
                                 : "최근 30일 수업 기록 없음"}

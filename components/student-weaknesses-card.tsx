@@ -22,9 +22,9 @@ const categoryBadgeClass: Record<WeaknessCategory, string> = {
   vocabulary: "bg-[#fdf3e4] text-[#8a6828]",
   reading: "bg-[#eef6fb] text-[#3c6478]",
   listening: "bg-[#e9f6ef] text-[#2f6d54]",
-  writing: "bg-[#fbeef3] text-[#a05a7c]",
+  writing: "bg-[#fbeef3] text-[#9d5779]",
   pronunciation: "bg-[#f6effa] text-[#7a5a92]",
-  homework: "bg-[#faf5ee] text-[#8a6f56]",
+  homework: "bg-[#faf5ee] text-[#846950]",
   other: "bg-[#f4f4f6] text-[#6b6b74]",
 };
 
@@ -133,7 +133,7 @@ export function StudentWeaknessesCard({
           <div className="flex items-center gap-2">
             <CardTitle>약점 노트</CardTitle>
             {dueCount > 0 ? (
-              <span className="flex items-center gap-1 rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs font-medium text-[#94702f]">
+              <span className="flex items-center gap-1 rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs font-medium text-[#8b6725]">
                 <CalendarClock className="h-3 w-3" /> 복습 필요 {dueCount}
               </span>
             ) : null}
@@ -173,7 +173,7 @@ export function StudentWeaknessesCard({
                     {weakness.title}
                   </span>
                   {isDue ? (
-                    <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#94702f]">
+                    <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#8b6725]">
                       복습 필요
                     </span>
                   ) : null}
@@ -181,7 +181,7 @@ export function StudentWeaknessesCard({
                 {weakness.note ? (
                   <div className="mt-1 whitespace-pre-wrap break-words text-sm leading-5 text-[#564d4d]">{weakness.note}</div>
                 ) : null}
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-[#8a7b77]">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-[#746d68]">
                   <span>{formatKoreanDate(weakness.created_at.slice(0, 10))} 기록</span>
                   <span>
                     다음 확인{" "}
@@ -210,7 +210,7 @@ export function StudentWeaknessesCard({
                       setDialogError("");
                       setDialog({ mode: "edit", weakness });
                     }}
-                    className="min-h-[34px] rounded-xl border border-[#ece0db] bg-white px-2.5 py-1 text-sm font-medium text-[#7c6d69] transition hover:bg-[#faf6f3] disabled:opacity-50"
+                    className="min-h-[34px] rounded-xl border border-[#ece0db] bg-white px-2.5 py-1 text-sm font-medium text-[#746d68] transition hover:bg-[#faf6f3] disabled:opacity-50"
                   >
                     수정
                   </button>
@@ -219,7 +219,7 @@ export function StudentWeaknessesCard({
                     disabled={rowPending}
                     onClick={() => remove(weakness)}
                     aria-label={`${weakness.title} 약점 기록 삭제`}
-                    className="ml-auto min-h-[34px] rounded-xl px-2 text-sm text-[#a79996] transition hover:bg-[#faf6f3] hover:text-[#7c6d69] disabled:opacity-50"
+                    className="ml-auto min-h-[34px] rounded-xl px-2 text-sm text-[#746d68] transition hover:bg-[#faf6f3] hover:text-[#746d68] disabled:opacity-50"
                   >
                     삭제
                   </button>
@@ -229,11 +229,11 @@ export function StudentWeaknessesCard({
           })
         )}
 
-        {listError ? <p className="text-sm text-[#a2665f]">{listError}</p> : null}
+        {listError ? <p className="text-sm text-[#985d57]">{listError}</p> : null}
 
         {resolved.length > 0 ? (
           <details>
-            <summary className="cursor-pointer text-sm text-[#8a8a93]">
+            <summary className="cursor-pointer text-sm text-[#6b6b74]">
               해결된 기록 {resolved.length}건 보기
             </summary>
             <div className="mt-2 space-y-2">
@@ -248,7 +248,7 @@ export function StudentWeaknessesCard({
                         {weakness.title}
                       </span>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-[#9a8f8a]">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-[#746d68]">
                       {weakness.resolved_at ? (
                         <span>{formatKoreanDate(weakness.resolved_at.slice(0, 10))} 확인 완료</span>
                       ) : null}

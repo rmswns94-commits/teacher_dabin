@@ -45,7 +45,7 @@ function todoItemsOf(items: PreparationItem[] | null | undefined) {
 
 // 스프링 노트 달력 디자인 (시험 대비 플래너와 동일 계열): 일요일 시작 SUN~SAT, 주말 웜 레드
 const WEEKDAY_HEADERS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-const WEEKEND_TEXT = "text-[#d95f4c]";
+const WEEKEND_TEXT = "text-[#bd4634]";
 
 // 상단 스프링 코일 장식 (시험 대비 플래너와 동일 — 순수 decoration)
 function SpringCoils() {
@@ -122,7 +122,7 @@ function TodoItemRow({
             <span
               className={cn(
                 "body-text block whitespace-pre-wrap break-words",
-                checked ? "text-[#8a7b77] [text-decoration:line-through]" : "text-[#2d2928]",
+                checked ? "text-[#746d68] [text-decoration:line-through]" : "text-[#2d2928]",
               )}
             >
               {formatTextbookLinked(linkedContextLabel(item), item.text)}
@@ -271,7 +271,7 @@ export default async function TodayTodosPage({
         <span className="min-w-0 truncate">{group.name}</span>
       </Link>
       {time ? (
-        <span className="secondary-text tabular-nums text-[#8a7b77]">
+        <span className="secondary-text tabular-nums text-[#746d68]">
           {timeLabel} {formatTimeRange(time.start, time.end)}
         </span>
       ) : null}
@@ -391,8 +391,8 @@ export default async function TodayTodosPage({
                               className={cn(
                                 "inline-flex max-w-full items-center gap-0.5 truncate rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                                 allDone
-                                  ? "bg-[#f0eae4] text-[#8a7b77]"
-                                  : "bg-[#d9efe3] text-[#3d7f64]",
+                                  ? "bg-[#f0eae4] text-[#746d68]"
+                                  : "bg-[#d9efe3] text-[#37795e]",
                               )}
                             >
                               {allDone ? "✓ " : null}
@@ -431,12 +431,12 @@ export default async function TodayTodosPage({
                     남은 할 일 {totalCount}개
                   </span>
                   {pastDueCount > 0 ? (
-                    <span className="rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs font-medium tabular-nums text-[#94702f]">
+                    <span className="rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs font-medium tabular-nums text-[#8b6725]">
                       지난 할 일 {pastDueCount}개
                     </span>
                   ) : null}
                   {doneTodayCount > 0 ? (
-                    <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#3d7f64]">
+                    <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#37795e]">
                       오늘 완료 {doneTodayCount}개
                     </span>
                   ) : null}
@@ -470,7 +470,7 @@ export default async function TodayTodosPage({
                                     : " · 오늘"
                                   : ""
                               }`}
-                              metaClass={isPastDue ? "text-[#a5854a]" : "text-[#a79996]"}
+                              metaClass={isPastDue ? "text-[#88692d]" : "text-[#746d68]"}
                             />
                           ))}
                           {doneToday.map((item) => (
@@ -480,7 +480,7 @@ export default async function TodayTodosPage({
                               item={item}
                               checked={true}
                               meta={`${sourceLabelOf(item)} · 완료`}
-                              metaClass="text-[#b0a39f]"
+                              metaClass="text-[#746d68]"
                             />
                           ))}
                         </ExpandableList>
@@ -511,7 +511,7 @@ export default async function TodayTodosPage({
                           item={item}
                           checked={item.completed}
                           meta={`${sourceLabelOf(item)}${item.completed ? " · 완료" : ""}`}
-                          metaClass={item.completed ? "text-[#b0a39f]" : "text-[#a79996]"}
+                          metaClass={item.completed ? "text-[#746d68]" : "text-[#746d68]"}
                         />
                       ))}
                     </ExpandableList>
@@ -521,7 +521,7 @@ export default async function TodayTodosPage({
             </div>
           )}
 
-          <div className="secondary-text mt-6 flex items-center justify-center gap-1.5 text-[#a79996]">
+          <div className="secondary-text mt-6 flex items-center justify-center gap-1.5 text-[#746d68]">
             <ListChecks className="h-3.5 w-3.5" aria-hidden />
             완료한 할 일은 목록에서 사라지고, 각 수업 그룹 페이지에서 관리할 수 있어요.
           </div>

@@ -33,7 +33,7 @@ const SECTIONS = [
     key: "good",
     icon: "✨",
     title: "잘된 점",
-    labelClass: "text-[#3e7d6b]",
+    labelClass: "text-[#397967]",
     boxClass: "border-[#dcebe2] bg-[#f6fbf8]",
   },
   {
@@ -81,7 +81,7 @@ export function ReflectionDayCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="card-title text-[#2b2323]">{dateLabel}</div>
-            <div className="mt-0.5 text-sm text-[#8a7b77]">
+            <div className="mt-0.5 text-sm text-[#746d68]">
               {classes.length}개 반의 수업 회고
             </div>
           </div>

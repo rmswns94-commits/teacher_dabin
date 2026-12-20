@@ -152,6 +152,7 @@ const walk = (dir) => {
 };
 walk(join(ROOT, "app"));
 walk(join(ROOT, "components"));
+walk(join(ROOT, "lib")); // 배지·일정 색 표 (student-status, school-exam-display 등)
 
 const TOKEN_RE = /(?<![\w-])((?:[a-z-]+:)*)(bg|text|border(?:-[trblxy])?|from|via|to|divide|ring|outline|decoration|accent|fill|stroke)-(\[#([0-9a-fA-F]{6})\]|white)(?:\/(\d{1,3}))?(?![\w-])/g;
 const tokens = new Map();
@@ -233,6 +234,26 @@ for (const t of tokens.values()) {
   rules.push(media ? `@media ${media} { ${rule} }` : rule);
 }
 rules.sort();
+
+// ── 거의 흰 바탕(크림·연회색 카드) 안의 흰 상자 ─────────────────────────
+// 라이트에서는 "크림 카드 안의 흰 줄"처럼 흰색이 한 단계 떠 있는 면인데, 둘 다 card 칸이 되면
+// 다크에서 줄 바탕이 사라진다. 그런 카드 안의 흰 바탕만 box(한 단계 밝은 면)로 올린다.
+const offWhiteCards = [...tokens.values()]
+  .filter((t) => t.prop === "bg" && t.variants.length === 0 && t.alpha === null && t.hex !== "ffffff"
+    && slotFor(t.hex, "bg", {}) === "card")
+  .map((t) => `.${esc(t.raw)}`);
+const whiteFills = [...tokens.values()].filter((t) => t.prop === "bg" && t.hex === "ffffff");
+if (offWhiteCards.length) {
+  const within = `.dark :is(${[...new Set(offWhiteCards)].sort().join(", ")})`;
+  for (const t of whiteFills) {
+    const base = t.variants.includes("hover") ? "raised" : "box";
+    const v = `var(--dk-${base})`;
+    const color = t.alpha === null ? v : `color-mix(in srgb, ${v} ${t.alpha}%, transparent)`;
+    const pseudo = t.variants.map((x) => PSEUDO[x] ?? "").join("");
+    if (t.variants.some((x) => !PSEUDO[x])) continue;
+    rules.push(`${within} .${esc(t.raw)}${pseudo} { background-color: ${color}; }`);
+  }
+}
 
 // ── 대비 점검 (팔레트를 바꿨을 때 글씨가 안 읽히게 되면 바로 실패) ─────────
 const checks = [

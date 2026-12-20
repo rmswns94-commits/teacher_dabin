@@ -73,7 +73,7 @@ function LoginForm() {
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-[#4d3a3a]">이메일</span>
             <div className="flex items-center gap-2 rounded-2xl border border-[#ece0db] bg-[#fffdfb] px-3 py-2.5">
-              <Mail className="h-4 w-4 text-[#7d6d6b]" />
+              <Mail className="h-4 w-4 text-[#746d68]" />
               <input
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -88,7 +88,7 @@ function LoginForm() {
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-[#4d3a3a]">비밀번호</span>
             <div className="flex items-center gap-2 rounded-2xl border border-[#ece0db] bg-[#fffdfb] px-3 py-2.5">
-              <LockKeyhole className="h-4 w-4 text-[#7d6d6b]" />
+              <LockKeyhole className="h-4 w-4 text-[#746d68]" />
               <input
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}

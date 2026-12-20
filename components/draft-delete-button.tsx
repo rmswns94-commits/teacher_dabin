@@ -54,7 +54,7 @@ export function DraftDeleteButton({
           setError("");
           setOpen(true);
         }}
-        className="flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-sm font-medium text-[#a26660] transition hover:bg-[#fff5f2] hover:text-[#8a5048]"
+        className="flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-sm font-medium text-[#985d58] transition hover:bg-[#fff5f2] hover:text-[#8a5048]"
       >
         <Trash2 className="h-3.5 w-3.5" aria-hidden /> 삭제
       </button>

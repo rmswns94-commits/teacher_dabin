@@ -94,10 +94,10 @@ export function SchoolSelectDialog({
           <span className="body-text block break-words text-[#2d2928]">
             {formatExamTarget(scope)}
             {scope.grade === null ? (
-              <span className="caption-text ml-1 text-[#a79996]">· 전체 (기존 기록)</span>
+              <span className="caption-text ml-1 text-[#746d68]">· 전체 (기존 기록)</span>
             ) : null}
           </span>
-          <span className="caption-text block text-[#a79996]">
+          <span className="caption-text block text-[#746d68]">
             {note ?? (scope.studentCount > 0 ? `학생 ${scope.studentCount}명` : "")}
           </span>
         </span>
@@ -140,7 +140,7 @@ export function SchoolSelectDialog({
             {scopes.map((scope) => checkboxRow(scope))}
             {staleScopes.length > 0 ? (
               <div className="mt-2 border-t border-dashed border-[#efe4dc] pt-2">
-                <div className="caption-text mb-1 px-2 font-semibold text-[#a79996]">
+                <div className="caption-text mb-1 px-2 font-semibold text-[#746d68]">
                   기존 선택 · 현재 매칭 학생 없음
                 </div>
                 {staleScopes.map((scope) =>
@@ -153,13 +153,13 @@ export function SchoolSelectDialog({
                 )}
               </div>
             ) : null}
-            <p className="secondary-text px-2 pt-2 text-[#a79996]">
+            <p className="secondary-text px-2 pt-2 text-[#746d68]">
               같은 학교라도 학년별로 따로 선택할 수 있어요. 선택하지 않은 학년은 일반 수업으로
               진행됩니다.
             </p>
           </div>
         ) : (
-          <div className="secondary-text mt-3 rounded-2xl bg-[#f8f3ef] px-3 py-3 text-[#7f6f68]">
+          <div className="secondary-text mt-3 rounded-2xl bg-[#f8f3ef] px-3 py-3 text-[#746d68]">
             등록된 학교가 없어요.
             <br />
             학생 정보에서 학교를 먼저 등록해주세요.
@@ -172,7 +172,7 @@ export function SchoolSelectDialog({
           </div>
         ) : null}
         {hasAnyScope && count === 0 ? (
-          <p className="secondary-text mt-2 text-[#a2643c]">시험 대상을 하나 이상 선택해주세요.</p>
+          <p className="secondary-text mt-2 text-[#9c5e36]">시험 대상을 하나 이상 선택해주세요.</p>
         ) : null}
 
         <div className="mt-4 flex justify-end gap-2">
@@ -243,14 +243,14 @@ export function ExamTargetSchoolsSection({
 
   return (
     <div>
-      <div className="section-title flex items-center gap-1.5 text-[#a2643c]">
+      <div className="section-title flex items-center gap-1.5 text-[#9c5e36]">
         <School className="h-3.5 w-3.5" aria-hidden /> 시험 대상 학교
       </div>
 
       {targets === null ? (
         // legacy: 시험 대비는 ON인데 대상을 아직 고르지 않은 그룹 (자동 all-school 저장 금지)
         <div className="mt-2">
-          <p className="secondary-text text-[#8a7b77]">
+          <p className="secondary-text text-[#746d68]">
             시험 대상이 아직 설정되지 않았어요. 이번 시험을 준비하는 학교·학년을 선택해주세요.
           </p>
           <Button
@@ -284,7 +284,7 @@ export function ExamTargetSchoolsSection({
                   {formatExamTarget(scope)}
                 </span>
                 {scope.studentCount > 0 ? (
-                  <span className="caption-text shrink-0 text-[#a79996]">
+                  <span className="caption-text shrink-0 text-[#746d68]">
                     {scope.studentCount}명
                   </span>
                 ) : null}
@@ -295,10 +295,10 @@ export function ExamTargetSchoolsSection({
                 <span className="shrink-0 rounded-full bg-[#efe8fb] px-2 py-0.5 text-xs font-semibold text-[#5d4ba5]">
                   시험
                 </span>
-                <span className="body-text min-w-0 break-words text-[#8a7b77]">
+                <span className="body-text min-w-0 break-words text-[#746d68]">
                   {formatExamTarget(scope)}
                 </span>
-                <span className="caption-text shrink-0 text-[#a79996]">
+                <span className="caption-text shrink-0 text-[#746d68]">
                   {scope.grade === null ? "전체 (기존) · 학년 미지정" : "현재 학생 없음"}
                 </span>
               </li>
@@ -318,7 +318,7 @@ export function ExamTargetSchoolsSection({
           </Button>
         </div>
       )}
-      {error && !dialogOpen ? <p className="secondary-text mt-1 text-[#a26660]">{error}</p> : null}
+      {error && !dialogOpen ? <p className="secondary-text mt-1 text-[#985d58]">{error}</p> : null}
 
       {dialogOpen ? (
         <SchoolSelectDialog

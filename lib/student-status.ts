@@ -21,9 +21,9 @@ export type StudentStatus = {
 
 const tone = {
   rose: "bg-[#f9e7e5] text-[#a25a54]",
-  peach: "bg-[#fdeee3] text-[#a2643c]",
+  peach: "bg-[#fdeee3] text-[#9c5e36]",
   lavender: "bg-[#efe8fb] text-[#5d4ba5]",
-  mint: "bg-[#e4f4ec] text-[#3d7f64]",
+  mint: "bg-[#e4f4ec] text-[#37795e]",
 };
 
 export function computeStudentStatuses(

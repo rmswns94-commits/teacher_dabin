@@ -3,17 +3,17 @@ import type { AttendanceStatus, DailyLogStatus, MakeupStatus } from "@/lib/supab
 
 const styles: Record<string, { label: string; className: string }> = {
   // daily log status
-  draft: { label: "작성 중", className: "bg-[#fdf3e4] text-[#94702f]" },
-  completed_log: { label: "작성 완료", className: "bg-[#edf9f3] text-[#3d7f64]" },
+  draft: { label: "작성 중", className: "bg-[#fdf3e4] text-[#8b6725]" },
+  completed_log: { label: "작성 완료", className: "bg-[#edf9f3] text-[#37795e]" },
   // attendance
-  present: { label: "출석", className: "bg-[#edf9f3] text-[#3d7f64]" },
-  late: { label: "지각", className: "bg-[#fdf3e4] text-[#94702f]" },
-  absent: { label: "결석", className: "bg-[#fff0ef] text-[#a26660]" },
+  present: { label: "출석", className: "bg-[#edf9f3] text-[#37795e]" },
+  late: { label: "지각", className: "bg-[#fdf3e4] text-[#8b6725]" },
+  absent: { label: "결석", className: "bg-[#fff0ef] text-[#985d58]" },
   early_leave: { label: "조퇴", className: "bg-[#f3eefc] text-[#614ea7]" },
   // makeup status
-  required: { label: "보충 필요", className: "bg-[#fff0ef] text-[#a26660]" },
+  required: { label: "보충 필요", className: "bg-[#fff0ef] text-[#985d58]" },
   scheduled: { label: "예정", className: "bg-[#f3eefc] text-[#614ea7]" },
-  completed: { label: "완료", className: "bg-[#edf9f3] text-[#3d7f64]" },
+  completed: { label: "완료", className: "bg-[#edf9f3] text-[#37795e]" },
   cancelled: { label: "취소", className: "bg-[#f6f1ee] text-[#796b67]" },
 };
 

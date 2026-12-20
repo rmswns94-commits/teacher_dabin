@@ -47,7 +47,7 @@ export default async function SettingsPage() {
                 <div className="min-w-0">
                   <div className="truncate font-semibold text-[#232327]">{displayName}</div>
                   {email ? (
-                    <div className="secondary-text truncate text-[#8a8a93]">{email}</div>
+                    <div className="secondary-text truncate text-[#6b6b74]">{email}</div>
                   ) : null}
                 </div>
               </CardContent>
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
               <Card className="mt-2">
                 <CardContent className="p-4">
                   <div className="text-base font-medium text-[#2d2928]">앱 둘러보기 링크</div>
-                  <p className="secondary-text mb-3 mt-0.5 text-[#8a7b77]">
+                  <p className="secondary-text mb-3 mt-0.5 text-[#746d68]">
                     받은 사람이 실제 앱을 보기 전용으로 둘러봐요 (지금 데이터). 잠근 메뉴는 열 수 없어요.
                   </p>
                   {!isLiveShareConfigured() ? (
@@ -108,7 +108,7 @@ export default async function SettingsPage() {
             <Card className="mt-2">
               <CardContent className="p-4">
                 <div className="text-base font-medium text-[#2d2928]">화면 모드</div>
-                <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                <p className="secondary-text mt-0.5 text-[#746d68]">
                   라이트 · 다크 · 시스템 중에서 고를 수 있어요.
                 </p>
                 <div className="mt-3">
@@ -118,7 +118,7 @@ export default async function SettingsPage() {
                 {/* 글씨 크기 — 기본/크게/아주 크게 (localStorage, 기기별 설정) */}
                 <div className="mt-5 border-t border-dashed border-[#efe4dc] pt-4">
                   <div className="text-base font-medium text-[#2d2928]">글씨 크기</div>
-                  <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                  <p className="secondary-text mt-0.5 text-[#746d68]">
                     기본 · 크게 · 아주 크게 중에서 고를 수 있어요.
                   </p>
                   <div className="mt-3">
@@ -136,7 +136,7 @@ export default async function SettingsPage() {
                 <div className="text-base font-medium text-[#2d2928]">
                   강사 일지를 앱처럼 사용하기
                 </div>
-                <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                <p className="secondary-text mt-0.5 text-[#746d68]">
                   홈 화면에 추가하면 앱처럼 빠르게 실행할 수 있어요.
                 </p>
                 <div className="mt-3">
@@ -151,7 +151,7 @@ export default async function SettingsPage() {
             <Card className="mt-2">
               <CardContent className="p-4">
                 <div className="text-base font-medium text-[#2d2928]">피드백 보내기</div>
-                <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                <p className="secondary-text mt-0.5 text-[#746d68]">
                   불편한 점이나 필요한 기능을 알려주세요.
                 </p>
                 <div className="mt-3">
@@ -167,7 +167,7 @@ export default async function SettingsPage() {
               <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <div className="text-base font-medium text-[#2d2928]">로그아웃</div>
-                  <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                  <p className="secondary-text mt-0.5 text-[#746d68]">
                     현재 기기에서 로그아웃해요. 다시 사용하려면 로그인이 필요해요.
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export default async function SettingsPage() {
                 <div className="text-base font-medium text-[#96534c]">
                   {activeWorkspace ? "현재 학원 데이터 초기화" : "저장된 데이터 전부 초기화"}
                 </div>
-                <p className="secondary-text mt-0.5 text-[#8a7b77]">
+                <p className="secondary-text mt-0.5 text-[#746d68]">
                   {activeWorkspace ? `${activeWorkspace.name}에서 ` : ""}입력한 학생, 수업 그룹,
                   수업 일지, 숙제, 할 일, 출결, 시험 대비, 보충 수업 등 업무 데이터를 모두
                   삭제해요. 이 작업은 되돌릴 수 없어요. 로그인 계정은 삭제되지 않아요.

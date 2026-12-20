@@ -499,7 +499,7 @@ export default async function StudentDetailPage({
                 {/* 2. 성별 · 생일 · 학교 — compact info grid (wide에서 벌어지지 않게 max-w 제한) */}
                 <div className="mt-5 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-center">
-                    <div className="secondary-text text-[#8a7b77]">성별</div>
+                    <div className="secondary-text text-[#746d68]">성별</div>
                     <div className="body-text mt-0.5 font-medium text-[#2b2323]">
                       {student.gender ? (
                         <>
@@ -512,13 +512,13 @@ export default async function StudentDetailPage({
                     </div>
                   </div>
                   <div className="rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-center">
-                    <div className="secondary-text text-[#8a7b77]">생일</div>
+                    <div className="secondary-text text-[#746d68]">생일</div>
                     <div className="body-text mt-0.5 font-medium tabular-nums text-[#2b2323]">
                       {student.birth_date ? `🎂 ${student.birth_date.replaceAll("-", ".")}` : "미등록"}
                     </div>
                   </div>
                   <div className="col-span-2 min-w-0 rounded-2xl bg-[#faf7f3] px-3.5 py-2.5 text-center sm:col-span-1">
-                    <div className="secondary-text text-[#8a7b77]">학교</div>
+                    <div className="secondary-text text-[#746d68]">학교</div>
                     <div className="body-text mt-0.5 break-words font-medium text-[#2b2323]">
                       {student.school ? `🏫 ${student.school}` : "미등록"}
                     </div>
@@ -527,10 +527,10 @@ export default async function StudentDetailPage({
 
                 {/* 3. 수업 그룹 */}
                 <div className="mt-5">
-                  <div className="form-label font-semibold text-[#8a7b77]">수업 그룹</div>
+                  <div className="form-label font-semibold text-[#746d68]">수업 그룹</div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {studentGroups.length === 0 ? (
-                      <span className="text-sm text-[#9a8f8a]">미배정</span>
+                      <span className="text-sm text-[#746d68]">미배정</span>
                     ) : (
                       studentGroups.map((group) => (
                         <span
@@ -589,16 +589,16 @@ export default async function StudentDetailPage({
                   <CardTitle>최근 수업</CardTitle>
                   {attendanceSummary.total > 0 ? (
                     <div className="flex items-center gap-1.5 text-sm" title="최근 30일 출결">
-                      <span className="rounded-full bg-[#edf9f3] px-2 py-1 text-[#3d7f64]">
+                      <span className="rounded-full bg-[#edf9f3] px-2 py-1 text-[#37795e]">
                         출석 {attendanceSummary.present}
                       </span>
-                      <span className="rounded-full bg-[#fdf3e4] px-2 py-1 text-[#94702f]">
+                      <span className="rounded-full bg-[#fdf3e4] px-2 py-1 text-[#8b6725]">
                         지각 {attendanceSummary.late}
                       </span>
                       <span className="rounded-full bg-[#f3eefc] px-2 py-1 text-[#614ea7]">
                         조퇴 {attendanceSummary.early_leave}
                       </span>
-                      <span className="rounded-full bg-[#fff0ef] px-2 py-1 text-[#a26660]">
+                      <span className="rounded-full bg-[#fff0ef] px-2 py-1 text-[#985d58]">
                         결석 {attendanceSummary.absent}
                       </span>
                     </div>
@@ -630,13 +630,13 @@ export default async function StudentDetailPage({
                         {/* 출결 사유 — 지각/조퇴/결석에 사유가 있을 때만 (없으면 표시 없음) */}
                         {lesson.attendance !== "present" && lesson.attendance_reason ? (
                           <div className="mt-1 whitespace-pre-wrap break-words text-sm text-[#564d4d]">
-                            <span className="font-semibold text-[#8a7b77]">사유 </span>
+                            <span className="font-semibold text-[#746d68]">사유 </span>
                             {lesson.attendance_reason}
                           </div>
                         ) : null}
                         {lesson.progress ? (
                           <div className="mt-1.5 flex items-start gap-1.5 text-sm text-[#564d4d]">
-                            <BookOpen className="mt-0.5 h-3 w-3 shrink-0 text-[#7c6d69]" />
+                            <BookOpen className="mt-0.5 h-3 w-3 shrink-0 text-[#746d68]" />
                             <span className="min-w-0 whitespace-pre-line break-words">{lesson.progress}</span>
                           </div>
                         ) : null}
@@ -702,7 +702,7 @@ export default async function StudentDetailPage({
                           <div className="mt-1 text-sm text-[#8a5d52]">보완 · {parseNoteItems(lesson.improvements).join(" · ")}</div>
                         ) : null}
                         {lesson.memo ? (
-                          <div className="mt-1 whitespace-pre-line break-words text-sm text-[#7c6d69]">메모 · {lesson.memo}</div>
+                          <div className="mt-1 whitespace-pre-line break-words text-sm text-[#746d68]">메모 · {lesson.memo}</div>
                         ) : null}
                       </div>
                     </Link>
@@ -789,13 +789,13 @@ export default async function StudentDetailPage({
                   <div className="space-y-3 text-sm">
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                       <div className="rounded-2xl bg-[#edf9f3] p-3 text-center">
-                        <div className="text-sm text-[#3d7f64]">출석</div>
+                        <div className="text-sm text-[#37795e]">출석</div>
                         <div className="mt-0.5 font-semibold tabular-nums text-[#2f6d54]">
                           {weekAttendance.present + weekAttendance.late} / {weekAttendance.total}
                         </div>
                       </div>
                       <div className="rounded-2xl bg-[#fdf3e4] p-3 text-center">
-                        <div className="text-sm text-[#94702f]">숙제 완료</div>
+                        <div className="text-sm text-[#8b6725]">숙제 완료</div>
                         <div className="mt-0.5 font-semibold tabular-nums text-[#8a6828]">
                           {weekHomeworkSummary.completed} / {weekHomeworkSummary.total}
                         </div>
@@ -840,7 +840,7 @@ export default async function StudentDetailPage({
                               {growthAchievedSentences[type]}
                               {(() => {
                                 const detail = growthBadgeDetail(type, weeklyGrowth, testMonth?.label ?? null);
-                                return detail ? <span className="text-[#5f8d7a]"> · {detail}</span> : null;
+                                return detail ? <span className="text-[#497764]"> · {detail}</span> : null;
                               })()}
                             </li>
                           ))}
@@ -856,7 +856,7 @@ export default async function StudentDetailPage({
                     {Object.entries(weeklyGrowth.stats).some(
                       ([, stat]) => (stat?.evaluated ?? 0) > 0,
                     ) ? (
-                      <div className="secondary-text text-[#8a7b77]">
+                      <div className="secondary-text text-[#746d68]">
                         이번 주 관찰:{" "}
                         {Object.entries(weeklyGrowth.stats)
                           .filter(([, stat]) => (stat?.evaluated ?? 0) > 0)
@@ -907,7 +907,7 @@ export default async function StudentDetailPage({
                   <div className="flex items-center justify-between gap-3">
                     <CardTitle>학부모 전달</CardTitle>
                     {pendingParentNotes.length > 0 ? (
-                      <span className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs font-medium text-[#a26660]">
+                      <span className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs font-medium text-[#985d58]">
                         전달 필요 {pendingParentNotes.length}
                       </span>
                     ) : null}
@@ -938,7 +938,7 @@ export default async function StudentDetailPage({
                   )}
                   {completedParentNotes.length > 0 ? (
                     <details>
-                      <summary className="cursor-pointer text-sm text-[#8a8a93]">
+                      <summary className="cursor-pointer text-sm text-[#6b6b74]">
                         전달 완료 기록 {completedParentNotes.length}건 보기
                       </summary>
                       <div className="mt-2 space-y-2">
@@ -989,7 +989,7 @@ export default async function StudentDetailPage({
                     <div className="space-y-1.5">
                       {praises.slice(0, 6).map((praise) => (
                         <div key={praise.id} className="flex items-start gap-2 text-sm text-[#564d4d]">
-                          <span className="tabular-nums text-[#8a8a93]">
+                          <span className="tabular-nums text-[#6b6b74]">
                             {formatKoreanDate(
                               praise.daily_log_id
                                 ? logDateById.get(praise.daily_log_id) ?? praise.created_at.slice(0, 10)
@@ -1032,7 +1032,7 @@ export default async function StudentDetailPage({
                 <div className="flex items-center justify-between gap-3">
                   <CardTitle>보충수업</CardTitle>
                   {openMakeups.length > 0 ? (
-                    <span className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs font-medium text-[#a26660]">
+                    <span className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs font-medium text-[#985d58]">
                       보충 필요 {openMakeups.length}건
                     </span>
                   ) : null}
@@ -1110,7 +1110,7 @@ export default async function StudentDetailPage({
         {/* 삭제는 수정과 분리된 destructive 영역 (기능은 기존 그대로) */}
         <div className="mt-8 border-t border-dashed border-[#f0ddd8] pt-5 pb-8">
           <div className="text-sm font-semibold text-[#8a5d52]">학생 삭제</div>
-          <p className="mt-1 text-sm leading-5 text-[#a68e88]">
+          <p className="mt-1 text-sm leading-5 text-[#806964]">
             학생과 연결된 수업 기록·보충 기록·약점 노트가 함께 삭제되며 되돌릴 수 없어요.
           </p>
           <div className="mt-3">

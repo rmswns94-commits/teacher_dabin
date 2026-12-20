@@ -26,7 +26,7 @@ export function renderInline(value: string, keyPrefix = "t"): ReactNode[] {
       );
     } else if (token.startsWith("==")) {
       nodes.push(
-        <mark key={key} className="bg-transparent font-medium text-[#c8463d]">
+        <mark key={key} className="bg-transparent font-medium text-[#c34139]">
           {renderInline(token.slice(2, -2), key)}
         </mark>,
       );

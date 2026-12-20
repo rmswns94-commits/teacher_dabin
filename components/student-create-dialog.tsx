@@ -176,7 +176,7 @@ function StudentFormDialog({
         <div className="mt-3">
           <span className="mb-1.5 block text-sm font-medium text-[#4d3a3a]">소속 수업 그룹 (선택)</span>
           {groups.length === 0 ? (
-            <p className="text-sm text-[#a79996]">아직 만든 수업 그룹이 없어요. 나중에 배정할 수 있어요.</p>
+            <p className="text-sm text-[#746d68]">아직 만든 수업 그룹이 없어요. 나중에 배정할 수 있어요.</p>
           ) : (
             <div className="max-h-36 space-y-1 overflow-y-auto rounded-2xl border border-[#ece0db] bg-white p-2">
               {groups.map((group) => {
@@ -284,7 +284,7 @@ export function StudentCreateDialog({
 
   return (
     <div className="flex items-center gap-3">
-      {savedMessage ? <span className="text-sm text-[#3d7f64]">{savedMessage}</span> : null}
+      {savedMessage ? <span className="text-sm text-[#37795e]">{savedMessage}</span> : null}
       <Button
         type="button"
         className="gap-2"

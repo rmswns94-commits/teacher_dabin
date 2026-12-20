@@ -109,7 +109,7 @@ function StudentEditFormDialog({
     >
       <div ref={attachDialogPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.25)]">
         <div {...dialogHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />학생 정보 수정</div>
-        <p className="mt-1 text-sm text-[#8a7b77]">학생의 기본 정보와 수업 그룹을 수정할 수 있어요.</p>
+        <p className="mt-1 text-sm text-[#746d68]">학생의 기본 정보와 수업 그룹을 수정할 수 있어요.</p>
 
         <label className="mt-4 block">
           <span className="mb-1.5 block text-sm font-medium text-[#4d3a3a]">이름</span>
@@ -175,7 +175,7 @@ function StudentEditFormDialog({
         <div className="mt-3">
           <span className="mb-1.5 block text-sm font-medium text-[#4d3a3a]">소속 수업 그룹 (선택)</span>
           {groups.length === 0 ? (
-            <p className="text-sm text-[#a79996]">아직 만든 수업 그룹이 없어요.</p>
+            <p className="text-sm text-[#746d68]">아직 만든 수업 그룹이 없어요.</p>
           ) : (
             <div className="max-h-36 space-y-1 overflow-y-auto rounded-2xl border border-[#ece0db] bg-white p-2">
               {groups.map((group) => {
@@ -296,7 +296,7 @@ export function StudentEditDialog({
       >
         <SquarePen className="h-3.5 w-3.5" /> 학생 정보 수정하기
       </Button>
-      {savedMessage ? <span className="text-sm text-[#3d7f64]">{savedMessage}</span> : null}
+      {savedMessage ? <span className="text-sm text-[#37795e]">{savedMessage}</span> : null}
 
       {open ? (
         <StudentEditFormDialog

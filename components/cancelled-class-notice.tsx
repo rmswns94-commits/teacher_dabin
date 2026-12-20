@@ -77,7 +77,7 @@ export function CancelledClassNotice({
                 : "오늘은 휴강이에요 ☕"}
           </span>
 
-          <span className="secondary-text tabular-nums text-[#8a7b77]">{row.timeLabel}</span>
+          <span className="secondary-text tabular-nums text-[#746d68]">{row.timeLabel}</span>
 
           {row.reason === "academy_closed" ? (
             <span className="secondary-text rounded-full bg-[#fdf1e4] px-2 py-0.5 text-[#9a6234]">
@@ -85,7 +85,7 @@ export function CancelledClassNotice({
             </span>
           ) : null}
           {row.holidayLabel ? (
-            <span className="secondary-text rounded-full bg-[#fdeef0] px-2 py-0.5 text-[#b05a63]">
+            <span className="secondary-text rounded-full bg-[#fdeef0] px-2 py-0.5 text-[#a9545d]">
               {row.holidayLabel}
             </span>
           ) : null}

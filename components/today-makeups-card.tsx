@@ -26,9 +26,9 @@ export function TodayMakeupsCard({ makeups, today }: { makeups: TodayScheduledMa
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2">
-              <CalendarClock className="h-4 w-4 text-[#a2643c]" /> 오늘 보충 수업
+              <CalendarClock className="h-4 w-4 text-[#9c5e36]" /> 오늘 보충 수업
             </CardTitle>
-            <span className="secondary-text tabular-nums text-[#8a7b77]">{makeups.length}건</span>
+            <span className="secondary-text tabular-nums text-[#746d68]">{makeups.length}건</span>
           </div>
         </CardHeader>
         <CardContent className="space-y-1">
@@ -38,7 +38,7 @@ export function TodayMakeupsCard({ makeups, today }: { makeups: TodayScheduledMa
               className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-1.5"
             >
               {/* 보충 예정 시간 — 원래 반 수업시간이 아니라 이 보충 자체의 시간 */}
-              <span className="shrink-0 text-base font-semibold tabular-nums text-[#a2643c]">
+              <span className="shrink-0 text-base font-semibold tabular-nums text-[#9c5e36]">
                 {makeup.startTime
                   ? makeup.endTime
                     ? `${makeup.startTime} ~ ${makeup.endTime}`
@@ -48,7 +48,7 @@ export function TodayMakeupsCard({ makeups, today }: { makeups: TodayScheduledMa
               <span className="body-text min-w-0 flex-1 break-words text-[#2d2928]">
                 {makeup.studentName}
                 {makeup.groupName ? (
-                  <span className="text-[#8a7b77]"> · {makeup.groupName}</span>
+                  <span className="text-[#746d68]"> · {makeup.groupName}</span>
                 ) : null}
               </span>
               <Button

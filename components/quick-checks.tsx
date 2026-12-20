@@ -63,7 +63,7 @@ const HOMEWORK_ACTIVE: Record<HomeworkStatus, string> = {
 };
 const CHOICE_BASE =
   "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60";
-const CHOICE_IDLE = "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]";
+const CHOICE_IDLE = "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]";
 
 function reasonLabel(status: AttendanceStatus) {
   return status === "late" ? "지각 사유" : status === "early_leave" ? "조퇴 사유" : "결석 사유";
@@ -301,13 +301,13 @@ export function QuickCheckButtons({
                 onClick={() => setOpen(row.kind)}
                 className="tap-press-subtle flex min-h-11 w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl bg-white/70 px-3 py-1.5 text-left transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#b9a5e3]"
               >
-                <span aria-hidden className={cn("w-3 shrink-0 text-center font-semibold", row.done ? "text-[#3d7f64]" : "text-[#a2643c]")}>
+                <span aria-hidden className={cn("w-3 shrink-0 text-center font-semibold", row.done ? "text-[#37795e]" : "text-[#9c5e36]")}>
                   {row.done ? "✓" : "!"}
                 </span>
                 <span className="body-text font-medium text-[#2d2928]">{row.label}</span>
-                <span className="secondary-text min-w-0 break-words text-[#8a7b77]">{row.detail}</span>
+                <span className="secondary-text min-w-0 break-words text-[#746d68]">{row.detail}</span>
                 {!editable ? (
-                  <span className="caption-text min-w-0 break-words text-[#a79996]">
+                  <span className="caption-text min-w-0 break-words text-[#746d68]">
                     {blocked ? "임시저장 작성 중 · 수업일지에서 확인" : lockText}
                   </span>
                 ) : null}
@@ -406,13 +406,13 @@ function QuickDialogShell({
                 <DragGrip />
                 {title}
               </div>
-              <p className="secondary-text mt-0.5 text-[#8a7b77]">{subtitle}</p>
+              <p className="secondary-text mt-0.5 text-[#746d68]">{subtitle}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="닫기"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#faf0f2]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#faf0f2]"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -451,7 +451,7 @@ function DialogNotices({
           해주세요.
         </div>
       ) : lockText ? (
-        <div className="mb-3 rounded-2xl bg-[#f6f1ec] px-3 py-2.5 text-sm text-[#7c6d69]" data-quick-locked>
+        <div className="mb-3 rounded-2xl bg-[#f6f1ec] px-3 py-2.5 text-sm text-[#746d68]" data-quick-locked>
           {lockText}
         </div>
       ) : null}
@@ -514,7 +514,7 @@ function QuickAttendanceDialog({
     >
       <DialogNotices blocked={blocked} lockText={lockText} error={error} formHref={model.formHref} />
       {students.length === 0 ? (
-        <p className="secondary-text rounded-2xl bg-[#f6f1ec] px-3 py-3 text-[#8a7b77]">이 반에 등록된 학생이 없어요.</p>
+        <p className="secondary-text rounded-2xl bg-[#f6f1ec] px-3 py-3 text-[#746d68]">이 반에 등록된 학생이 없어요.</p>
       ) : (
         <>
           <Button
@@ -540,7 +540,7 @@ function QuickAttendanceDialog({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base font-semibold text-[#2b2323]">{student.name}</span>
-                  <span className="caption-text text-[#a79996]">
+                  <span className="caption-text text-[#746d68]">
                     {student.attendance ? attendanceLabels[student.attendance] : "미확인"}
                   </span>
                 </div>
@@ -565,8 +565,8 @@ function QuickAttendanceDialog({
                 </div>
                 {student.attendance && student.attendance !== "present" ? (
                   <label className="mt-2 block">
-                    <span className="caption-text mb-1 block text-[#8a7b77]">
-                      {reasonLabel(student.attendance)} <span className="font-normal text-[#a79996]">(선택)</span>
+                    <span className="caption-text mb-1 block text-[#746d68]">
+                      {reasonLabel(student.attendance)} <span className="font-normal text-[#746d68]">(선택)</span>
                     </span>
                     <textarea
                       value={student.attendanceReason}
@@ -641,7 +641,7 @@ function HomeworkCheckDialog({
     >
       <DialogNotices blocked={blocked} lockText={lockText} error={error} formHref={model.formHref} />
       {listed.length === 0 ? (
-        <p className="secondary-text rounded-2xl bg-[#f6f1ec] px-3 py-3 text-[#8a7b77]" data-quick-empty>
+        <p className="secondary-text rounded-2xl bg-[#f6f1ec] px-3 py-3 text-[#746d68]" data-quick-empty>
           확인할 지난 숙제가 없어요.
         </p>
       ) : (
@@ -661,7 +661,7 @@ function HomeworkCheckDialog({
                   {student.attendance === "absent" ? (
                     <span className="caption-text rounded-full bg-[#fff0ef] px-2 py-0.5 text-[#96534c]">오늘 결석 · 검사 대상 아님</span>
                   ) : student.attendance === null ? (
-                    <span className="caption-text rounded-full bg-[#f6f1ec] px-2 py-0.5 text-[#8a7b77]">출결을 먼저 확인해주세요</span>
+                    <span className="caption-text rounded-full bg-[#f6f1ec] px-2 py-0.5 text-[#746d68]">출결을 먼저 확인해주세요</span>
                   ) : (
                     <div role="group" aria-label={`${student.name} 숙제 검사`} className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
                       {HOMEWORK_STATUS_ORDER.map((status) => {

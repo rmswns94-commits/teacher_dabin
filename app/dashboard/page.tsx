@@ -367,7 +367,7 @@ export default async function DashboardPage() {
     href: `/daily-logs/${log.id}/edit`,
     title: `${log.group?.name ?? "수업"} 일지 마저 작성하기`,
     badge: "작성 중",
-    badgeClass: "bg-[#fdf3e4] text-[#94702f]",
+    badgeClass: "bg-[#fdf3e4] text-[#8b6725]",
   }));
 
   return (
@@ -421,14 +421,14 @@ export default async function DashboardPage() {
                 <br />
                 {displayName} 선생님 <span aria-hidden>🌷</span>
               </h1>
-              <p className="secondary-text mt-2 flex items-center gap-1.5 text-[#7b746f]">
+              <p className="secondary-text mt-2 flex items-center gap-1.5 text-[#746d68]">
                 오늘도 하나씩 준비해볼까요?
                 <Doodle kind="leaf" className="h-4 w-4 text-[#9dbfa8]" />
               </p>
             </div>
             {/* 우측 감성 문구 + 장식 — 정보가 아니라 장식(aria-hidden), 좁은 화면에서는 숨긴다 */}
             <div aria-hidden className="relative hidden items-center gap-5 pr-2 md:flex">
-              <p className="text-right text-base italic leading-7 text-[#8f80c9]">
+              <p className="text-right text-base italic leading-7 text-[#7364aa]">
                 좋은 수업이
                 <br />
                 좋은 하루를 만들어요.
@@ -490,7 +490,7 @@ export default async function DashboardPage() {
                 ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="caption-text flex items-center gap-2 font-semibold uppercase tracking-[0.06em] text-[#8b7ae6]">
+                  <div className="caption-text flex items-center gap-2 font-semibold uppercase tracking-[0.06em] text-[#715ec8]">
                     {isCurrentClass ? (
                       <>
                         <CirclePlay className="h-3.5 w-3.5" /> Current class
@@ -522,7 +522,7 @@ export default async function DashboardPage() {
                         </Link>
                         <ExamPeriodMark show={isExamPeriodGroup(hero.group.id)} className="text-sm" />
                         {hero.source === "supplement" ? (
-                          <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#3d7f64]">
+                          <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#37795e]">
                             보강
                           </span>
                         ) : null}
@@ -545,14 +545,14 @@ export default async function DashboardPage() {
                         // 표시 조건은 기존 Current Class 판정(isCurrentClass) 그대로 — 다음 수업에는 안 뜬다.
                         <div>
                           <div className="mb-2 flex items-center gap-2">
-                            <span className="caption-text font-semibold uppercase tracking-[0.06em] text-[#8b7ae6]">
+                            <span className="caption-text font-semibold uppercase tracking-[0.06em] text-[#715ec8]">
                               빠른 실행
                             </span>
                             {/* 일지 상태 — 이미 조회된 todayLogs만 사용 (추가 쿼리 없음) */}
                             {heroTodayLog ? (
                               <DailyLogStatusBadge status={heroTodayLog.status} />
                             ) : (
-                              <span className="caption-text text-[#a79996]">일지 미작성</span>
+                              <span className="caption-text text-[#746d68]">일지 미작성</span>
                             )}
                           </div>
                           <div className="flex flex-wrap gap-2">
@@ -621,6 +621,8 @@ export default async function DashboardPage() {
                   <ClassStatusPanel
                     startEpoch={hero.startEpoch}
                     endEpoch={hero.endEpoch}
+                    startLabel={hero.startTime}
+                    daysFromNow={hero.daysFromNow}
                     initialNow={currentEpochMs()}
                     next={
                       followUp
@@ -713,8 +715,8 @@ export default async function DashboardPage() {
               <Card className={DASH_CARD}>
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-[#a05a7c]" /> 다가오는 시험
-                    <span className="text-sm font-normal text-[#8a7b77]">
+                    <CalendarDays className="h-4 w-4 text-[#9d5779]" /> 다가오는 시험
+                    <span className="text-sm font-normal text-[#746d68]">
                       · {upcomingExams.length}건
                     </span>
                   </CardTitle>
@@ -732,10 +734,10 @@ export default async function DashboardPage() {
                             {exam.school ?? exam.title}
                           </span>
                           {exam.school ? (
-                            <span className="secondary-text text-[#8a7b77]">{exam.title}</span>
+                            <span className="secondary-text text-[#746d68]">{exam.title}</span>
                           ) : null}
                         </div>
-                        <div className="secondary-text mt-0.5 tabular-nums text-[#8a7b77]">
+                        <div className="secondary-text mt-0.5 tabular-nums text-[#746d68]">
                           {exam.dateLabel}
                           {exam.groupName ? ` · ${exam.groupName}` : ""}
                         </div>
@@ -743,7 +745,7 @@ export default async function DashboardPage() {
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
                           exam.inPeriod
-                            ? "bg-[#fbeef3] text-[#a05a7c]"
+                            ? "bg-[#fbeef3] text-[#9d5779]"
                             : "bg-[#efe8fb] text-[#5d4ba5]"
                         }`}
                       >
@@ -766,7 +768,7 @@ export default async function DashboardPage() {
                     <GraduationCap className="h-4 w-4 text-[#6852b8]" /> Today class
                   </CardTitle>
                   {overview.todayLogs.length > 0 ? (
-                    <span className="secondary-text tabular-nums text-[#8a7b77]">{overview.todayLogs.length}개</span>
+                    <span className="secondary-text tabular-nums text-[#746d68]">{overview.todayLogs.length}개</span>
                   ) : null}
                 </div>
               </CardHeader>
@@ -777,7 +779,7 @@ export default async function DashboardPage() {
                     href={`/daily-logs/new?date=${today}`}
                     className="flex min-h-12 items-center gap-3 rounded-2xl bg-[#fbf6f3] px-4 py-3 transition hover:bg-[#f7efe9]"
                   >
-                    <FileText className="h-4 w-4 shrink-0 text-[#a2643c]" aria-hidden />
+                    <FileText className="h-4 w-4 shrink-0 text-[#9c5e36]" aria-hidden />
                     <span className="body-text min-w-0 flex-1 text-[#655d5d]">아직 오늘 작성한 수업일지가 없어요 ☁️</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-[#c4b6b0]" aria-hidden />
                   </Link>
@@ -800,7 +802,7 @@ export default async function DashboardPage() {
                             <DailyLogStatusBadge status={log.status} />
                           </div>
                           <div className="mt-1 flex items-center gap-1.5 text-sm">
-                            <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 tabular-nums text-[#3d7f64]">
+                            <span className="rounded-full bg-[#e4f4ec] px-2 py-0.5 tabular-nums text-[#37795e]">
                               출석 {log.attendanceCounts.present}
                             </span>
                             {log.attendanceCounts.early_leave > 0 ? (
@@ -809,7 +811,7 @@ export default async function DashboardPage() {
                               </span>
                             ) : null}
                             {log.attendanceCounts.absent > 0 ? (
-                              <span className="rounded-full bg-[#f9e7e5] px-2 py-0.5 tabular-nums text-[#a26660]">
+                              <span className="rounded-full bg-[#f9e7e5] px-2 py-0.5 tabular-nums text-[#985d58]">
                                 결석 {log.attendanceCounts.absent}
                               </span>
                             ) : null}
@@ -829,15 +831,15 @@ export default async function DashboardPage() {
                 href={`/groups/${followUp.group.id}`}
                 className={`${DASH_CARD} flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border px-5 py-3 transition hover:bg-[#fdfbff]`}
               >
-                <FastForward className="h-4 w-4 shrink-0 text-[#8b7ae6]" aria-hidden />
-                <span className="caption-text shrink-0 font-semibold uppercase tracking-[0.06em] text-[#a8968f]">
+                <FastForward className="h-4 w-4 shrink-0 text-[#715ec8]" aria-hidden />
+                <span className="caption-text shrink-0 font-semibold uppercase tracking-[0.06em] text-[#746d68]">
                   그 다음
                 </span>
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="min-w-0 truncate text-base font-semibold text-[#2b2323]">{followUp.group.name}</span>
                   <ExamPeriodMark show={isExamPeriodGroup(followUp.group.id)} />
                   {followUp.source === "supplement" ? (
-                    <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#3d7f64]">
+                    <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#37795e]">
                       보강
                     </span>
                   ) : null}
@@ -886,9 +888,9 @@ export default async function DashboardPage() {
                       <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 transition hover:bg-[#f2edf9]">
                         <span className="body-text min-w-0 truncate text-[#2d2928]">
                           <span className="font-medium">{weakness.student?.name ?? "학생"}</span>
-                          <span className="text-[#8a7b77]"> · {weakness.title}</span>
+                          <span className="text-[#746d68]"> · {weakness.title}</span>
                         </span>
-                        <span className="shrink-0 rounded-full bg-[#fdf3e4] px-2 py-1 text-xs font-medium text-[#94702f]">
+                        <span className="shrink-0 rounded-full bg-[#fdf3e4] px-2 py-1 text-xs font-medium text-[#8b6725]">
                           {weaknessCategoryLabels[weakness.category]}
                         </span>
                       </div>

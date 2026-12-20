@@ -173,7 +173,7 @@ function AddMenu({
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-medium text-[#232327]">{blockTypeMeta[type].label}</span>
-              <span className="block truncate text-xs text-[#8a8a93]">{blockTypeMeta[type].hint}</span>
+              <span className="block truncate text-xs text-[#6b6b74]">{blockTypeMeta[type].hint}</span>
             </span>
           </button>
         ))}
@@ -645,7 +645,7 @@ export function BlockEditor({
               onValue={(value) => setText(index, block, value)}
               maxLength={TM_TEXT_MAX}
               placeholder="할 일"
-              className={cn(block.checked && "text-[#9a9aa3] line-through")}
+              className={cn(block.checked && "text-[#6b6b74] line-through")}
             />
           </div>
         );
@@ -730,7 +730,7 @@ export function BlockEditor({
         );
       case "divider":
         return (
-          <div className="flex items-center gap-3 py-2 text-xs text-[#9a9aa3]">
+          <div className="flex items-center gap-3 py-2 text-xs text-[#6b6b74]">
             <hr className="flex-1 border-[#dcdce2]" /> 구분선 <hr className="flex-1 border-[#dcdce2]" />
           </div>
         );
@@ -745,7 +745,7 @@ export function BlockEditor({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={url} alt={block.caption} className="mx-auto block max-h-72 w-auto max-w-full" />
               ) : (
-                <div className="px-4 py-8 text-center text-sm text-[#8a8a93]">이미지 미리보기를 불러오지 못했어요</div>
+                <div className="px-4 py-8 text-center text-sm text-[#6b6b74]">이미지 미리보기를 불러오지 못했어요</div>
               )}
             </div>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -792,7 +792,7 @@ export function BlockEditor({
                 aria-label="파일 이름"
                 className={cn(inputClass, "py-1.5 text-sm")}
               />
-              <div className="mt-1 text-xs text-[#8a8a93]">
+              <div className="mt-1 text-xs text-[#6b6b74]">
                 {meta.label} · {formatFileSize(block.size)}
               </div>
             </div>
@@ -890,7 +890,7 @@ export function BlockEditor({
           type="button"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => wrapSelection("==")}
-          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-medium text-[#c8463d] transition hover:bg-[#f4f4f6]"
+          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-medium text-[#c34139] transition hover:bg-[#f4f4f6]"
         >
           <Highlighter className="h-3.5 w-3.5" aria-hidden /> 강조
         </button>
@@ -914,7 +914,7 @@ export function BlockEditor({
         >
           <Paperclip className="h-3.5 w-3.5" aria-hidden /> 파일
         </button>
-        <span className="ml-auto hidden text-xs text-[#9a9aa3] md:inline">
+        <span className="ml-auto hidden text-xs text-[#6b6b74] md:inline">
           <code>- </code> 목록 · <code>1. </code> 번호 · <code>[] </code> 체크 · <code># </code> 제목 · 스크린샷 붙여넣기 · 파일 끌어놓기
         </span>
       </div>
@@ -960,7 +960,7 @@ export function BlockEditor({
                   >
                     {CONVERTIBLE.includes(block.type as TextKind) ? (
                       <>
-                        <div className="px-1.5 pb-1 text-xs font-medium text-[#8a8a93]">종류 바꾸기</div>
+                        <div className="px-1.5 pb-1 text-xs font-medium text-[#6b6b74]">종류 바꾸기</div>
                         <div className="mb-1.5 flex flex-wrap gap-1 border-b border-[#f0f0f3] pb-2">
                           {CONVERTIBLE.map((type) => (
                             <button
@@ -1063,7 +1063,7 @@ export function BlockEditor({
         </ul>
       ) : null}
       {uploadError ? <p className="mt-2 whitespace-pre-line text-sm text-[#a2564d]">{uploadError}</p> : null}
-      <p className="mt-2 text-xs text-[#9a9aa3]">
+      <p className="mt-2 text-xs text-[#6b6b74]">
         📎 파일 첨부: {FILE_TYPES_HINT} · 한 파일 {formatFileSize(TM_FILE_MAX_BYTES)}까지
       </p>
 

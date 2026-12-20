@@ -29,7 +29,7 @@ export function GroupCreateForm({
     <form action={formAction} className="space-y-6" {...formProps}>
       <div>
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#4d3a3a]">
-          <Layers3 className="h-4 w-4 text-[#3e7d6b]" aria-hidden /> 기본 정보
+          <Layers3 className="h-4 w-4 text-[#397967]" aria-hidden /> 기본 정보
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block">
@@ -80,7 +80,7 @@ export function GroupCreateForm({
 
       <div>
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#4d3a3a]">
-          <BookMarked className="h-4 w-4 text-[#a2686b]" aria-hidden /> 교재
+          <BookMarked className="h-4 w-4 text-[#975e61]" aria-hidden /> 교재
         </div>
         <TextbookFieldsEditor key={`textbooks-${resetKey}`} />
       </div>

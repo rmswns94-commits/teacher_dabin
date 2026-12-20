@@ -66,7 +66,7 @@ export function SavedLessonSections(props: Parameters<typeof savedSectionsForDis
         <div>
           {/* 교재/학교 칩 뒤의 자유 메모는 바로 위 교재 내용으로 오해되지 않게 소제목을 단다 */}
           {entries.length > 0 ? (
-            <div className="secondary-text font-semibold text-[#8a7b77]">기타 메모</div>
+            <div className="secondary-text font-semibold text-[#746d68]">기타 메모</div>
           ) : null}
           {extra}
         </div>

@@ -51,7 +51,7 @@ export function WeekdayTimePicker({
   return (
     <div className="space-y-2.5">
       <div>
-        <span className="mb-1.5 block text-sm font-medium text-[#8a7b77]">수업 요일</span>
+        <span className="mb-1.5 block text-sm font-medium text-[#746d68]">수업 요일</span>
         <div className="flex flex-wrap gap-1.5">
           {DAY_DISPLAY_ORDER.map((day) => {
             const selected = value.days.includes(day);
@@ -66,7 +66,7 @@ export function WeekdayTimePicker({
                   "flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-medium transition",
                   selected
                     ? "border-[#d8cdf0] bg-[#eeeafb] font-semibold text-[#5d4ba5] shadow-sm"
-                    : "border-[#ece0db] bg-white text-[#8a7b77] hover:bg-[#faf6f3]",
+                    : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                 )}
               >
                 {DAY_LABELS[day]}
@@ -100,7 +100,7 @@ export function WeekdayTimePicker({
             <button
               type="button"
               onClick={() => setDays([])}
-              className="rounded-full px-2.5 py-1 text-[#a79996] transition hover:bg-[#faf6f3]"
+              className="rounded-full px-2.5 py-1 text-[#746d68] transition hover:bg-[#faf6f3]"
             >
               선택 해제
             </button>
@@ -109,7 +109,7 @@ export function WeekdayTimePicker({
       </div>
 
       <div>
-        <span className="mb-1.5 block text-sm font-medium text-[#8a7b77]">수업 시간</span>
+        <span className="mb-1.5 block text-sm font-medium text-[#746d68]">수업 시간</span>
         <div className="flex flex-wrap items-center gap-2">
           {/* 5분 단위 공용 TimeSelect — legacy 홀수 분은 "(기존 시간)" option으로 보존 */}
           <TimeSelect
@@ -120,7 +120,7 @@ export function WeekdayTimePicker({
             bound="start"
             className="rounded-xl border border-[#ece0db] bg-white px-3 py-2 text-base outline-none"
           />
-          <span className="text-sm text-[#8a7b77]">~</span>
+          <span className="text-sm text-[#746d68]">~</span>
           <TimeSelect
             name="pickerEnd"
             value={value.endTime}

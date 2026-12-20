@@ -5,7 +5,7 @@ import type { SchoolExamType } from "@/lib/supabase/types";
 // 시험 종류 badge — 색상만으로 구분하지 않는다 (text label 필수, 색은 보조)
 export const examTypeBadgeClass: Record<SchoolExamType, string> = {
   midterm: "bg-[#f0ecfb] text-[#54479c]", // soft lavender
-  final: "bg-[#fbeef3] text-[#a05a7c]", // dusty pink
+  final: "bg-[#fbeef3] text-[#9d5779]", // dusty pink
   other: "bg-[#f4f4f6] text-[#6b6b74]",
 };
 
@@ -21,7 +21,7 @@ export function planProgressPercent(completed: number, total: number) {
 
 export function examDdayInfo(today: string, startDate: string, endDate: string): ExamDdayInfo {
   if (startDate <= today && today <= endDate) {
-    return { label: "시험 기간 중", className: "bg-[#fbeef3] text-[#a05a7c]", ended: false };
+    return { label: "시험 기간 중", className: "bg-[#fbeef3] text-[#9d5779]", ended: false };
   }
 
   const dday = daysBetween(today, startDate);
@@ -29,12 +29,12 @@ export function examDdayInfo(today: string, startDate: string, endDate: string):
   if (dday >= 0) {
     return {
       label: dday === 0 ? "D-DAY" : `D-${dday}`,
-      className: dday <= 7 ? "bg-[#fdf3e4] text-[#94702f]" : "bg-[#efe8fb] text-[#5d4ba5]",
+      className: dday <= 7 ? "bg-[#fdf3e4] text-[#8b6725]" : "bg-[#efe8fb] text-[#5d4ba5]",
       ended: false,
     };
   }
 
-  return { label: "종료", className: "bg-[#f4f4f6] text-[#8a8a93]", ended: true };
+  return { label: "종료", className: "bg-[#f4f4f6] text-[#6b6b74]", ended: true };
 }
 
 // Daily Log 시험 대비 미리보기용: scope(학교+학년) 하나의 "보여줄 시험" 선택.

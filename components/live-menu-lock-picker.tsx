@@ -38,12 +38,12 @@ export function LiveMenuLockPicker({
             className={cn(
               "flex min-h-10 items-center gap-2 rounded-xl border px-3 text-left text-sm transition disabled:opacity-60",
               isLocked
-                ? "border-[#ececf0] bg-[#f4f4f6] text-[#9a9aa3]"
+                ? "border-[#ececf0] bg-[#f4f4f6] text-[#6b6b74]"
                 : "border-[#dcdce2] bg-white font-medium text-[#33333b] hover:bg-[#f8f8fa]",
             )}
           >
             {isLocked ? (
-              <Lock className="h-4 w-4 shrink-0 text-[#9a9aa3]" aria-hidden />
+              <Lock className="h-4 w-4 shrink-0 text-[#6b6b74]" aria-hidden />
             ) : (
               <Eye className="h-4 w-4 shrink-0 text-[#6d5aa8]" aria-hidden />
             )}

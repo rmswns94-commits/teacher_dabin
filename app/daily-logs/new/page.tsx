@@ -261,7 +261,7 @@ export default async function NewDailyLogPage({
                     </div>
                   </div>
                   <div>
-                    <div className="flex items-center gap-1.5 section-title text-[#3e7d6b]">
+                    <div className="flex items-center gap-1.5 section-title text-[#397967]">
                       <CircleArrowRight className="h-3.5 w-3.5" /> 지난 시간에 적어둔 오늘 계획
                     </div>
                     <div className="mt-2 whitespace-pre-line text-sm leading-5 text-[#33473f]">

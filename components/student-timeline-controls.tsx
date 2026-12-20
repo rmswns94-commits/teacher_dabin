@@ -47,7 +47,7 @@ export function StudentDetailTabs({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8]",
             active === tab.key
               ? "bg-[#f3eefa] text-[#5c4ca8]"
-              : "text-[#8a7b77] hover:bg-white/70 hover:text-[#564d4d]",
+              : "text-[#746d68] hover:bg-white/70 hover:text-[#564d4d]",
           )}
         >
           {tab.label}
@@ -95,7 +95,7 @@ export function StudentTimelineFilter({
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8]",
               category === item.value
                 ? "bg-[#f3eefa] text-[#5c4ca8]"
-                : "bg-white/70 text-[#8a7b77] hover:text-[#564d4d]",
+                : "bg-white/70 text-[#746d68] hover:text-[#564d4d]",
             )}
           >
             {item.label}
@@ -104,7 +104,7 @@ export function StudentTimelineFilter({
       </div>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-[#8a7b77]">기간</span>
+        <span className="mb-1 block text-sm font-medium text-[#746d68]">기간</span>
         <select
           value={range}
           onChange={(event) => router.push(hrefFor(category, event.target.value as TimelineRange))}

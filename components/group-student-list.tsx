@@ -75,7 +75,7 @@ export function GroupStudentList({ students }: { students: GroupStudentItem[] })
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-end gap-1.5" role="group" aria-label="학생 정렬">
-        <span className="mr-0.5 text-sm text-[#8a7b77]">정렬</span>
+        <span className="mr-0.5 text-sm text-[#746d68]">정렬</span>
         {sortOptions.map((option) => (
           <button
             key={option.key}
@@ -86,7 +86,7 @@ export function GroupStudentList({ students }: { students: GroupStudentItem[] })
               "min-h-[38px] rounded-full border px-3 py-1.5 text-xs font-medium transition",
               sortBy === option.key
                 ? "border-[#d9c8f0] bg-[#f3eefa] font-semibold text-[#6d5aa8]"
-                : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
             )}
           >
             {option.label}
@@ -107,7 +107,7 @@ export function GroupStudentList({ students }: { students: GroupStudentItem[] })
                 </span>
                 <span className="truncate">{student.name}</span>
               </span>
-              <span className="min-w-0 truncate text-right text-sm text-[#8a7b77]">
+              <span className="min-w-0 truncate text-right text-sm text-[#746d68]">
                 {[
                   gradeDisplay[student.grade],
                   student.school || null,

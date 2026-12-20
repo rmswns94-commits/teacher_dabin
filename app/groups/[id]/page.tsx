@@ -75,7 +75,7 @@ function cnCheckItem(completed: boolean) {
   return [
     // items-start: 여러 줄 할 일에서 checkbox가 첫 줄에 정렬되게
     "flex w-full items-start gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition hover:bg-[#f8f3f0]",
-    completed ? "text-[#7c6d69]" : "text-[#2b2323]",
+    completed ? "text-[#746d68]" : "text-[#2b2323]",
   ].join(" ");
 }
 
@@ -209,13 +209,13 @@ export default async function GroupDetailPage({
           <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium text-[#4d3a3a]">최근 체크</span>
             {latestLog ? (
-              <span className="text-sm text-[#8a7b77]">
+              <span className="text-sm text-[#746d68]">
                 ({formatKoreanDate(latestLog.class_date)} 수업 기준)
               </span>
             ) : null}
             <Link
               href={latestLog ? `/daily-logs/${latestLog.id}` : "/daily-logs"}
-              className="rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs tabular-nums text-[#94702f] transition hover:bg-[#fbeacb]"
+              className="rounded-full bg-[#fdf3e4] px-2.5 py-1 text-xs tabular-nums text-[#8b6725] transition hover:bg-[#fbeacb]"
             >
               숙제 미제출 {quickCheck.homeworkMissing}
             </Link>
@@ -241,7 +241,7 @@ export default async function GroupDetailPage({
             </Link>
             <Link
               href={latestLog ? `/daily-logs/${latestLog.id}` : "/daily-logs"}
-              className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs tabular-nums text-[#a26660] transition hover:bg-[#fbe2df]"
+              className="rounded-full bg-[#fff0ef] px-2.5 py-1 text-xs tabular-nums text-[#985d58] transition hover:bg-[#fbe2df]"
             >
               학부모 전달 {quickCheck.parentPending}
             </Link>
@@ -253,7 +253,7 @@ export default async function GroupDetailPage({
             <CalendarClock className="h-4 w-4 text-[#6652b9]" />
             <span className="font-medium text-[#4d3a3a]">수업 시간</span>
             {schedules.length === 0 ? (
-              <span className="text-[#8a7b77]">아직 등록된 수업 시간이 없어요.</span>
+              <span className="text-[#746d68]">아직 등록된 수업 시간이 없어요.</span>
             ) : (
               groupSchedulesByTime(schedules).map((block) => (
                 <span key={block.key} className="rounded-full bg-[#f2edf9] px-2.5 py-1 text-xs tabular-nums text-[#4a3f6d]">
@@ -351,7 +351,7 @@ export default async function GroupDetailPage({
                   <div className="mb-1 flex items-center gap-2 text-sm font-medium text-[#4d3a3a]">
                     <CalendarClock className="h-4 w-4 text-[#6652b9]" /> 수업 시간
                   </div>
-                  <p className="mb-3 text-sm text-[#8a7b77]">
+                  <p className="mb-3 text-sm text-[#746d68]">
                     추가/삭제 버튼은 바로 저장되고, 선택만 해둔 시간은 아래 저장 버튼으로도 함께
                     저장돼요.
                   </p>
@@ -379,7 +379,7 @@ export default async function GroupDetailPage({
           <>
             <div className="grid gap-4 md:grid-cols-3">
               <Card className="p-4">
-                <div className="flex items-center gap-2 section-title text-[#8b7b77]">
+                <div className="flex items-center gap-2 section-title text-[#746d68]">
                   <BookOpen className="h-3.5 w-3.5 text-[#6652b9]" /> 현재 진도
                 </div>
                 {latestProgress ? (
@@ -387,43 +387,43 @@ export default async function GroupDetailPage({
                     <div className="mt-2 line-clamp-3 whitespace-pre-line text-base font-semibold leading-6 text-[#2a2323]">
                       {latestProgress.default_progress || latestProgress.title || "진도 미입력"}
                     </div>
-                    <div className="mt-1 text-sm text-[#8a7b77]">
+                    <div className="mt-1 text-sm text-[#746d68]">
                       최근 수업 {formatKoreanDate(latestProgress.class_date)}
                     </div>
                   </>
                 ) : (
-                  <div className="mt-2 text-sm text-[#8a7b77]">아직 기록된 진도가 없어요.</div>
+                  <div className="mt-2 text-sm text-[#746d68]">아직 기록된 진도가 없어요.</div>
                 )}
               </Card>
 
               <Card className="p-4">
-                <div className="flex items-center gap-2 section-title text-[#8b7b77]">
-                  <Users className="h-3.5 w-3.5 text-[#3e7d6b]" /> 학생
+                <div className="flex items-center gap-2 section-title text-[#746d68]">
+                  <Users className="h-3.5 w-3.5 text-[#397967]" /> 학생
                 </div>
                 <div className="mt-2 text-base font-semibold text-[#2a2323]">{members.length}명</div>
-                <div className="mt-1 text-sm text-[#8a7b77]">{gradeDisplay[group.grade]}</div>
+                <div className="mt-1 text-sm text-[#746d68]">{gradeDisplay[group.grade]}</div>
               </Card>
 
               <Card className="p-4">
-                <div className="flex items-center gap-2 section-title text-[#8b7b77]">
-                  <BookMarked className="h-3.5 w-3.5 text-[#a2686b]" /> 교재
+                <div className="flex items-center gap-2 section-title text-[#746d68]">
+                  <BookMarked className="h-3.5 w-3.5 text-[#975e61]" /> 교재
                 </div>
                 {textbooks.length > 0 ? (
                   <>
                     <div className="mt-2 text-base font-semibold text-[#2a2323]">
                       {textbooks[0]}
                       {textbooks.length > 1 ? (
-                        <span className="ml-1 text-sm font-normal text-[#8a7b77]">외 {textbooks.length - 1}권</span>
+                        <span className="ml-1 text-sm font-normal text-[#746d68]">외 {textbooks.length - 1}권</span>
                       ) : null}
                     </div>
                     {textbooks.length > 1 ? (
-                      <div className="mt-1 text-sm leading-5 text-[#8a7b77]">
+                      <div className="mt-1 text-sm leading-5 text-[#746d68]">
                         {textbooks.slice(1).join(" · ")}
                       </div>
                     ) : null}
                   </>
                 ) : (
-                  <div className="mt-2 text-sm text-[#8a7b77]">아직 등록된 교재가 없어요.</div>
+                  <div className="mt-2 text-sm text-[#746d68]">아직 등록된 교재가 없어요.</div>
                 )}
 
                 {/* 시험 기간 ON일 때만 시험 대비용 교재 관리 (OFF여도 데이터는 그대로 보관).
@@ -452,7 +452,7 @@ export default async function GroupDetailPage({
             <Card className="mt-4">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2">
-                  <ListChecks className="h-4 w-4 text-[#3e7d6b]" /> 오늘 준비
+                  <ListChecks className="h-4 w-4 text-[#397967]" /> 오늘 준비
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -492,7 +492,7 @@ export default async function GroupDetailPage({
                               {formatTextbookLinked(linkedContextLabel(item), item.text)}
                             </span>
                             {item.dueDate ? (
-                              <span className="ml-auto shrink-0 rounded-full bg-[#eef2fb] px-2 py-0.5 text-xs font-medium text-[#5b6fae]">
+                              <span className="ml-auto shrink-0 rounded-full bg-[#eef2fb] px-2 py-0.5 text-xs font-medium text-[#576ba9]">
                                 📅 {formatKoreanDate(item.dueDate)}
                               </span>
                             ) : null}
@@ -502,7 +502,7 @@ export default async function GroupDetailPage({
                           <button
                             type="submit"
                             aria-label={`${item.text} 삭제`}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#a79996] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -514,7 +514,7 @@ export default async function GroupDetailPage({
 
                 {suggestions.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm text-[#8a7b77]">추천:</span>
+                    <span className="text-sm text-[#746d68]">추천:</span>
                     {suggestions.map((text) => (
                       <form key={text} action={addPreparationItemAction.bind(null, id)}>
                         <input type="hidden" name="text" value={text} />
@@ -563,17 +563,17 @@ export default async function GroupDetailPage({
                 </div>
                 <div className="mt-2 whitespace-pre-line text-sm leading-5 text-[#3d3450]">
                   {latestProgress?.homework || (
-                    <span className="text-[#9a8db5]">지난 숙제 기록이 없어요.</span>
+                    <span className="text-[#75688e]">지난 숙제 기록이 없어요.</span>
                   )}
                 </div>
               </Card>
               <Card className="p-4">
-                <div className="flex items-center gap-2 section-title text-[#3e7d6b]">
+                <div className="flex items-center gap-2 section-title text-[#397967]">
                   <CircleArrowRight className="h-3.5 w-3.5" /> 다음 수업
                 </div>
                 <div className="mt-2 whitespace-pre-line text-sm leading-5 text-[#33473f]">
                   {latestProgress?.next_lesson_plan || (
-                    <span className="text-[#9a8db5]">아직 다음 수업 계획이 없어요.</span>
+                    <span className="text-[#75688e]">아직 다음 수업 계획이 없어요.</span>
                   )}
                 </div>
               </Card>
@@ -605,7 +605,7 @@ export default async function GroupDetailPage({
                             <div className="mt-1 text-sm text-[#564d4d]">{log.title}</div>
                           ) : null}
                           {log.default_progress ? (
-                            <div className="mt-1 flex items-start gap-1.5 text-sm text-[#8a7b77]">
+                            <div className="mt-1 flex items-start gap-1.5 text-sm text-[#746d68]">
                               <BookOpen className="mt-0.5 h-3 w-3 shrink-0" />
                               <span className="line-clamp-2 whitespace-pre-line">
                                 {log.default_progress}
@@ -623,7 +623,7 @@ export default async function GroupDetailPage({
                 <CardHeader>
                   <div className="flex items-center justify-between gap-3">
                     <CardTitle className="flex items-center gap-2">
-                      <Users className="h-4 w-4 text-[#3e7d6b]" /> 학생 {members.length}명
+                      <Users className="h-4 w-4 text-[#397967]" /> 학생 {members.length}명
                     </CardTitle>
                   </div>
                 </CardHeader>
@@ -650,7 +650,7 @@ export default async function GroupDetailPage({
                     </summary>
                     <div className="space-y-3 border-t border-[#f0e7e2] p-3">
                       {availableToAdd.length === 0 ? (
-                        <div className="text-sm text-[#8a7b77]">추가 가능한 학생이 없어요.</div>
+                        <div className="text-sm text-[#746d68]">추가 가능한 학생이 없어요.</div>
                       ) : (
                         <form action={addStudentToGroupAction.bind(null, id)} className="flex gap-2">
                           <select

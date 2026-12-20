@@ -119,10 +119,10 @@ export function WorkspaceSwitcher({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-base font-medium text-[#2d2928]">
-            <School className="h-4 w-4 text-[#8b7ae6]" aria-hidden />
+            <School className="h-4 w-4 text-[#715ec8]" aria-hidden />
             {active?.name ?? "학원 미설정"}
           </div>
-          <p className="secondary-text mt-0.5 text-[#8a7b77]">
+          <p className="secondary-text mt-0.5 text-[#746d68]">
             지금 보고 있는 학원이에요. 학생·수업일지 등 모든 기록은 학원별로 따로 보관돼요.
           </p>
         </div>
@@ -182,7 +182,7 @@ export function WorkspaceSwitcher({
                     <span aria-hidden className="h-4 w-4 shrink-0" />
                   )}
                   <span className="min-w-0 truncate font-medium text-[#2d2928]">{workspace.name}</span>
-                  <span className="secondary-text shrink-0 text-[#8a7b77]">
+                  <span className="secondary-text shrink-0 text-[#746d68]">
                     {isActive ? "현재 사용 중" : "이전 학원"}
                   </span>
                 </span>
@@ -222,7 +222,7 @@ export function WorkspaceSwitcher({
             <p className="mt-2 text-sm leading-6 text-[#655d5d]">
               현재 이름 <span className="font-medium text-[#2d2928]">{active.name}</span>
             </p>
-            <p className="mt-1 text-sm leading-6 text-[#8a7b77]">
+            <p className="mt-1 text-sm leading-6 text-[#746d68]">
               이름만 바뀌고 학생·수업일지 등 기록은 그대로예요.
             </p>
             <label className="mt-3 block">
@@ -289,7 +289,7 @@ export function WorkspaceSwitcher({
                   기존 학원의 학생, 수업일지, 숙제, 출결 및 기타 기록은 삭제되지 않고 그대로
                   보관됩니다. 새 학원에서는 모든 업무 데이터를 처음부터 시작합니다.
                 </p>
-                <p className="mt-2 text-sm leading-6 text-[#8a7b77]">
+                <p className="mt-2 text-sm leading-6 text-[#746d68]">
                   언제든 설정에서 이전 학원으로 다시 전환할 수 있어요.
                 </p>
                 <div className="mt-4 flex gap-2">
@@ -304,7 +304,7 @@ export function WorkspaceSwitcher({
             ) : (
               <>
                 <div {...dialogHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />새 학원 시작</div>
-                <p className="mt-2 text-sm leading-6 text-[#8a7b77]">
+                <p className="mt-2 text-sm leading-6 text-[#746d68]">
                   기존 학원의 데이터는 삭제되지 않아요. 새 학원에서는 모든 업무 데이터를 처음부터
                   시작합니다.
                 </p>

@@ -365,7 +365,7 @@ export function DailyLogSectionNav({
           순서는 카드와 같은 가나다순, 많으면 가로로 밀어서 본다. */}
       {showStudents ? (
         <div className="mt-1.5 flex items-center gap-1 border-t border-[#efe4dc] pt-1.5">
-          <span className="shrink-0 pl-2 pr-1 text-xs font-semibold text-[#7b746f]">학생</span>
+          <span className="shrink-0 pl-2 pr-1 text-xs font-semibold text-[#746d68]">학생</span>
           <div
             ref={studentRowRef}
             aria-label="학생 카드로 이동"
@@ -387,7 +387,7 @@ export function DailyLogSectionNav({
                     isActive
                       ? "bg-[#f0ecfb] text-[#54479c]"
                       : student.absent
-                        ? "text-[#7b746f] hover:bg-[#f4f4f6]"
+                        ? "text-[#746d68] hover:bg-[#f4f4f6]"
                         : "text-[#4a4a52] hover:bg-[#f4f4f6]",
                   )}
                 >
@@ -395,7 +395,7 @@ export function DailyLogSectionNav({
                   {student.absent ? (
                     <span className="rounded-md bg-[#fbeceb] px-1 text-xs font-normal text-[#a1574f]">결석</span>
                   ) : student.evaluated ? (
-                    <Check className="h-3.5 w-3.5 text-[#3d7f64]" aria-hidden />
+                    <Check className="h-3.5 w-3.5 text-[#37795e]" aria-hidden />
                   ) : null}
                 </button>
               );

@@ -82,7 +82,7 @@ function ExamCard({
                   >
                     {examTypeLabels[exam.exam_type]}
                   </span>
-                  <span className="text-sm text-[#a79996]">
+                  <span className="text-sm text-[#746d68]">
                     {exam.exam_year}년 {semesterLabels[exam.semester]}
                   </span>
                 </div>
@@ -100,10 +100,10 @@ function ExamCard({
           </div>
 
           <div className="mt-2 flex items-center gap-1.5 text-sm text-[#564d4d]">
-            <Users className="h-3.5 w-3.5 shrink-0 text-[#7c6d69]" />
+            <Users className="h-3.5 w-3.5 shrink-0 text-[#746d68]" />
             학생 {exam.students.length}명
             {previewNames.length > 0 ? (
-              <span className="min-w-0 truncate text-[#8a7b77]">
+              <span className="min-w-0 truncate text-[#746d68]">
                 · {previewNames.join(" · ")}
                 {restCount > 0 ? ` +${restCount}명` : ""}
               </span>
@@ -135,7 +135,7 @@ function ExamCard({
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <div className="mt-1 text-sm tabular-nums text-[#a79996]">
+            <div className="mt-1 text-sm tabular-nums text-[#746d68]">
               {planTotal > 0 ? `${planDone} / ${planTotal} 완료` : "아직 등록된 준비 계획이 없어요"}
             </div>
           </div>
@@ -250,7 +250,7 @@ export default async function SchoolExamsPage({
           <Card>
             <CardContent className="p-8 text-center text-sm text-[#655d5d]">
               {year}년 {semester ? semesterLabels[semester] : ""}에 등록된 시험이 없어요.
-              <div className="mt-1 text-sm text-[#a79996]">
+              <div className="mt-1 text-sm text-[#746d68]">
                 오른쪽 위 [학교 시험 등록]으로 학교별 시험을 정리해보세요.
               </div>
             </CardContent>
@@ -272,7 +272,7 @@ export default async function SchoolExamsPage({
 
             {past.length > 0 ? (
               <div>
-                <div className="caption-text mb-2 font-semibold uppercase tracking-[0.06em] text-[#a8968f]">
+                <div className="caption-text mb-2 font-semibold uppercase tracking-[0.06em] text-[#746d68]">
                   지난 시험
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">

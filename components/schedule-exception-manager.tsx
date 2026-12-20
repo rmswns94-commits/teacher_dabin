@@ -332,7 +332,7 @@ export function ScheduleExceptionManager({
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openWizard}>
           <Clock className="h-3.5 w-3.5" aria-hidden /> 수업 변경
         </Button>
-        <span className="secondary-text text-[#a89a95]">
+        <span className="secondary-text text-[#746d68]">
           특정 날짜 수업만 다른 날·다른 시간으로 옮기거나 휴강할 수 있어요.
         </span>
       </div>
@@ -364,7 +364,7 @@ export function ScheduleExceptionManager({
                       <span className="sr-only">기존 </span>
                       {summary.from}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#a99cd4]" aria-hidden />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#73669a]" aria-hidden />
                     {summary.to ? (
                       <span className="tabular-nums font-semibold text-[#5d4ba5]">
                         <span className="sr-only">변경 </span>
@@ -388,7 +388,7 @@ export function ScheduleExceptionManager({
               );
             })}
           </ul>
-          <p className="caption-text mt-1.5 text-[#a89a95]">
+          <p className="caption-text mt-1.5 text-[#746d68]">
             반복 시간표를 수정하면 예정된 수업 변경은 사라져요.
           </p>
         </div>
@@ -419,7 +419,7 @@ export function ScheduleExceptionManager({
                 onClick={closeWizard}
                 disabled={isPending}
                 aria-label="수업 변경 닫기"
-                className="-mr-1.5 -mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#faf0f2] disabled:opacity-50"
+                className="-mr-1.5 -mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#faf0f2] disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -427,12 +427,12 @@ export function ScheduleExceptionManager({
 
             {step === "list" ? (
               <>
-                <p className="mt-1 text-sm leading-5 text-[#8a7b77]">
+                <p className="mt-1 text-sm leading-5 text-[#746d68]">
                   앞으로 2주 동안의 수업이에요. 변경할 수업을 선택해주세요.
                 </p>
                 <ul className="mt-3 space-y-1.5" aria-label="변경할 수업 목록">
                   {upcoming.length === 0 ? (
-                    <li className="rounded-xl bg-[#faf4ef] px-3 py-3 text-sm text-[#8a7b77]">
+                    <li className="rounded-xl bg-[#faf4ef] px-3 py-3 text-sm text-[#746d68]">
                       앞으로 2주 동안 예정된 수업이 없어요.
                     </li>
                   ) : (
@@ -447,7 +447,7 @@ export function ScheduleExceptionManager({
                             <span className="block text-sm font-semibold text-[#2d2928]">
                               {formatKoreanDate(occurrence.date, true)}
                             </span>
-                            <span className="secondary-text block tabular-nums text-[#8a7b77]">
+                            <span className="secondary-text block tabular-nums text-[#746d68]">
                               {occurrence.startTime} ~ {occurrence.endTime}
                             </span>
                           </span>
@@ -467,7 +467,7 @@ export function ScheduleExceptionManager({
 
             {step === "date" && picked ? (
               <>
-                <p className="mt-1 text-sm leading-5 text-[#8a7b77]">
+                <p className="mt-1 text-sm leading-5 text-[#746d68]">
                   {formatKoreanDate(picked.date, true)} {picked.startTime} 수업을 옮길 날짜를
                   선택해주세요. 원래 날짜는 자동으로 휴강 처리돼요.
                 </p>
@@ -484,7 +484,7 @@ export function ScheduleExceptionManager({
 
                 <div className="mt-2 grid grid-cols-7 gap-1 text-center" role="grid" aria-label="옮길 날짜 선택">
                   {DAY_LABELS.map((label) => (
-                    <span key={label} className="caption-text py-1 text-[#a89a95]">
+                    <span key={label} className="caption-text py-1 text-[#746d68]">
                       {label}
                     </span>
                   ))}
@@ -525,7 +525,7 @@ export function ScheduleExceptionManager({
                   })}
                 </div>
 
-                <p className="caption-text mt-2 text-[#a89a95]">
+                <p className="caption-text mt-2 text-[#746d68]">
                   회색 날짜는 이미 지났거나, 이 반 수업이 이미 있거나, 학원 휴강일이에요.
                 </p>
 
@@ -569,7 +569,7 @@ export function ScheduleExceptionManager({
 
             {step === "time" && picked ? (
               <>
-                <p className="mt-1 text-sm leading-5 text-[#8a7b77]">
+                <p className="mt-1 text-sm leading-5 text-[#746d68]">
                   {formatKoreanDate(targetDate, true)}에 진행할 시간을 선택해주세요.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -580,7 +580,7 @@ export function ScheduleExceptionManager({
                     bound="start"
                     className="rounded-xl border border-[#ece0db] bg-white px-3 py-2 text-base outline-none"
                   />
-                  <span className="text-sm text-[#8a7b77]">~</span>
+                  <span className="text-sm text-[#746d68]">~</span>
                   <TimeSelect
                     value={endTime}
                     onChange={setEndTime}
@@ -603,7 +603,7 @@ export function ScheduleExceptionManager({
                     {error}
                   </p>
                 ) : validationError ? (
-                  <p className="mt-3 text-sm text-[#a89a95]">{validationError}</p>
+                  <p className="mt-3 text-sm text-[#746d68]">{validationError}</p>
                 ) : null}
 
                 <div className="mt-4 flex gap-2">
@@ -648,7 +648,7 @@ export function ScheduleExceptionManager({
                   ? `${summaryOf(confirmRestore).to}으로 옮긴 수업을 취소하고 원래 일정인 ${summaryOf(confirmRestore).from}으로 되돌립니다.`
                   : `${summaryOf(confirmRestore).to}으로 바꾼 시간을 취소하고 원래 일정인 ${summaryOf(confirmRestore).from}으로 되돌립니다.`}
             </p>
-            <p className="mt-1 text-sm leading-5 text-[#8a7b77]">
+            <p className="mt-1 text-sm leading-5 text-[#746d68]">
               이 변경만 사라지고, 반복 시간표는 그대로예요.
             </p>
             {error ? (

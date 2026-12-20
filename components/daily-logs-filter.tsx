@@ -30,7 +30,7 @@ export function DailyLogsFilter({
   return (
     <div className="flex flex-wrap items-end gap-3">
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-[#8a7b77]">수업 그룹</span>
+        <span className="mb-1 block text-sm font-medium text-[#746d68]">수업 그룹</span>
         <select
           value={groupId}
           onChange={(event) => navigate(event.target.value, status)}
@@ -44,7 +44,7 @@ export function DailyLogsFilter({
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-[#8a7b77]">작성 상태</span>
+        <span className="mb-1 block text-sm font-medium text-[#746d68]">작성 상태</span>
         <select
           value={status}
           onChange={(event) => navigate(groupId, event.target.value)}
@@ -60,7 +60,7 @@ export function DailyLogsFilter({
         <button
           type="button"
           onClick={() => navigate("", "")}
-          className="min-h-9 rounded-xl px-3 py-2 text-sm text-[#8a7b77] transition hover:bg-white/70 hover:text-[#564d4d]"
+          className="min-h-9 rounded-xl px-3 py-2 text-sm text-[#746d68] transition hover:bg-white/70 hover:text-[#564d4d]"
         >
           초기화
         </button>

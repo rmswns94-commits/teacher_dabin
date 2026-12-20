@@ -61,7 +61,7 @@ function TimeZone({
 }) {
   return (
     <div className="min-w-0">
-      <div className="caption-text flex items-center gap-1.5 font-semibold uppercase tracking-[0.06em] text-[#8a7fb8]">
+      <div className="caption-text flex items-center gap-1.5 font-semibold uppercase tracking-[0.06em] text-[#71669d]">
         {icon}
         {label}
       </div>
@@ -70,12 +70,12 @@ function TimeZone({
           {big}
         </span>
         {badge ? (
-          <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#94702f]">
+          <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#8b6725]">
             {badge}
           </span>
         ) : null}
       </div>
-      <div className="mt-1 text-sm tabular-nums text-[#8a7b77]">{sub}</div>
+      <div className="mt-1 text-sm tabular-nums text-[#746d68]">{sub}</div>
       {progress !== undefined ? (
         <>
           <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#efe9f9]">
@@ -85,7 +85,7 @@ function TimeZone({
             />
           </div>
           {progressLabel ? (
-            <div className="mt-1 text-sm tabular-nums text-[#a79bc4]">{progressLabel}</div>
+            <div className="mt-1 text-sm tabular-nums text-[#74688f]">{progressLabel}</div>
           ) : null}
         </>
       ) : null}
@@ -97,8 +97,9 @@ function MessageZone({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="relative min-w-0 sm:border-l sm:border-[#eee7f7] sm:pl-5">
       <Sparkles aria-hidden className="pointer-events-none absolute right-0 top-0 h-4 w-4 text-[#d3c4ef]" />
-      <div className="section-title text-[#4a3f66]">{title}</div>
-      <p className="mt-1 text-sm leading-5 text-[#8a7fa8]">{sub}</p>
+      {/* 오른쪽 위 반짝이 장식 자리만큼 비워 둔다 (좁은 화면에서 제목 끝 이모지와 겹치지 않게) */}
+      <div className="section-title pr-6 text-[#4a3f66]">{title}</div>
+      <p className="mt-1 text-sm leading-5 text-[#72688f]">{sub}</p>
     </div>
   );
 }
@@ -111,12 +112,18 @@ function MessageZone({ title, sub }: { title: string; sub: string }) {
 export function ClassStatusPanel({
   startEpoch,
   endEpoch,
+  startLabel,
+  daysFromNow = 0,
   next,
   allDone,
   initialNow,
 }: {
   startEpoch: number;
   endEpoch: number;
+  // hero 수업의 시작 시각 표시("16:00")와 오늘 기준 며칠 뒤인지 — 오늘 수업이 다 끝나
+  // 내일 수업이 hero가 되면 1이다 ("다음 수업 0일 뒤"가 되지 않도록)
+  startLabel?: string;
+  daysFromNow?: number;
   // hero 수업 "다음"의 실제 수업 (Teacher 기준 — Dashboard의 followUp 재사용)
   next: { startEpoch: number; startLabel: string; daysFromNow: number } | null;
   allDone: boolean;
@@ -170,7 +177,7 @@ export function ClassStatusPanel({
   // hero가 아직 시작 전이면 hero 자신이, 종료 후면 next가 "다음 수업"이다.
   const upcoming =
     now < startEpoch
-      ? { startEpoch, startLabel: kstTimeOf(startEpoch), daysFromNow: 0 }
+      ? { startEpoch, startLabel: startLabel ?? kstTimeOf(startEpoch), daysFromNow }
       : next;
 
   const sameDayUpcoming =
@@ -200,7 +207,7 @@ export function ClassStatusPanel({
 
   // 오늘 더 이상 수업 없음 (다음 수업이 내일 이후거나 없음)
   const nextLabel = upcoming
-    ? `다음 수업 ${upcoming.daysFromNow === 1 ? "내일" : `${upcoming.daysFromNow}일 뒤`} ${upcoming.startLabel}`
+    ? `다음 수업 ${upcoming.daysFromNow <= 0 ? "오늘" : upcoming.daysFromNow === 1 ? "내일" : `${upcoming.daysFromNow}일 뒤`} ${upcoming.startLabel}`
     : "예정된 다음 수업이 없어요";
 
   return (

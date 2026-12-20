@@ -39,7 +39,7 @@ export function LiveSharesManager({ items, now }: { items: LiveShareItem[]; now:
 
   if (items.length === 0) {
     return (
-      <p className="secondary-text text-[#8a8a93]">
+      <p className="secondary-text text-[#6b6b74]">
         아직 없어요. 각 화면의 [공유] → 앱 둘러보기 링크로 만들 수 있어요.
       </p>
     );
@@ -104,10 +104,10 @@ export function LiveSharesManager({ items, now }: { items: LiveShareItem[]; now:
                   <div className="flex items-center gap-2">
                     <span className="truncate text-base font-medium text-[#232327]">{item.title}에서 시작</span>
                     {expired ? (
-                      <span className="shrink-0 rounded-full bg-[#f0f0f3] px-2 py-0.5 text-xs text-[#8a8a93]">만료</span>
+                      <span className="shrink-0 rounded-full bg-[#f0f0f3] px-2 py-0.5 text-xs text-[#6b6b74]">만료</span>
                     ) : null}
                   </div>
-                  <div className="caption-text text-[#8a8a93]">
+                  <div className="caption-text text-[#6b6b74]">
                     {dateFormatter.format(new Date(item.createdAt))} 공유 ·{" "}
                     {expired
                       ? "만료됨"

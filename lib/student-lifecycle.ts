@@ -33,7 +33,7 @@ export const lifecycleLabels: Record<StudentLifecycleStatus, string> = {
 
 // 목록/상세 badge 톤 — 기존 파스텔 팔레트에 맞춤
 export const lifecycleBadgeClasses: Record<StudentLifecycleStatus, string> = {
-  active: "bg-[#e4f4ec] text-[#3d7f64]",
+  active: "bg-[#e4f4ec] text-[#37795e]",
   paused: "bg-[#fdf3e4] text-[#8a6828]",
-  withdrawn: "bg-[#f4f1ee] text-[#8a7b77]",
+  withdrawn: "bg-[#f4f1ee] text-[#746d68]",
 };

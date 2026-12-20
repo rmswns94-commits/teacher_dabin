@@ -24,7 +24,7 @@ export function ManualTextbookProgress({ items, textbooks, canAdd, onChange, pur
         </button>
       ) : null}
       {canAdd && textbooks.length === 0 ? (
-        <div className="secondary-text rounded-xl bg-[#f8f3ef] px-3 py-2 text-[#7f6f68]">
+        <div className="secondary-text rounded-xl bg-[#f8f3ef] px-3 py-2 text-[#746d68]">
           등록된 일반 교재가 없어요. 수업 그룹에서 교재를 등록해주세요.
         </div>
       ) : null}
@@ -45,7 +45,7 @@ export function ManualTextbookProgress({ items, textbooks, canAdd, onChange, pur
             </label>
             <button type="button" aria-label={`${item.name || "선택 전 교재"} ${label} 삭제`}
               onClick={() => onChange(items.filter((other) => other.id !== item.id))}
-              className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-sm text-[#a26660]">
+              className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-sm text-[#985d58]">
               <Trash2 className="h-4 w-4" aria-hidden /> 삭제
             </button>
           </div>

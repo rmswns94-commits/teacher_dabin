@@ -186,11 +186,11 @@ function ScheduleDialog({
         </label>
 
         {conflicts.length > 0 ? (
-          <p className="secondary-text rounded-xl bg-[#fdeee3] px-3 py-2 text-[#a2643c]">
+          <p className="secondary-text rounded-xl bg-[#fdeee3] px-3 py-2 text-[#9c5e36]">
             이 시간에는 {conflicts.join(", ")} 정규 수업이 있어요.
           </p>
         ) : null}
-        {error ? <p className="secondary-text text-[#a2665f]">{error}</p> : null}
+        {error ? <p className="secondary-text text-[#985d57]">{error}</p> : null}
       </div>
 
       <div className="mt-5 flex justify-end gap-2">
@@ -400,11 +400,11 @@ function ManualMakeupDialog({
           </p>
         ) : null}
         {conflicts.length > 0 ? (
-          <p className="secondary-text rounded-xl bg-[#fdeee3] px-3 py-2 text-[#a2643c]">
+          <p className="secondary-text rounded-xl bg-[#fdeee3] px-3 py-2 text-[#9c5e36]">
             이 시간에는 {conflicts.join(", ")} 정규 수업이 있어요.
           </p>
         ) : null}
-        {error ? <p className="secondary-text text-[#a2665f]">{error}</p> : null}
+        {error ? <p className="secondary-text text-[#985d57]">{error}</p> : null}
       </div>
 
       <div className="mt-5 flex justify-end gap-2">
@@ -429,9 +429,9 @@ function ManualMakeupDialog({
 
 function statusChip(text: string, tone: "peach" | "lavender" | "mint" | "rose" | "gray") {
   const tones = {
-    peach: "bg-[#fdeee3] text-[#a2643c]",
+    peach: "bg-[#fdeee3] text-[#9c5e36]",
     lavender: "bg-[#efe8fb] text-[#5d4ba5]",
-    mint: "bg-[#e4f4ec] text-[#3d7f64]",
+    mint: "bg-[#e4f4ec] text-[#37795e]",
     rose: "bg-[#f9e4e6] text-[#a05560]",
     gray: "bg-[#f0f0f3] text-[#6b6b74]",
   } as const;
@@ -534,7 +534,7 @@ function MakeupCard({
         </div>
       ) : null}
       {row.status === "completed" && row.completedProgress ? (
-        <div className="body-text mt-1 whitespace-pre-line break-words text-[#3d7f64]">
+        <div className="body-text mt-1 whitespace-pre-line break-words text-[#37795e]">
           보충한 내용 · {row.completedProgress}
         </div>
       ) : null}
@@ -730,7 +730,7 @@ export function MakeupsBoard({
       {/* 검색 + 직접 등록 — 좁은 화면에서는 버튼이 다음 줄로 wrap (겹침 없음) */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="flex min-w-[220px] flex-1 items-center gap-2.5 rounded-2xl border border-[#e6e6ea] bg-white px-4 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <Search className="h-4 w-4 shrink-0 text-[#8a8a93]" aria-hidden />
+          <Search className="h-4 w-4 shrink-0 text-[#6b6b74]" aria-hidden />
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
@@ -766,7 +766,7 @@ export function MakeupsBoard({
             >
               {label}
               {count !== null ? (
-                <span className={`ml-1 tabular-nums ${active ? "text-[#7565d4]" : "text-[#9a9aa3]"}`}>
+                <span className={`ml-1 tabular-nums ${active ? "text-[#6e5dcc]" : "text-[#6b6b74]"}`}>
                   {count}
                 </span>
               ) : null}
@@ -781,11 +781,11 @@ export function MakeupsBoard({
           <div className="mb-3 flex items-center justify-between border-b border-[#ececf0] pb-2">
             <h2 className="card-title text-[#232327]">일정이 필요한 보충</h2>
             {required.length > 0 ? (
-              <span className="secondary-text tabular-nums text-[#8a8a93]">{required.length}건</span>
+              <span className="secondary-text tabular-nums text-[#6b6b74]">{required.length}건</span>
             ) : null}
           </div>
           {required.length === 0 ? (
-            <p className="body-text text-[#8a8a93]">일정을 잡아야 할 보충이 없어요.</p>
+            <p className="body-text text-[#6b6b74]">일정을 잡아야 할 보충이 없어요.</p>
           ) : (
             // 결석 날짜 → 그 결석이 난 원래 수업 그룹 → 학생 카드 (표시 계층만 변경)
             <div className="space-y-5">
@@ -797,7 +797,7 @@ export function MakeupsBoard({
                         ? formatKoreanDate(section.absenceDate, true)
                         : "결석일 미확인"}
                     </h3>
-                    <span className="secondary-text tabular-nums text-[#8a8a93]">{section.count}건</span>
+                    <span className="secondary-text tabular-nums text-[#6b6b74]">{section.count}건</span>
                   </div>
 
                   <div className="mt-2 space-y-4">
@@ -809,15 +809,15 @@ export function MakeupsBoard({
                               {group.groupName ?? "반 정보 없음"}
                             </span>
                             {group.timeLabel ? (
-                              <span className="tabular-nums text-[#8a8a93]">· {group.timeLabel}</span>
+                              <span className="tabular-nums text-[#6b6b74]">· {group.timeLabel}</span>
                             ) : null}
-                            <span className="tabular-nums text-[#a79996]">· {group.rows.length}명</span>
+                            <span className="tabular-nums text-[#746d68]">· {group.rows.length}명</span>
                           </div>
                           {/* 이 반의 학생들이 같은 진도를 놓쳤으면 여기 한 번만 (카드에서는 숨김).
                               학생마다 다르면 null이라 각 카드가 자기 진도를 그대로 보여준다. */}
                           {group.commonMissedProgress ? (
                             <div className="body-text mt-1 flex flex-wrap gap-x-1.5 text-[#655d5d]">
-                              <span className="shrink-0 font-medium text-[#8a7b77]">놓친 진도</span>
+                              <span className="shrink-0 font-medium text-[#746d68]">놓친 진도</span>
                               <span className="min-w-0 whitespace-pre-line break-words text-[#33333b]">
                                 {group.commonMissedProgress}
                               </span>
@@ -843,12 +843,12 @@ export function MakeupsBoard({
           <div className="mb-3 flex items-center justify-between border-b border-[#ececf0] pb-2">
             <h2 className="card-title text-[#232327]">다가오는 보충</h2>
             {scheduled.length > 0 ? (
-              <span className="secondary-text tabular-nums text-[#8a8a93]">{scheduled.length}건</span>
+              <span className="secondary-text tabular-nums text-[#6b6b74]">{scheduled.length}건</span>
             ) : null}
           </div>
 
           {scheduled.length === 0 ? (
-            <p className="body-text text-[#8a8a93]">예정된 보충수업이 없어요.</p>
+            <p className="body-text text-[#6b6b74]">예정된 보충수업이 없어요.</p>
           ) : (
             <div className="space-y-4">
               {overdueScheduled.length > 0 ? (
@@ -882,7 +882,7 @@ export function MakeupsBoard({
             <h2 className="card-title text-[#232327]">완료된 보충</h2>
           </div>
           {completed.length === 0 ? (
-            <p className="body-text text-[#8a8a93]">완료된 보충수업이 아직 없어요.</p>
+            <p className="body-text text-[#6b6b74]">완료된 보충수업이 아직 없어요.</p>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">{completed.map(cardOf)}</div>
           )}
@@ -900,7 +900,7 @@ export function MakeupsBoard({
 
       {cancelled.length > 0 && (filter === "all" || filter === "done") ? (
         <details className="mt-4 pb-6">
-          <summary className="secondary-text cursor-pointer text-[#8a8a93]">
+          <summary className="secondary-text cursor-pointer text-[#6b6b74]">
             취소된 기록 {cancelled.length}건 보기
           </summary>
           <div className="mt-3 grid gap-3 opacity-80 lg:grid-cols-2">{cancelled.map(cardOf)}</div>

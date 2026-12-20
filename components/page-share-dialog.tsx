@@ -262,7 +262,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
             앱 둘러보기 링크
             <span className="rounded-full bg-[#eef3ff] px-2 py-0.5 text-xs font-medium text-[#3d5a99]">실시간</span>
           </div>
-          <p className="caption-text mt-1 text-[#8a8a93]">
+          <p className="caption-text mt-1 text-[#6b6b74]">
             받은 사람이 실제 앱처럼 메뉴와 버튼을 눌러 둘러볼 수 있어요. 지금 데이터가 그대로 보이고, 저장·수정은 안 돼요.
           </p>
 
@@ -288,7 +288,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                   </Button>
                 ) : null}
               </div>
-              <p className="caption-text mt-2 text-[#8a8a93]">
+              <p className="caption-text mt-2 text-[#6b6b74]">
                 {live.expiresAt ? `${expiryFormatter.format(new Date(live.expiresAt))}까지 열려요` : "만료 없이 계속 열려요"} · 설정
                 &gt; 공유한 링크에서 잠금을 바꾸거나 해제할 수 있어요.
               </p>
@@ -307,7 +307,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                   <span className="font-semibold">
                     {LIVE_MENUS.length - liveLocked.length}/{LIVE_MENUS.length}
                   </span>
-                  {liveLocked.length > 0 ? <span className="text-[#8a8a93]"> · {liveLocked.length}개 잠금</span> : null}
+                  {liveLocked.length > 0 ? <span className="text-[#6b6b74]"> · {liveLocked.length}개 잠금</span> : null}
                 </span>
                 <span className="flex items-center gap-1 text-[#6d5aa8]">
                   메뉴 잠그기
@@ -317,7 +317,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
               {showLiveLocks ? (
                 <div className="mt-2">
                   <LiveMenuLockPicker locked={liveLocked} onChange={setLiveLocked} disabled={busy} />
-                  <p className="caption-text mt-1.5 text-[#8a8a93]">
+                  <p className="caption-text mt-1.5 text-[#6b6b74]">
                     눌러서 잠그면 받은 사람의 메뉴에서 사라지고, 그 화면으로 가는 버튼을 눌러도 열리지 않아요.
                   </p>
                 </div>
@@ -340,7 +340,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
                   ))}
                 </div>
               </div>
-              <p className="caption-text mt-2 text-[#8f6b4f]">
+              <p className="caption-text mt-2 text-[#8a674b]">
                 학생 이름·연락처·기록이 보일 수 있어요. 보여주고 싶지 않은 메뉴는 잠가주세요. 학원 정보의 비밀번호도 그대로
                 보여요.
               </p>
@@ -383,7 +383,7 @@ export function PageShareDialog({ onClose }: { onClose: () => void }) {
               </button>
             ))}
           </div>
-          <p className="caption-text mt-1.5 text-[#8a8a93]">
+          <p className="caption-text mt-1.5 text-[#6b6b74]">
             {PDF_FORMAT_HINTS[format]} · 지금 보이는 화면 그대로 담겨요 (접힌 내용은 펼친 뒤 만들면 함께 담겨요)
           </p>
 

@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
 
 // 스프링 노트 달력 디자인 (오늘 할 일/시험 대비 플래너와 동일 계열): 일요일 시작 SUN~SAT, 주말 웜 레드
 const WEEKDAY_HEADERS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-const WEEKEND_TEXT = "text-[#d95f4c]";
+const WEEKEND_TEXT = "text-[#bd4634]";
 const NAV_BUTTON =
   "flex h-9 min-w-9 items-center justify-center rounded-xl border border-[#c9dcee] bg-white px-2 text-sm font-medium text-[#4a6f96] transition hover:bg-[#f3f8fd]";
 
@@ -55,17 +55,17 @@ function SpringCoils() {
 
 // 달력 셀의 상태별 표시 색 (배지/칩과 같은 계열)
 const countTextColors: Record<AttendanceStatus, string> = {
-  present: "text-[#3d7f64]",
-  late: "text-[#94702f]",
+  present: "text-[#37795e]",
+  late: "text-[#8b6725]",
   early_leave: "text-[#614ea7]",
-  absent: "text-[#a26660]",
+  absent: "text-[#985d58]",
 };
 
 const countChipStyles: Record<AttendanceStatus, string> = {
-  present: "bg-[#e4f4ec] text-[#3d7f64]",
-  late: "bg-[#fdf3e4] text-[#94702f]",
+  present: "bg-[#e4f4ec] text-[#37795e]",
+  late: "bg-[#fdf3e4] text-[#8b6725]",
   early_leave: "bg-[#f3eefc] text-[#614ea7]",
-  absent: "bg-[#f9e7e5] text-[#a26660]",
+  absent: "bg-[#f9e7e5] text-[#985d58]",
 };
 
 // 셀 좁은 화면용 축약 라벨 (출3 · 지1 · 조1 · 결2)
@@ -290,8 +290,8 @@ export default async function AttendancePage({
             </div>
 
             {entries.length === 0 ? (
-              <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-white/70 px-3 py-2.5 text-center text-sm text-[#6c7f92]">
-                <ClipboardCheck className="h-3.5 w-3.5 text-[#8fabc6]" aria-hidden />
+              <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-white/70 px-3 py-2.5 text-center text-sm text-[#5e7083]">
+                <ClipboardCheck className="h-3.5 w-3.5 text-[#567089]" aria-hidden />
                 이번 달에는 아직 출결 기록이 없어요. 수업일지를 작성 완료하면 여기에 반영돼요.
               </div>
             ) : null}
@@ -304,7 +304,7 @@ export default async function AttendancePage({
                   {formatKoreanDate(selectedDate, true)}
                 </h2>
                 {selectedEntries.length > 0 ? (
-                  <span className="text-sm text-[#8a7b77]">학생 {selectedEntries.length}명</span>
+                  <span className="text-sm text-[#746d68]">학생 {selectedEntries.length}명</span>
                 ) : null}
               </div>
 
@@ -341,7 +341,7 @@ export default async function AttendancePage({
                               {section.groupName}
                             </span>
                             {section.timeLabel ? (
-                              <span className="text-sm tabular-nums text-[#8a7b77]">
+                              <span className="text-sm tabular-nums text-[#746d68]">
                                 {section.timeLabel}
                               </span>
                             ) : null}
@@ -366,7 +366,7 @@ export default async function AttendancePage({
                                 {/* 출결 사유 — 지각/조퇴/결석에 사유가 있을 때만 다음 줄에 (없으면 표시 없음) */}
                                 {entry.attendance !== "present" && entry.attendanceReason ? (
                                   <span className="basis-full whitespace-pre-wrap break-words text-sm text-[#564d4d]">
-                                    <span className="secondary-text font-semibold text-[#8a7b77]">사유 </span>
+                                    <span className="secondary-text font-semibold text-[#746d68]">사유 </span>
                                     {entry.attendanceReason}
                                   </span>
                                 ) : null}
@@ -381,7 +381,7 @@ export default async function AttendancePage({
               )}
             </div>
           ) : (
-            <div className="mt-6 text-center text-sm text-[#8a7b77]">
+            <div className="mt-6 text-center text-sm text-[#746d68]">
               달력에서 날짜를 선택하면 그날의 출결 상세를 볼 수 있어요.
             </div>
           )}

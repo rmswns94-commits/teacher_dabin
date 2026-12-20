@@ -29,7 +29,7 @@ export function DailyLogPicker({
     <form ref={formRef} action="/daily-logs/new" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <label className="block max-w-full">
-          <span className="mb-1.5 block text-sm font-medium text-[#7c6d69]">날짜</span>
+          <span className="mb-1.5 block text-sm font-medium text-[#746d68]">날짜</span>
           <input
             type="date"
             name="date"
@@ -45,7 +45,7 @@ export function DailyLogPicker({
         </label>
 
         <label className="block max-w-full text-right">
-          <span className="mb-1.5 block text-sm font-medium text-[#7c6d69]">수업 그룹</span>
+          <span className="mb-1.5 block text-sm font-medium text-[#746d68]">수업 그룹</span>
           <select
             name="groupId"
             defaultValue={groupId}

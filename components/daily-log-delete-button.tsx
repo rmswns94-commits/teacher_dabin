@@ -49,7 +49,7 @@ export function DailyLogDeleteButton({
         type="button"
         variant="outline"
         size="sm"
-        className="gap-1.5 border-[#f0d9d5] text-[#a26660] hover:bg-[#fff5f2] hover:text-[#8a5048]"
+        className="gap-1.5 border-[#f0d9d5] text-[#985d58] hover:bg-[#fff5f2] hover:text-[#8a5048]"
         onClick={() => {
           setError("");
           setOpen(true);

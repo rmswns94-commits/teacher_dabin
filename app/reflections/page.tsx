@@ -131,7 +131,7 @@ export default async function ReflectionsPage({
   const dateHref = (date: string) => `/reflections?month=${month}&date=${date}`;
   const monthHref = (value: string) => `/reflections?month=${value}`;
   const navButton =
-    "flex h-9 min-w-9 items-center justify-center rounded-xl border border-[#bcd9b4] bg-white px-2 text-sm font-medium text-[#3f7d54] transition hover:bg-[#f2f9ef]";
+    "flex h-9 min-w-9 items-center justify-center rounded-xl border border-[#bcd9b4] bg-white px-2 text-sm font-medium text-[#3c7a51] transition hover:bg-[#f2f9ef]";
   const monthEn = MONTH_EN[Number(month.slice(5, 7)) - 1];
   const monthTotal = markers.rows.length;
 
@@ -149,7 +149,7 @@ export default async function ReflectionsPage({
             {/* 상단 바: MONTH / nav / YEAR */}
             <div className="px-4 pt-3 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#3f7d54] pt-2.5">
-                <span className="text-sm font-bold tracking-[0.06em] text-[#3f7d54]">{monthEn}</span>
+                <span className="text-sm font-bold tracking-[0.06em] text-[#3c7a51]">{monthEn}</span>
                 <div className="flex items-center gap-1">
                   <Link href={monthHref(addMonths(month, -1))} aria-label="이전 달" className={navButton}>
                     <ChevronLeft className="h-4 w-4" />
@@ -161,7 +161,7 @@ export default async function ReflectionsPage({
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <span className="text-sm font-bold tracking-[0.06em] text-[#3f7d54]">
+                <span className="text-sm font-bold tracking-[0.06em] text-[#3c7a51]">
                   {month.slice(0, 4)}
                 </span>
               </div>
@@ -183,7 +183,7 @@ export default async function ReflectionsPage({
                 <span>🌲</span>
               </div>
               <div className="mx-auto -mb-px flex h-14 w-44 items-center justify-center rounded-t-[70px] bg-white sm:h-16">
-                <span className="text-4xl font-bold text-[#3f7d54]">
+                <span className="text-4xl font-bold text-[#3c7a51]">
                   {month.slice(5, 7)}
                 </span>
               </div>
@@ -238,7 +238,7 @@ export default async function ReflectionsPage({
                               isToday
                                 ? "bg-[#4d9163] text-white"
                                 : dayIndex === 0
-                                  ? "text-[#e8863c]"
+                                  ? "text-[#ac5703]"
                                   : "text-[#334638]",
                             )}
                           >
@@ -264,7 +264,7 @@ export default async function ReflectionsPage({
                   <div className="border-b border-[#cfe4c8]" />
                 </div>
               </div>
-              <p className="mt-2 text-center text-sm text-[#6b9678]">
+              <p className="mt-2 text-center text-sm text-[#4d765a]">
                 {monthLabel(month)}의 수업 회고 {monthTotal}개 — 돌아본 만큼 수업이 자라요.
               </p>
             </div>
@@ -292,7 +292,7 @@ export default async function ReflectionsPage({
           {/* ── 선택 날짜의 하루 회고 ── */}
           <div className="mt-5 space-y-3 pb-10">
             {!selectedDate ? (
-              <p className="text-sm text-[#8a8a93]">
+              <p className="text-sm text-[#6b6b74]">
                 캘린더에서 날짜를 선택하면 그날의 수업 회고를 모아 보여드려요.
               </p>
             ) : dayResult.failed ? (

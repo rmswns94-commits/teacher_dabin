@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 // 스프링 노트 달력 디자인: 일요일 시작(SUN~SAT), 주말은 웜 레드 강조 (참고 디자인 기준)
 const WEEKDAY_LABELS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
-const WEEKEND_TEXT = "text-[#d95f4c]";
+const WEEKEND_TEXT = "text-[#bd4634]";
 
 // 상단 스프링 코일 장식 (participate하지 않는 순수 decoration)
 function SpringCoils() {
@@ -123,7 +123,7 @@ function PlanForm({
   return (
     <div className="space-y-3">
       <label className="block min-w-0">
-        <span className="mb-1 block text-sm font-semibold text-[#7c6d69]">날짜</span>
+        <span className="mb-1 block text-sm font-semibold text-[#746d68]">날짜</span>
         <input
           type="date"
           value={planDate}
@@ -137,7 +137,7 @@ function PlanForm({
       </label>
 
       <label className="block min-w-0">
-        <span className="mb-1 block text-sm font-semibold text-[#7c6d69]">할 내용</span>
+        <span className="mb-1 block text-sm font-semibold text-[#746d68]">할 내용</span>
         {/* 여러 줄 입력: Enter = 줄바꿈 (form submit 아님 — 저장은 아래 버튼으로만).
             onChange에서 값 재작성 없음 — newline/IME 조합이 그대로 보존된다. */}
         <textarea
@@ -172,7 +172,7 @@ function PlanForm({
           type="button"
           disabled={isPending}
           onClick={onCancel}
-          className="min-h-[44px] rounded-xl border border-[#ece0db] bg-white px-3 text-sm text-[#7c6d69] transition hover:bg-[#faf6f3]"
+          className="min-h-[44px] rounded-xl border border-[#ece0db] bg-white px-3 text-sm text-[#746d68] transition hover:bg-[#faf6f3]"
         >
           취소
         </button>
@@ -437,7 +437,7 @@ export function ExamPlanner({
       </div>
 
       {toggleError ? (
-        <p className="px-1 pb-2 text-sm text-[#a2665f]">{toggleError}</p>
+        <p className="px-1 pb-2 text-sm text-[#985d57]">{toggleError}</p>
       ) : null}
 
       {plansFailed ? (
@@ -522,7 +522,7 @@ export function ExamPlanner({
                         {dayNum}
                       </span>
                       {date === examStart ? (
-                        <span className="hidden max-w-full truncate rounded-full bg-[#fbdcda] px-2 py-0.5 text-xs font-semibold text-[#c05a50] @min-[540px]:block">
+                        <span className="hidden max-w-full truncate rounded-full bg-[#fbdcda] px-2 py-0.5 text-xs font-semibold text-[#b24e45] @min-[540px]:block">
                           {examTypeLabel}
                         </span>
                       ) : inExamPeriod ? (
@@ -538,7 +538,7 @@ export function ExamPlanner({
                       <div className="mt-px space-y-0.5 text-sm leading-tight">
                         {/* 아주 좁은 컨테이너(모바일)만 본문 대신 개수 marker —
                             날짜를 탭하면 Sheet에서 전체 multiline 본문을 확인한다 */}
-                        <span className="mx-auto inline-flex rounded-full bg-[#d9efe3] px-2 py-0.5 font-medium text-[#3d7f64] @min-[540px]:hidden">
+                        <span className="mx-auto inline-flex rounded-full bg-[#d9efe3] px-2 py-0.5 font-medium text-[#37795e] @min-[540px]:hidden">
                           계획 {dayPlans.length}
                         </span>
                         {dayPlans.map((plan) => (
@@ -568,7 +568,7 @@ export function ExamPlanner({
                                 // 한글 문장은 자연 개행, 아주 긴 영어/URL만 강제 개행)
                                 "block min-w-0 flex-1 whitespace-pre-wrap break-words py-px text-left",
                                 plan.completed
-                                  ? "text-[#9a8f8a] line-through decoration-[#c9beb8]"
+                                  ? "text-[#746d68] line-through decoration-[#c9beb8]"
                                   : "text-[#453b3b]",
                               )}
                             >
@@ -612,7 +612,7 @@ export function ExamPlanner({
                   <div className="card-title text-[#2b2323]">
                     {formatKoreanDate(sheetDate, true)}
                   </div>
-                  <div className="mt-0.5 text-sm text-[#8a7b77]">
+                  <div className="mt-0.5 text-sm text-[#746d68]">
                     {sheetMode.type === "add"
                       ? "계획 추가"
                       : sheetMode.type === "edit"
@@ -624,7 +624,7 @@ export function ExamPlanner({
                   type="button"
                   onClick={requestCloseSheet}
                   aria-label="계획 패널 닫기"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl text-[#7a7a84] transition hover:bg-[#f4f4f6]"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-[#6b6b74] transition hover:bg-[#f4f4f6]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -666,7 +666,7 @@ export function ExamPlanner({
                                 className={cn(
                                   "block whitespace-pre-wrap break-words text-sm leading-5",
                                   plan.completed
-                                    ? "text-[#9a8f8a] line-through decoration-[#c9beb8]"
+                                    ? "text-[#746d68] line-through decoration-[#c9beb8]"
                                     : "text-[#2d2928]",
                                 )}
                               >
@@ -678,7 +678,7 @@ export function ExamPlanner({
                       </div>
                     )}
 
-                    {formError ? <p className="text-sm text-[#a2665f]">{formError}</p> : null}
+                    {formError ? <p className="text-sm text-[#985d57]">{formError}</p> : null}
 
                     {!readOnly ? (
                       <button

@@ -46,7 +46,7 @@ export function TextbookFieldsEditor({ initialBooks = [] }: { initialBooks?: str
             type="button"
             onClick={() => removeRow(row.key)}
             aria-label="이 교재 삭제"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#a79996] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
           >
             <Trash2 className="h-4 w-4" aria-hidden />
           </button>

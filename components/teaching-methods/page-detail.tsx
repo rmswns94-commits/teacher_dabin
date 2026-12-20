@@ -267,7 +267,7 @@ export function TeachingMethodPageDetail({
                   className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-[#e6e6ea] bg-white p-2 shadow-lg"
                 >
                   <label className="block px-1.5 pb-2">
-                    <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#8a8a93]">
+                    <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#6b6b74]">
                       <FolderInput className="h-3.5 w-3.5" aria-hidden /> 다른 구역으로 옮기기
                     </span>
                     <select
@@ -334,7 +334,7 @@ export function TeachingMethodPageDetail({
               onFileUploaded={onFileUploaded}
               onBusyChange={setUploadingFiles}
             />
-            <p className="mt-4 text-xs leading-5 text-[#8a8a93]">
+            <p className="mt-4 text-xs leading-5 text-[#6b6b74]">
               글 서식: <code>**굵게**</code> · <code>==빨간 강조==</code> · 주소(https://…)는 자동으로 링크가 돼요. 비어 있는
               블록은 저장할 때 빠져요.
             </p>
@@ -346,7 +346,7 @@ export function TeachingMethodPageDetail({
                 {saved.icon}
               </div>
               <h1 className="mt-3 break-words text-[1.9rem] font-bold leading-tight text-[#232327]">{saved.title}</h1>
-              <p className="mt-2 text-sm text-[#8a8a93]">{formatUpdatedAt(page.updatedAt)} 수정</p>
+              <p className="mt-2 text-sm text-[#6b6b74]">{formatUpdatedAt(page.updatedAt)} 수정</p>
               {headings.length >= 2 ? (
                 <nav aria-label="이 페이지 목차" className="mt-4 flex flex-wrap gap-1.5">
                   {headings.map((heading) => (
@@ -376,7 +376,7 @@ export function TeachingMethodPageDetail({
                 }}
               />
             ) : (
-              <div className="rounded-xl bg-[#f7f7f9] px-4 py-8 text-center text-sm text-[#8a8a93]">
+              <div className="rounded-xl bg-[#f7f7f9] px-4 py-8 text-center text-sm text-[#6b6b74]">
                 아직 내용이 없어요. [수정]을 눌러 블록을 추가해 보세요.
               </div>
             )}

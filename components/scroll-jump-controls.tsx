@@ -154,7 +154,7 @@ export function ScrollJumpControls() {
   };
 
   const buttonClass =
-    "fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-[#eadfe6] bg-white/90 text-[#8a7ba8] shadow-[0_2px_8px_rgba(120,109,164,0.14)] transition hover:bg-[#f5f1fb] hover:text-[#6d5aa8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8] md:h-10 md:w-10";
+    "fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-[#eadfe6] bg-white/90 text-[#756792] shadow-[0_2px_8px_rgba(120,109,164,0.14)] transition hover:bg-[#f5f1fb] hover:text-[#6d5aa8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9c1e8] md:h-10 md:w-10";
 
   return (
     <>

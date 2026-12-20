@@ -20,7 +20,7 @@ export function PhilosophySectionTitle({ children, sub }: { children: React.Reac
   return (
     <div className="mb-3">
       <h2 className="card-title text-[#3a2f2c]">{children}</h2>
-      {sub ? <p className="mt-0.5 text-sm text-[#9a8b86]">{sub}</p> : null}
+      {sub ? <p className="mt-0.5 text-sm text-[#746d68]">{sub}</p> : null}
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function PhilosophyLegacy() {
           <a
             key={href}
             href={href}
-            className="rounded-full border border-[#ece0db] bg-white px-3 py-1.5 text-xs font-medium text-[#7c6d69] transition hover:bg-[#faf6f3]"
+            className="rounded-full border border-[#ece0db] bg-white px-3 py-1.5 text-xs font-medium text-[#746d68] transition hover:bg-[#faf6f3]"
           >
             {label}
           </a>
@@ -56,7 +56,7 @@ export function PhilosophyLegacy() {
           <p className="mx-auto max-w-2xl text-center text-lg leading-relaxed text-[#4a3c47]">
             {philosophyAnchor.headline}
           </p>
-          <p className="mt-3 text-center text-sm text-[#a08a94]">{philosophyAnchor.sub}</p>
+          <p className="mt-3 text-center text-sm text-[#746d68]">{philosophyAnchor.sub}</p>
         </CardContent>
       </Card>
 
@@ -121,7 +121,7 @@ export function PhilosophyLegacy() {
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm leading-5 text-[#4a4140]">{guide.core}</p>
-                  <p className="secondary-text text-[#a26660]">
+                  <p className="secondary-text text-[#985d58]">
                     <span className="font-medium">주의</span> · {guide.caution}
                   </p>
                 </div>
@@ -142,10 +142,10 @@ export function PhilosophyLegacy() {
           <details className="group rounded-3xl border border-[#efe4dc] bg-[#fffdfb] open:shadow-sm">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold text-[#2d2928] [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2">
-                <BookOpenText className="h-4 w-4 text-[#3e7d6b]" aria-hidden />
+                <BookOpenText className="h-4 w-4 text-[#397967]" aria-hidden />
                 {speakingMethod.title}
               </span>
-              <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
+              <ChevronDown className="h-4 w-4 text-[#746d68] transition group-open:rotate-180" aria-hidden />
             </summary>
             <div className="space-y-3 px-5 pb-5 text-sm leading-7 text-[#4a4140]">
               <p>{speakingMethod.intro}</p>
@@ -158,7 +158,7 @@ export function PhilosophyLegacy() {
                   <li key={step} className="flex items-start gap-2">
                     <span
                       aria-hidden
-                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e4f4ec] text-xs font-bold tabular-nums text-[#3d7f64]"
+                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e4f4ec] text-xs font-bold tabular-nums text-[#37795e]"
                     >
                       {index + 1}
                     </span>
@@ -176,13 +176,13 @@ export function PhilosophyLegacy() {
                 <BookOpenText className="h-4 w-4 text-[#6852b8]" aria-hidden />
                 내신 · 수능 독해 15가지 문제 유형
               </span>
-              <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
+              <ChevronDown className="h-4 w-4 text-[#746d68] transition group-open:rotate-180" aria-hidden />
             </summary>
             <div className="px-5 pb-5">
               <ol className="grid gap-x-6 gap-y-1.5 text-sm leading-5 text-[#4a4140] sm:grid-cols-2 lg:grid-cols-3">
                 {readingQuestionTypes.map((type, index) => (
                   <li key={type} className="flex items-center gap-2">
-                    <span className="w-5 shrink-0 text-right text-sm tabular-nums text-[#a79996]">
+                    <span className="w-5 shrink-0 text-right text-sm tabular-nums text-[#746d68]">
                       {index + 1}
                     </span>
                     {type}
@@ -195,10 +195,10 @@ export function PhilosophyLegacy() {
           <details className="group rounded-3xl border border-[#efe4dc] bg-[#fffdfb] open:shadow-sm">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold text-[#2d2928] [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2">
-                <BookOpenText className="h-4 w-4 text-[#a26660]" aria-hidden />
+                <BookOpenText className="h-4 w-4 text-[#985d58]" aria-hidden />
                 시험 대비 운영 원칙
               </span>
-              <ChevronDown className="h-4 w-4 text-[#9a8b86] transition group-open:rotate-180" aria-hidden />
+              <ChevronDown className="h-4 w-4 text-[#746d68] transition group-open:rotate-180" aria-hidden />
             </summary>
             <div className="px-5 pb-5">
               <ul className="space-y-1.5 text-sm leading-5 text-[#4a4140]">

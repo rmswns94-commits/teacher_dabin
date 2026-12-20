@@ -256,7 +256,7 @@ export function AcademicTransitionWizard({
               "rounded-full border px-3 py-1 font-medium",
               step === item.key
                 ? "border-[#d3c8ec] bg-[#f2edf9] text-[#5c4ca8]"
-                : "border-[#ece0db] bg-white text-[#a89a95]",
+                : "border-[#ece0db] bg-white text-[#746d68]",
             )}
           >
             {item.label}
@@ -267,7 +267,7 @@ export function AcademicTransitionWizard({
       {step === "select" ? (
         <Card>
           <CardContent className="p-4">
-            <p className="secondary-text text-[#8a7b77]">
+            <p className="secondary-text text-[#746d68]">
               전환할 학생을 선택해주세요. 재원 학생만 표시돼요 — 휴원·퇴원 학생은 자동으로
               승급되지 않아요.
             </p>
@@ -299,7 +299,7 @@ export function AcademicTransitionWizard({
 
             <div className="mt-3 space-y-1.5">
               {visibleStudents.length === 0 ? (
-                <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#8a7b77]">
+                <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#746d68]">
                   검색 결과가 없어요.
                 </p>
               ) : (
@@ -322,7 +322,7 @@ export function AcademicTransitionWizard({
                         <span className="block truncate text-base font-semibold text-[#2d2928]">
                           {student.name}
                         </span>
-                        <span className="secondary-text block truncate text-[#8a7b77]">
+                        <span className="secondary-text block truncate text-[#746d68]">
                           {[student.school, gradeDisplay[student.grade]].filter(Boolean).join(" · ")}
                           {student.groupIds.length > 0
                             ? ` · ${student.groupIds.map((id) => groupName(id)).join(", ")}`
@@ -347,7 +347,7 @@ export function AcademicTransitionWizard({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="secondary-text text-[#8a7b77]">
+              <span className="secondary-text text-[#746d68]">
                 {selectedIds.length}명 선택
               </span>
               <Button
@@ -366,7 +366,7 @@ export function AcademicTransitionWizard({
       {step === "edit" ? (
         <Card>
           <CardContent className="p-4">
-            <p className="secondary-text text-[#8a7b77]">
+            <p className="secondary-text text-[#746d68]">
               학년과 수업 그룹을 확인해주세요. 지금 화면에서는 아무것도 저장되지 않아요.
             </p>
 
@@ -375,7 +375,7 @@ export function AcademicTransitionWizard({
               <Button type="button" variant="secondary" size="sm" onClick={suggestNextGrades}>
                 선택 학생 다음 학년으로
               </Button>
-              <p className="caption-text text-[#8a7b77]">
+              <p className="caption-text text-[#746d68]">
                 다음 학년이 분명한 학생만 바뀌어요. 고1처럼 다음 학년이 없는 경우는 직접
                 선택해주세요.
               </p>
@@ -438,14 +438,14 @@ export function AcademicTransitionWizard({
                   >
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-base font-semibold text-[#2d2928]">{student.name}</span>
-                      <span className="secondary-text text-[#8a7b77]">
+                      <span className="secondary-text text-[#746d68]">
                         {[student.school, gradeDisplay[student.grade]].filter(Boolean).join(" · ")}
                       </span>
                     </div>
 
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       <label className="block min-w-0">
-                        <span className="form-label mb-1 block font-semibold text-[#7c6d69]">
+                        <span className="form-label mb-1 block font-semibold text-[#746d68]">
                           학년
                         </span>
                         <select
@@ -467,7 +467,7 @@ export function AcademicTransitionWizard({
                       </label>
 
                       <label className="block min-w-0">
-                        <span className="form-label mb-1 block font-semibold text-[#7c6d69]">
+                        <span className="form-label mb-1 block font-semibold text-[#746d68]">
                           이동할 기존 반
                         </span>
                         <select
@@ -492,7 +492,7 @@ export function AcademicTransitionWizard({
                       </label>
 
                       <label className="block min-w-0 sm:col-span-2">
-                        <span className="form-label mb-1 block font-semibold text-[#7c6d69]">
+                        <span className="form-label mb-1 block font-semibold text-[#746d68]">
                           새 반
                         </span>
                         <select
@@ -515,7 +515,7 @@ export function AcademicTransitionWizard({
                     </div>
 
                     {student.groupIds.length > 1 ? (
-                      <p className="caption-text mt-1.5 text-[#8a7b77]">
+                      <p className="caption-text mt-1.5 text-[#746d68]">
                         다른 소속({student.groupIds
                           .filter((id) => id !== selection.fromGroupId)
                           .map((id) => groupName(id))
@@ -548,11 +548,11 @@ export function AcademicTransitionWizard({
         <Card>
           <CardContent className="p-4">
             <div className="card-title text-[#2a2323]">변경사항 미리보기</div>
-            <p className="secondary-text mt-1 text-[#8a7b77]">
+            <p className="secondary-text mt-1 text-[#746d68]">
               선택 {summary.selected}명 · 학년 변경 {summary.gradeChanged}명 · 반 이동{" "}
               {summary.groupChanged}명 · 변경 없음 {summary.unchanged}명
             </p>
-            <p className="secondary-text mt-1 text-[#8a7b77]">
+            <p className="secondary-text mt-1 text-[#746d68]">
               적용하면 지금부터 현재 학년과 수업 그룹 소속이 바뀌어요. 지난 수업일지와 출결,
               숙제, 보충, 성장 기록은 변경되지 않아요.
             </p>
@@ -568,7 +568,7 @@ export function AcademicTransitionWizard({
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-base font-semibold text-[#2d2928]">{student.name}</span>
                       {!change ? (
-                        <span className="rounded-full bg-[#f4f1ee] px-2 py-0.5 text-xs font-medium text-[#8a7b77]">
+                        <span className="rounded-full bg-[#f4f1ee] px-2 py-0.5 text-xs font-medium text-[#746d68]">
                           변경 없음
                         </span>
                       ) : null}
@@ -580,14 +580,14 @@ export function AcademicTransitionWizard({
                             학년: {gradeDisplay[student.grade]} → {gradeDisplay[change.grade]}
                           </div>
                         ) : (
-                          <div className="text-[#8a7b77]">학년 변경 없음</div>
+                          <div className="text-[#746d68]">학년 변경 없음</div>
                         )}
                         {change.fromGroupId || change.toGroupId ? (
                           <div>
                             반: {groupName(change.fromGroupId)} → {groupName(change.toGroupId)}
                           </div>
                         ) : (
-                          <div className="text-[#8a7b77]">반 변경 없음</div>
+                          <div className="text-[#746d68]">반 변경 없음</div>
                         )}
                       </div>
                     ) : null}

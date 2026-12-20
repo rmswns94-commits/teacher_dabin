@@ -39,7 +39,7 @@ export function TodoDeleteButton({
         type="button"
         onClick={() => setConfirmOpen(true)}
         aria-label={`${text} 삭제`}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#b5a29e] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
       >
         <Trash2 className="h-4 w-4" aria-hidden />
       </button>

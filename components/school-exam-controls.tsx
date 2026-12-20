@@ -120,7 +120,7 @@ export function SchoolExamDeleteButton({
         <Trash2 className="h-3.5 w-3.5" />
         {isPending ? "삭제 중..." : "시험 삭제"}
       </Button>
-      {error ? <p className="text-sm text-[#a2665f]">{error}</p> : null}
+      {error ? <p className="text-sm text-[#985d57]">{error}</p> : null}
     </div>
   );
 }

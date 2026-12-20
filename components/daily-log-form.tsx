@@ -609,7 +609,7 @@ function AssessmentScoreInput({
   const clean = meta.decimalResults ? decimalInputText : digitsOnly;
   return (
     <div role="group" aria-label={`${studentName} ${name}`} data-assessment-input={assessment.id} className="min-w-0">
-      {label ? <div className="mb-1 text-xs font-medium text-[#7b746f]">{label}</div> : null}
+      {label ? <div className="mb-1 text-xs font-medium text-[#746d68]">{label}</div> : null}
       <div className="flex flex-wrap items-center gap-2">
         {meta.scoringModes ? <span className="text-sm text-[#564d4d]">{scale.valueLabel}</span> : null}
         <input
@@ -631,7 +631,7 @@ function AssessmentScoreInput({
           aria-label={`${studentName} ${name} ${scale.valueLabel}`}
           aria-invalid={Boolean(issue) || undefined}
         />
-        <span className="text-sm tabular-nums text-[#7b746f]">
+        <span className="text-sm tabular-nums text-[#746d68]">
           / {total || "?"}
           {percent !== null ? ` · ${percent}%` : ""}
         </span>
@@ -645,7 +645,7 @@ function AssessmentScoreInput({
               "min-h-[38px] rounded-xl border px-2.5 py-1.5 text-sm font-medium transition",
               value.retest
                 ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
             )}
           >
             재시험 필요
@@ -653,7 +653,7 @@ function AssessmentScoreInput({
         ) : null}
       </div>
       {issue ? (
-        <p role="alert" className="mt-1 text-xs text-[#b4554b]">
+        <p role="alert" className="mt-1 text-xs text-[#af5147]">
           {issue}
         </p>
       ) : null}
@@ -681,7 +681,7 @@ function AssessmentScoreInput({
           </span>
         </div>
       ) : streak && streak.streak > 0 ? (
-        <p className="mt-1 text-xs text-[#7b746f]" data-vocab-streak-count={streak.streak}>
+        <p className="mt-1 text-xs text-[#746d68]" data-vocab-streak-count={streak.streak}>
           연속 만점 {streak.streak}회
         </p>
       ) : null}
@@ -769,7 +769,7 @@ function EvaluationTagPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <span className={cn("form-label font-semibold", praise ? "text-[#6d5aa8]" : "text-[#8a6828]")}>{title}</span>
-        <button type="button" onClick={onClose} className="text-sm font-medium text-[#7c6d69] hover:underline">
+        <button type="button" onClick={onClose} className="text-sm font-medium text-[#746d68] hover:underline">
           닫기
         </button>
       </div>
@@ -951,7 +951,7 @@ function VocabMistakeChips({
             type="button"
             aria-label={`${word} 오답에서 삭제`}
             onClick={() => onChange(words.filter((existing) => existing !== word))}
-            className="text-[#9a8db5] transition hover:text-[#54479c]"
+            className="text-[#75688e] transition hover:text-[#54479c]"
           >
             ✕
           </button>
@@ -2278,7 +2278,7 @@ export function DailyLogForm({
   // (key = 이름 스냅샷, 순서/구획 재배치에도 remount 없음 — IME 보호)
   const textbookPlanField = (name: string) => (
     <label key={`tb-${name}`} className="block min-w-0">
-      <span className="form-label mb-1 flex items-center gap-1.5 font-semibold text-[#3e7d6b]">
+      <span className="form-label mb-1 flex items-center gap-1.5 font-semibold text-[#397967]">
         <span aria-hidden>📘</span>
         <span className="min-w-0 truncate">{name}</span>
       </span>
@@ -2330,7 +2330,7 @@ export function DailyLogForm({
         value=""
         onChange={(event) => moveSchoolSection(setMap, token, event.target.value)}
         aria-label={`${scope.school} 학년 미지정 ${kindLabel}을 옮길 학년 선택`}
-        className="ml-auto min-h-[32px] shrink-0 rounded-lg border border-[#e8c9b0] bg-[#fdf1e6] px-2 text-sm font-medium text-[#a2643c] outline-none"
+        className="ml-auto min-h-[32px] shrink-0 rounded-lg border border-[#e8c9b0] bg-[#fdf1e6] px-2 text-sm font-medium text-[#9c5e36] outline-none"
       >
         <option value="">학년 지정</option>
         {options.map((option) => (
@@ -2357,7 +2357,7 @@ export function DailyLogForm({
     <>
       {scopeLabelParts(token)}
       {parseScopeToken(token).grade === null && memberScopeTokens.length > 0 ? (
-        <span className="caption-text shrink-0 font-normal text-[#7b746f]">· 학년 미지정</span>
+        <span className="caption-text shrink-0 font-normal text-[#746d68]">· 학년 미지정</span>
       ) : null}
     </>
   );
@@ -2368,11 +2368,11 @@ export function DailyLogForm({
     const preservedOnly = progressMode === "mixed" && !examInputTokens.includes(name);
     return (
       <div key={`sc-${name}`} className="block min-w-0">
-        <span className="form-label mb-1 flex flex-wrap items-center gap-1.5 font-semibold text-[#a2643c]">
+        <span className="form-label mb-1 flex flex-wrap items-center gap-1.5 font-semibold text-[#9c5e36]">
           <span aria-hidden>🏫</span>
           {scopeFieldLabel(name)}
           {preservedOnly ? (
-            <span className="caption-text shrink-0 font-normal text-[#7b746f]">
+            <span className="caption-text shrink-0 font-normal text-[#746d68]">
               · 기존 작성 계획 — 저장 시 그대로 보존돼요
             </span>
           ) : null}
@@ -2459,14 +2459,14 @@ export function DailyLogForm({
     const count = studentCountOfScope(name);
     return (
       <div key={`sc-${name}`} className="block min-w-0">
-        <span className="form-label mb-1 flex flex-wrap items-center gap-1.5 font-semibold text-[#a2643c]">
+        <span className="form-label mb-1 flex flex-wrap items-center gap-1.5 font-semibold text-[#9c5e36]">
           <span aria-hidden>🏫</span>
           {scopeFieldLabel(name)}
           {isActiveTarget && count > 0 ? (
-            <span className="caption-text shrink-0 font-normal text-[#7b746f]">· {count}명</span>
+            <span className="caption-text shrink-0 font-normal text-[#746d68]">· {count}명</span>
           ) : null}
           {preservedOnly ? (
-            <span className="caption-text shrink-0 font-normal text-[#7b746f]">
+            <span className="caption-text shrink-0 font-normal text-[#746d68]">
               · 기존 작성 진도 — 저장 시 그대로 보존돼요
             </span>
           ) : null}
@@ -2502,13 +2502,13 @@ export function DailyLogForm({
       const options =
         value && !scopeOptions.includes(value) ? [value, ...scopeOptions] : scopeOptions;
       return (
-        <label className="form-label flex items-center gap-2 text-[#7c6d69]">
+        <label className="form-label flex items-center gap-2 text-[#746d68]">
           <span className="shrink-0">대상</span>
           <select
             value={value}
             onChange={(event) => onChange(event.target.value)}
             aria-label={ariaLabel}
-            className="min-h-[36px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 py-1.5 text-base font-medium text-[#a2643c] outline-none"
+            className="min-h-[36px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 py-1.5 text-base font-medium text-[#9c5e36] outline-none"
           >
             <option value="">학교 · 학년 선택</option>
             {options.map((token) => (
@@ -2525,9 +2525,9 @@ export function DailyLogForm({
     }
     const label = value || scopeOptions[0] || "";
     return (
-      <div className="form-label flex items-center gap-2 text-[#7c6d69]">
+      <div className="form-label flex items-center gap-2 text-[#746d68]">
         <span className="shrink-0">대상</span>
-        <span className="flex min-h-[36px] w-full min-w-0 items-center gap-1 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 text-sm font-medium text-[#a2643c]">
+        <span className="flex min-h-[36px] w-full min-w-0 items-center gap-1 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 text-sm font-medium text-[#9c5e36]">
           {label ? (
             scopeLabelParts(label)
           ) : (
@@ -2594,7 +2594,7 @@ export function DailyLogForm({
           }
         : null;
     return (
-      <label className="form-label flex items-center gap-2 text-[#7c6d69]">
+      <label className="form-label flex items-center gap-2 text-[#746d68]">
         <span className="shrink-0">학생</span>
         <select
           value={value}
@@ -2675,7 +2675,7 @@ export function DailyLogForm({
             )
           ) : textbooks.length > 0 || item.textbook ? (
             // 숙제별 교재 연결(선택) — 같은 교재로 여러 숙제 가능, 자동 생성 없음
-            <label className="form-label flex items-center gap-2 text-[#7c6d69]">
+            <label className="form-label flex items-center gap-2 text-[#746d68]">
               <span className="shrink-0">교재</span>
               <select
                 value={item.textbook}
@@ -2744,7 +2744,7 @@ export function DailyLogForm({
               type="button"
               onClick={() => setAssignments((prev) => prev.filter((it) => it.key !== item.key))}
               aria-label={`숙제 ${index + 1} 삭제`}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
@@ -2874,7 +2874,7 @@ export function DailyLogForm({
               section === "exam" ? examInputTokens : memberScopeTokens,
             )
           ) : textbooks.length > 0 || task.textbook ? (
-            <label className="form-label flex items-center gap-2 text-[#7c6d69]">
+            <label className="form-label flex items-center gap-2 text-[#746d68]">
               <span className="shrink-0">교재</span>
               <select
                 value={task.textbook}
@@ -2931,7 +2931,7 @@ export function DailyLogForm({
               type="button"
               onClick={() => setTasks((prev) => prev.filter((it) => it.key !== task.key))}
               aria-label={`할 일 ${index + 1} 삭제`}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#fdf4f1] hover:text-[#8f625f]"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
@@ -3560,7 +3560,7 @@ export function DailyLogForm({
               )}
             </div>
             {assessments.length === 0 && !assessmentAdder ? (
-              <p className="mt-1.5 text-sm text-[#7b746f]">시험이 없는 날은 비워두면 돼요.</p>
+              <p className="mt-1.5 text-sm text-[#746d68]">시험이 없는 날은 비워두면 돼요.</p>
             ) : null}
             {assessments.length > 0 ? (
               <ol className="mt-2 space-y-2">
@@ -3608,7 +3608,7 @@ export function DailyLogForm({
                                   "min-h-[36px] rounded-lg border px-2.5 py-1 text-sm transition",
                                   assessment.scoring === mode.key
                                     ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                                    : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                                    : "border-[#ece0db] bg-white font-medium text-[#746d68] hover:bg-[#faf6f3]",
                                 )}
                               >
                                 {mode.short}
@@ -3638,7 +3638,7 @@ export function DailyLogForm({
                           />
                           {assessment.scoring === "score" ? "점 만점" : "문제"}
                         </label>
-                        <span className="text-xs text-[#7b746f]">입력 {scored}/{students.length}명</span>
+                        <span className="text-xs text-[#746d68]">입력 {scored}/{students.length}명</span>
                         <div className="ml-auto flex gap-1.5">
                           <Button
                             type="button"
@@ -3663,11 +3663,11 @@ export function DailyLogForm({
                         </div>
                       </div>
                       {totalMissing ? (
-                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
+                        <p role="alert" className="mt-1.5 text-xs text-[#af5147]">
                           {assessment.scoring === "score" ? "총점을 1 이상으로 입력해주세요." : "총 문항 수를 1 이상으로 입력해주세요."}
                         </p>
                       ) : overCount > 0 ? (
-                        <p role="alert" className="mt-1.5 text-xs text-[#b4554b]">
+                        <p role="alert" className="mt-1.5 text-xs text-[#af5147]">
                           {meta.decimalResults
                             ? `${scale.valueLabel}를 확인해야 하는 학생이 ${overCount}명 있어요. (${scale.totalLabel} 초과 또는 소수점 둘째 자리)`
                             : `맞은 개수가 총 문항 수보다 큰 학생이 ${overCount}명 있어요. 점수나 총 문항 수를 확인해주세요.`}
@@ -3717,7 +3717,7 @@ export function DailyLogForm({
                           {students.map((student) => {
                             const entry = entries[student.studentId];
                             return entry.attendance === "absent" ? (
-                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#7b746f]">
+                              <div key={student.studentId} className="flex items-center gap-2 text-sm text-[#746d68]">
                                 <span className="font-medium">{student.name}</span> 결석
                               </div>
                             ) : (
@@ -3765,7 +3765,7 @@ export function DailyLogForm({
                         "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
                         assessmentAdder.category === meta.key
                           ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                          : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                          : "border-[#ece0db] bg-white font-medium text-[#746d68] hover:bg-[#faf6f3]",
                       )}
                     >
                       {meta.label}
@@ -3793,7 +3793,7 @@ export function DailyLogForm({
                           "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm transition",
                           assessmentAdder.scoring === mode.key
                             ? "border-[#c9b9e8] bg-[#f3eefc] font-semibold text-[#5d4ba5]"
-                            : "border-[#ece0db] bg-white font-medium text-[#7c6d69] hover:bg-[#faf6f3]",
+                            : "border-[#ece0db] bg-white font-medium text-[#746d68] hover:bg-[#faf6f3]",
                         )}
                       >
                         {mode.label}
@@ -3877,7 +3877,7 @@ export function DailyLogForm({
                 ) : null}
                 {progressMode === "legacy_exam" ? (
                   // legacy: 시험 대비 ON + 대상 학교 미설정 — 자동 mixed 전환 없이 안내만
-                  <div className="secondary-text mb-2 rounded-xl bg-[#fdf1e6] px-3 py-2 text-[#a2643c]">
+                  <div className="secondary-text mb-2 rounded-xl bg-[#fdf1e6] px-3 py-2 text-[#9c5e36]">
                     시험 대상 학교가 아직 설정되지 않았어요. 현재는 기존 방식으로 학교별 진도를
                     표시하고 있어요.{" "}
                     <Link
@@ -3892,7 +3892,7 @@ export function DailyLogForm({
                   <div className="space-y-3">
                     {progressSchoolNames.length > 0 ? (
                       <div>
-                        <div className="form-label mb-1.5 font-semibold text-[#a2643c]">
+                        <div className="form-label mb-1.5 font-semibold text-[#9c5e36]">
                           시험 대비 진도
                         </div>
                         <div className="space-y-2.5">
@@ -3914,7 +3914,7 @@ export function DailyLogForm({
                   </div>
                 )}
                 <label className="mt-3 block">
-                  <span className="form-label mb-1 block text-[#7c6d69]">
+                  <span className="form-label mb-1 block text-[#746d68]">
                     기타 진도 메모 (선택 —{" "}
                     {progressMode === "mixed" ? "학교·교재" : examPeriod ? "학교" : "교재"} 외 내용)
                   </span>
@@ -3929,12 +3929,12 @@ export function DailyLogForm({
                 </label>
                 <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                   {progressMode === "mixed" && progressSchoolNames.length > 0 ? (
-                    <span className="secondary-text text-[#a2643c]">
+                    <span className="secondary-text text-[#9c5e36]">
                       시험 대상 학교 학생에게는 학교 진도, 나머지 학생에게는 일반 교재 진도가
                       적용돼요.
                     </span>
                   ) : progressMode === "legacy_exam" && progressSchoolNames.length > 0 ? (
-                    <span className="secondary-text text-[#a2643c]">
+                    <span className="secondary-text text-[#9c5e36]">
                       시험 기간에는 학생의 학교에 맞는 진도가 적용돼요.
                     </span>
                   ) : null}
@@ -3963,7 +3963,7 @@ export function DailyLogForm({
                 {examPeriod && schools.length === 0 ? (
                   // 시험 기간 ON인데 그룹 학생 전원이 학교 미등록 — 학교 편집기 없이도
                   // 작성/저장은 그대로 가능 (임의 학교를 만들지 않는다)
-                  <span className="secondary-text mb-2 block rounded-xl bg-[#fdf1e6] px-3 py-2 text-[#a2643c]">
+                  <span className="secondary-text mb-2 block rounded-xl bg-[#fdf1e6] px-3 py-2 text-[#9c5e36]">
                     학생 정보에 등록된 학교가 없어요 — 학교를 등록하면 학교별 진도를 쓸 수 있어요.
                   </span>
                 ) : null}
@@ -3989,7 +3989,7 @@ export function DailyLogForm({
             <div id="homework" className={cn(DAILY_LOG_ANCHOR_CLASS, "block min-w-0 lg:pr-4")}>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="section-title flex items-center gap-1.5 text-[#2b2323]">
-                  <NotebookTabs className="h-4 w-4 text-[#a2643c]" aria-hidden /> 오늘 숙제
+                  <NotebookTabs className="h-4 w-4 text-[#9c5e36]" aria-hidden /> 오늘 숙제
                 </span>
                 {/* 현재 작성 중인 숙제를 저장 전에도 공유 — OS share sheet(카카오톡 선택 가능),
                     미지원 환경은 클립보드 복사. 공유할 숙제가 없으면 비활성. */}
@@ -4030,7 +4030,7 @@ export function DailyLogForm({
                   <>
                     {examAssignmentRows.length > 0 || examInputTokens.length > 0 ? (
                       <div>
-                        <div className="form-label mb-1.5 font-semibold text-[#a2643c]">
+                        <div className="form-label mb-1.5 font-semibold text-[#9c5e36]">
                           시험 대비 숙제
                         </div>
                         <div className="space-y-2">
@@ -4043,7 +4043,7 @@ export function DailyLogForm({
                                 type="button"
                                 onClick={() => addAssignment("exam")}
                                 aria-label="시험 대비 숙제 추가"
-                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#a2643c] transition hover:bg-[#fdf7f1]"
+                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#9c5e36] transition hover:bg-[#fdf7f1]"
                               >
                                 <Plus className="h-4 w-4" aria-hidden /> 숙제 추가
                               </button>
@@ -4051,7 +4051,7 @@ export function DailyLogForm({
                                 type="button"
                                 onClick={() => openMultiAssign("exam")}
                                 aria-label="시험 대비 여러 학생에게 배정"
-                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#a2643c] transition hover:bg-[#fdf7f1]"
+                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#9c5e36] transition hover:bg-[#fdf7f1]"
                               >
                                 <Plus className="h-4 w-4" aria-hidden /> 여러 학생에게 배정
                               </button>
@@ -4113,7 +4113,7 @@ export function DailyLogForm({
                     </button>
                   </>
                 )}
-                <p className="secondary-text text-[#7b746f]">
+                <p className="secondary-text text-[#746d68]">
                   숙제마다 완료일을 다르게 정할 수 있어요. 기본값은 다음 수업일이에요.
                 </p>
               </div>
@@ -4121,7 +4121,7 @@ export function DailyLogForm({
               {/* legacy free-text 숙제 (이전 방식으로 저장된 일지만) — 데이터/Todo 연동 그대로 편집 */}
               {showLegacyHomework ? (
                 <div className="mt-3">
-                  <span className="form-label mb-1.5 block text-[#7b746f]">
+                  <span className="form-label mb-1.5 block text-[#746d68]">
                     기존 숙제 메모 (이전 방식)
                   </span>
                   <textarea
@@ -4147,7 +4147,7 @@ export function DailyLogForm({
                         type="button"
                         onClick={() => setHomeworkDueDate("")}
                         aria-label="숙제 날짜 지우기"
-                        className="shrink-0 rounded-lg px-1 text-[#9b8bc9] transition hover:text-[#6652b9]"
+                        className="shrink-0 rounded-lg px-1 text-[#74649f] transition hover:text-[#6652b9]"
                       >
                         ×
                       </button>
@@ -4165,7 +4165,7 @@ export function DailyLogForm({
               )}
             >
               <span className="section-title mb-2 flex items-center gap-1.5 text-[#2b2323]">
-                <CircleArrowRight className="h-4 w-4 text-[#3e7d6b]" aria-hidden /> 다음 수업 계획
+                <CircleArrowRight className="h-4 w-4 text-[#397967]" aria-hidden /> 다음 수업 계획
               </span>
               {showStructuredPlans ? (
                 // 교재/학교별 다음 수업 계획 — name 키 구조 (계획은 Todo가 아니다).
@@ -4176,7 +4176,7 @@ export function DailyLogForm({
                     <div className="space-y-3">
                       {planSchoolNames.length > 0 ? (
                         <div>
-                          <div className="form-label mb-1.5 font-semibold text-[#a2643c]">
+                          <div className="form-label mb-1.5 font-semibold text-[#9c5e36]">
                             시험 대비 계획
                           </div>
                           <div className="space-y-2.5">
@@ -4199,7 +4199,7 @@ export function DailyLogForm({
                     </>
                   )}
                   <label className="block">
-                    <span className="form-label mb-1 block text-[#7c6d69]">
+                    <span className="form-label mb-1 block text-[#746d68]">
                       기타 계획 메모 (선택)
                     </span>
                     <textarea
@@ -4223,7 +4223,7 @@ export function DailyLogForm({
               )}
               {/* 계획 날짜 — header에 두면 iPad 가로(열폭 ~312px)에서 줄바꿈이 생겨
                   textarea 아래 전용 줄로 분리. 기본은 수업일 이후 실제 다음 수업일 */}
-              <span className="mt-2 flex min-h-[38px] w-fit max-w-full items-center gap-1.5 rounded-xl border border-[#d8ebe0] bg-[#f4faf7] px-2.5 text-sm font-medium text-[#3e7d6b]">
+              <span className="mt-2 flex min-h-[38px] w-fit max-w-full items-center gap-1.5 rounded-xl border border-[#d8ebe0] bg-[#f4faf7] px-2.5 text-sm font-medium text-[#397967]">
                 <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="shrink-0">계획 날짜</span>
                 <input
@@ -4235,7 +4235,7 @@ export function DailyLogForm({
                     setNextPlanDate(event.target.value);
                     setPlanDateTouched(true);
                   }}
-                  className="min-w-0 max-w-[140px] bg-transparent text-base font-medium text-[#3e7d6b] outline-none"
+                  className="min-w-0 max-w-[140px] bg-transparent text-base font-medium text-[#397967] outline-none"
                 />
               </span>
 
@@ -4253,7 +4253,7 @@ export function DailyLogForm({
                     <>
                       {examTaskRows.length > 0 || examInputTokens.length > 0 ? (
                         <div>
-                          <div className="form-label mb-1.5 font-semibold text-[#a2643c]">
+                          <div className="form-label mb-1.5 font-semibold text-[#9c5e36]">
                             시험 대비 할 일
                           </div>
                           <div className="space-y-2">
@@ -4263,7 +4263,7 @@ export function DailyLogForm({
                                 type="button"
                                 onClick={() => addTask("exam")}
                                 aria-label="시험 대비 할 일 추가"
-                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#a2643c] transition hover:bg-[#fdf7f1]"
+                                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#e8c9b0] bg-white text-sm font-medium text-[#9c5e36] transition hover:bg-[#fdf7f1]"
                               >
                                 <Plus className="h-4 w-4" aria-hidden /> 할 일 추가
                               </button>
@@ -4305,7 +4305,7 @@ export function DailyLogForm({
                     </>
                   )}
                 </div>
-                <p className="secondary-text mt-1 text-[#7b746f]">
+                <p className="secondary-text mt-1 text-[#746d68]">
                   수업 기록을 완료하면 내용이 있는 항목마다 오늘 할 일에 하나씩 등록돼요. 날짜를
                   선택하지 않으면 수업 다음날 할 일로 등록돼요.
                 </p>
@@ -4329,7 +4329,7 @@ export function DailyLogForm({
 
           <label className="block">
             <span className="section-title mb-2 block text-[#2b2323]">
-              수업 메모 <span className="text-sm font-normal text-[#7b746f]">(선택)</span>
+              수업 메모 <span className="text-sm font-normal text-[#746d68]">(선택)</span>
             </span>
             <textarea
               value={memo}
@@ -4351,7 +4351,7 @@ export function DailyLogForm({
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
             <h3 className="card-title flex items-center gap-2 text-[#2b2b31]">
               <Users className="h-4 w-4 text-[#6652b9]" aria-hidden />
-              학생 평가 <span className="text-sm font-normal text-[#7b746f]">{students.length}명</span>
+              학생 평가 <span className="text-sm font-normal text-[#746d68]">{students.length}명</span>
             </h3>
             <span className="flex flex-wrap gap-1.5">
               <Button
@@ -4400,7 +4400,7 @@ export function DailyLogForm({
             className="space-y-2.5 rounded-2xl border border-[#e6e0f2] bg-[#f8f6fc] p-3"
           >
             <div className="text-sm font-semibold text-[#4d3a3a]">학생 평가 일괄 입력</div>
-            <p className="text-sm text-[#7b746f]">
+            <p className="text-sm text-[#746d68]">
               미평가 항목에만 적용돼요 — 이미 입력한 값과 결석 학생은 바뀌지 않아요. 출결은
               기본이 출석이라 예외 학생만 바꾸면 돼요.
             </p>
@@ -4556,7 +4556,7 @@ export function DailyLogForm({
                   aria-controls={cardBodyId}
                   aria-label={`${student.name} 평가 카드 ${isCollapsed ? "펴기" : "접기"}`}
                   onClick={() => toggleStudentCollapsed(student.studentId)}
-                  className="gap-1 text-[#7c6d69]"
+                  className="gap-1 text-[#746d68]"
                 >
                   {isCollapsed ? (
                     <ChevronDown className="h-4 w-4" aria-hidden />
@@ -4577,13 +4577,13 @@ export function DailyLogForm({
                   onChange에서 값 재작성 없음 — 한글 조합이 그대로 보존된다. */}
               {entry.attendance !== "present" ? (
                 <label className="mt-3 block">
-                  <span className="form-label mb-1 block text-[#7b746f]">
+                  <span className="form-label mb-1 block text-[#746d68]">
                     {entry.attendance === "late"
                       ? "지각 사유"
                       : entry.attendance === "early_leave"
                         ? "조퇴 사유"
                         : "결석 사유"}{" "}
-                    <span className="font-normal text-[#7b746f]">(선택)</span>
+                    <span className="font-normal text-[#746d68]">(선택)</span>
                   </span>
                   <textarea
                     value={entry.attendanceReason}
@@ -4625,7 +4625,7 @@ export function DailyLogForm({
                           </div>
                         ) : null}
                         {prevMemo ? (
-                          <div className="secondary-text mt-0.5 whitespace-pre-wrap break-words text-[#7c6d69]">
+                          <div className="secondary-text mt-0.5 whitespace-pre-wrap break-words text-[#746d68]">
                             메모: {prevMemo}
                           </div>
                         ) : null}
@@ -4636,7 +4636,7 @@ export function DailyLogForm({
 
               {isAbsent ? (
                 <div className="mt-3 space-y-3 rounded-2xl bg-[#fff7f5] p-3">
-                  <div className="secondary-text text-[#96837e]">
+                  <div className="secondary-text text-[#746d68]">
                     놓친 수업 · {formatKoreanDate(classDate)} · {group.name}
                   </div>
                   <label className="block">
@@ -4655,7 +4655,7 @@ export function DailyLogForm({
                           : "관계대명사 주격 개념\nGrammar Inside p.42~45\n5과 단어시험"
                       }
                     />
-                    <span className="secondary-text mt-1 block text-[#a68e88]">
+                    <span className="secondary-text mt-1 block text-[#806964]">
                       {entry.missedProgress && entry.missedProgress === missedCandidate
                         ? "수업일지의 진도를 자동으로 가져왔어요. 필요하면 수정할 수 있어요."
                         : !entry.missedProgress
@@ -4690,7 +4690,7 @@ export function DailyLogForm({
                               "flex items-center gap-1 rounded-xl border px-2.5 py-1 text-sm font-medium transition",
                               entry.needsMakeup
                                 ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                                : "border-[#ece0db] bg-white text-[#7c6d69]",
+                                : "border-[#ece0db] bg-white text-[#746d68]",
                             )}
                           >
                             <CalendarCheck className="h-3 w-3" /> 보충 필요
@@ -4702,7 +4702,7 @@ export function DailyLogForm({
                               "rounded-xl border px-2.5 py-1 text-sm font-medium transition",
                               !entry.needsMakeup
                                 ? "border-[#d9cec9] bg-[#f6f1ee] text-[#655a56]"
-                                : "border-[#ece0db] bg-white text-[#7c6d69]",
+                                : "border-[#ece0db] bg-white text-[#746d68]",
                             )}
                           >
                             보충 불필요
@@ -4729,7 +4729,7 @@ export function DailyLogForm({
                   )}
 
                   <label className="block">
-                    <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">추가 메모</span>
+                    <span className="form-label mb-1.5 block font-semibold text-[#746d68]">추가 메모</span>
                     {/* 여러 줄 입력: Enter/Shift+Enter = 줄바꿈 (저장은 하단 버튼) */}
                     <textarea
                       value={entry.memo}
@@ -4785,7 +4785,7 @@ export function DailyLogForm({
                           className="flex flex-wrap items-baseline gap-x-2"
                         >
                           <span className="form-label font-semibold text-[#4d3a3a]">시험 결과</span>
-                          <span className="text-sm text-[#7b746f]">오늘 시험 없음</span>
+                          <span className="text-sm text-[#746d68]">오늘 시험 없음</span>
                         </div>
                       ) : (
                       <div role="group" aria-label={`${student.name} 시험 결과`} data-student-assessments>
@@ -4801,7 +4801,7 @@ export function DailyLogForm({
                               >
                                 <div className="mb-1.5 text-sm font-semibold text-[#4d3a3a]">{meta.label}</div>
                                 {items.length === 0 ? (
-                                  <p className="text-sm text-[#7b746f]">오늘 시험 없음</p>
+                                  <p className="text-sm text-[#746d68]">오늘 시험 없음</p>
                                 ) : (
                                   <div className="space-y-2.5">
                                     {items.map((item, index) => (
@@ -4987,7 +4987,7 @@ export function DailyLogForm({
                                 📌 약점 기록 +
                               </button>
                               {weaknessSavedFor === student.studentId ? (
-                                <span className="text-sm text-[#3d7f64]">복습 노트를 등록했어요 ✓</span>
+                                <span className="text-sm text-[#37795e]">복습 노트를 등록했어요 ✓</span>
                               ) : null}
 
                               <button
@@ -5000,7 +5000,7 @@ export function DailyLogForm({
                                   "ml-auto min-h-[38px] rounded-xl border px-3 py-1.5 text-sm font-medium transition",
                                   entry.parentNoteNeeded
                                     ? "border-[#f0ccc7] bg-[#fff0ef] text-[#96534c]"
-                                    : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                                    : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                                 )}
                               >
                                 학부모 전달 필요
@@ -5077,7 +5077,7 @@ export function DailyLogForm({
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                     <label className="flex flex-1 items-start gap-2 rounded-xl border border-[#efe4dd] bg-[#fdfaf8] px-3 py-2">
-                      <BookOpen className="mt-1 h-3.5 w-3.5 shrink-0 text-[#7c6d69]" />
+                      <BookOpen className="mt-1 h-3.5 w-3.5 shrink-0 text-[#746d68]" />
                       {/* 학생별 진도 — 여러 줄 입력 (Enter=줄바꿈, IME-safe: onChange raw 저장).
                           student_id 기준 updateEntry라 정렬 변경과 무관하게 정확히 연결된다. */}
                       <textarea
@@ -5105,7 +5105,7 @@ export function DailyLogForm({
                     <div className="grid gap-3 md:grid-cols-2">
                       {/* 잘한 부분/보완할 부분 입력칸은 위 [칭찬 한 표 +] / [약점 기록 +]로 합쳐졌다 */}
                       <label className="block md:col-span-2">
-                        <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">추가 메모</span>
+                        <span className="form-label mb-1.5 block font-semibold text-[#746d68]">추가 메모</span>
                         {/* 여러 줄 입력: Enter/Shift+Enter = 줄바꿈 (저장은 하단 버튼) */}
                         <textarea
                           value={entry.memo}
@@ -5153,16 +5153,16 @@ export function DailyLogForm({
           className="flex w-full items-center justify-between gap-2 text-left"
         >
           <span className="card-title flex flex-wrap items-center gap-x-2 text-[#2b2b31]">
-            <Sparkles className="h-4 w-4 text-[#8a6fc9]" aria-hidden />
+            <Sparkles className="h-4 w-4 text-[#785db5]" aria-hidden />
             오늘 수업 회고 (선택)
-            <span className="text-sm font-normal text-[#7b746f]">
+            <span className="text-sm font-normal text-[#746d68]">
               30초 돌아보기 — 쓰는 만큼 다음 수업이 좋아져요
             </span>
           </span>
           {reflectionOpen ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#7b746f]" aria-hidden />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#746d68]" aria-hidden />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#7b746f]" aria-hidden />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#746d68]" aria-hidden />
           )}
         </button>
 
@@ -5179,7 +5179,7 @@ export function DailyLogForm({
         {reflectionOpen ? (
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
             <label className="block">
-              <span className="form-label mb-1.5 block text-[#3e7d6b]">잘된 점</span>
+              <span className="form-label mb-1.5 block text-[#397967]">잘된 점</span>
               <textarea
                 value={reflectionGood}
                 onChange={(event) => setReflectionGood(event.target.value)}
@@ -5224,7 +5224,7 @@ export function DailyLogForm({
         </div>
       ) : null}
 
-      <p className="secondary-text pb-1 text-[#7b746f]">
+      <p className="secondary-text pb-1 text-[#746d68]">
         임시 저장한 일지는 목록에서 &quot;작성 중&quot;으로 표시돼요.
       </p>
 
@@ -5242,22 +5242,22 @@ export function DailyLogForm({
           {/* 저장 상태 — 실제 저장 mutation 성공/실패/진행이 단일 소스 (색+텍스트, aria-live) */}
           <div aria-live="polite" data-save-status={autosave.status} className="min-w-0 text-xs sm:text-sm">
             {autosave.status === "saving" ? (
-              <span className="flex items-center gap-1.5 text-[#7b746f]">
+              <span className="flex items-center gap-1.5 text-[#746d68]">
                 <Cloud className="h-3.5 w-3.5" aria-hidden /> 저장 중...
               </span>
             ) : autosave.status === "saved" ? (
               <span className="flex items-center gap-1.5 text-[#2f6d54]">
                 <CircleCheck className="h-3.5 w-3.5" aria-hidden /> 임시 저장됨
                 {autosave.savedAtLabel ? (
-                  <span className="text-[#3d7f64]">· 마지막 저장 {autosave.savedAtLabel}</span>
+                  <span className="text-[#37795e]">· 마지막 저장 {autosave.savedAtLabel}</span>
                 ) : null}
               </span>
             ) : autosave.status === "dirty" ? (
-              <span className="text-[#a2643c]">저장되지 않은 변경사항</span>
+              <span className="text-[#9c5e36]">저장되지 않은 변경사항</span>
             ) : autosave.status === "error" ? (
               <span className="text-[#a1574f]">⚠ 저장하지 못했어요 · 입력 내용은 그대로 유지됩니다</span>
             ) : (
-              <span className="text-[#7b746f]">{dailyLogId ? "저장된 기록" : "작성 전"}</span>
+              <span className="text-[#746d68]">{dailyLogId ? "저장된 기록" : "작성 전"}</span>
             )}
           </div>
           <div className="flex items-center gap-2 sm:ml-auto">
@@ -5321,13 +5321,13 @@ export function DailyLogForm({
               >
                 <div ref={attachMultiAssignPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.3)]">
                   <div {...multiAssignHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />여러 학생에게 숙제 배정</div>
-                  <p className="mt-1 text-sm leading-5 text-[#7b746f]">
+                  <p className="mt-1 text-sm leading-5 text-[#746d68]">
                     선택한 학생마다 각각의 숙제로 추가돼요 — 나중에 내용·완료를 학생별로 따로
                     관리할 수 있어요.
                   </p>
 
                   {useSchoolControl ? (
-                    <label className="form-label mt-3 flex items-center gap-2 text-[#7c6d69]">
+                    <label className="form-label mt-3 flex items-center gap-2 text-[#746d68]">
                       <span className="shrink-0">대상</span>
                       <select
                         value={multiSchool}
@@ -5344,7 +5344,7 @@ export function DailyLogForm({
                           );
                         }}
                         aria-label="여러 학생 숙제 학교·학년 선택"
-                        className="min-h-[40px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 py-1.5 text-base font-medium text-[#a2643c] outline-none"
+                        className="min-h-[40px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-2.5 py-1.5 text-base font-medium text-[#9c5e36] outline-none"
                       >
                         <option value="">학교 · 학년 선택</option>
                         {schoolOptions.map((token) => (
@@ -5355,7 +5355,7 @@ export function DailyLogForm({
                       </select>
                     </label>
                   ) : textbooks.length > 0 ? (
-                    <label className="form-label mt-3 flex items-center gap-2 text-[#7c6d69]">
+                    <label className="form-label mt-3 flex items-center gap-2 text-[#746d68]">
                       <span className="shrink-0">교재</span>
                       <select
                         value={multiTextbook}
@@ -5405,7 +5405,7 @@ export function DailyLogForm({
                       ) : null}
                     </div>
                     {candidates.length === 0 ? (
-                      <p className="mt-2 rounded-xl bg-[#faf4ef] px-3 py-2.5 text-sm text-[#7b746f]">
+                      <p className="mt-2 rounded-xl bg-[#faf4ef] px-3 py-2.5 text-sm text-[#746d68]">
                         {useSchoolControl && !multiSchool.trim()
                           ? "학교·학년을 먼저 선택해주세요."
                           : "선택할 수 있는 학생이 없어요."}
@@ -5430,7 +5430,7 @@ export function DailyLogForm({
                                 "min-h-[40px] rounded-xl border px-3 py-1.5 text-sm font-medium transition",
                                 checked
                                   ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-                                  : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                                  : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                               )}
                             >
                               {student.name}
@@ -5442,7 +5442,7 @@ export function DailyLogForm({
                   </div>
 
                   <label className="mt-3 block">
-                    <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">내용</span>
+                    <span className="form-label mb-1.5 block font-semibold text-[#746d68]">내용</span>
                     <textarea
                       value={multiContent}
                       onChange={(event) => setMultiContent(event.target.value)}
@@ -5455,7 +5455,7 @@ export function DailyLogForm({
                   </label>
 
                   <label className="mt-3 block">
-                    <span className="form-label mb-1.5 block font-semibold text-[#7c6d69]">완료일</span>
+                    <span className="form-label mb-1.5 block font-semibold text-[#746d68]">완료일</span>
                     <span className="flex min-h-[40px] min-w-0 max-w-full items-center gap-1.5 rounded-xl border border-[#e2d8f3] bg-[#f8f5fd] px-2.5">
                       <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#6652b9]" aria-hidden />
                       <input
@@ -5683,24 +5683,24 @@ function CompletionSummary({
 
         <div className="mt-4 space-y-3 text-sm">
           <div className="rounded-2xl bg-[#f8f3ef] p-3">
-            <div className="form-label uppercase tracking-normal text-[#8b7b77]">진도</div>
+            <div className="form-label uppercase tracking-normal text-[#746d68]">진도</div>
             <div className="mt-1 whitespace-pre-line font-medium text-[#2b2323]">
               {defaultProgress.trim() || "입력된 진도가 없어요."}
             </div>
           </div>
 
           <div className="rounded-2xl bg-[#f5f2ff] p-3">
-            <div className="form-label uppercase tracking-normal text-[#8b7b77]">출결</div>
+            <div className="form-label uppercase tracking-normal text-[#746d68]">출결</div>
             <div className="mt-1 flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full bg-[#edf9f3] px-2 py-1 text-[#3d7f64]">출석 {counts.present}명</span>
-              <span className="rounded-full bg-[#fdf3e4] px-2 py-1 text-[#94702f]">지각 {counts.late}명</span>
+              <span className="rounded-full bg-[#edf9f3] px-2 py-1 text-[#37795e]">출석 {counts.present}명</span>
+              <span className="rounded-full bg-[#fdf3e4] px-2 py-1 text-[#8b6725]">지각 {counts.late}명</span>
               <span className="rounded-full bg-[#f3eefc] px-2 py-1 text-[#614ea7]">조퇴 {counts.early_leave}명</span>
-              <span className="rounded-full bg-[#fff0ef] px-2 py-1 text-[#a26660]">결석 {counts.absent}명</span>
+              <span className="rounded-full bg-[#fff0ef] px-2 py-1 text-[#985d58]">결석 {counts.absent}명</span>
             </div>
           </div>
 
           <div className="rounded-2xl bg-[#f8f3ef] p-3">
-            <div className="form-label uppercase tracking-normal text-[#8b7b77]">오늘 숙제</div>
+            <div className="form-label uppercase tracking-normal text-[#746d68]">오늘 숙제</div>
             <div className="mt-1 whitespace-pre-line font-medium text-[#2b2323]">
               {homework.trim() || "입력된 숙제가 없어요."}
             </div>
@@ -5708,14 +5708,14 @@ function CompletionSummary({
 
           {checkStudents.length > 0 ? (
             <div className="rounded-2xl bg-[#fff7f5] p-3">
-              <div className="form-label uppercase tracking-normal text-[#a26660]">
+              <div className="form-label uppercase tracking-normal text-[#985d58]">
                 오늘 체크할 학생 {checkStudents.length}명
               </div>
               <div className="mt-2 space-y-2">
                 {checkStudents.map((item) => (
                   <div key={item.name}>
                     <div className="font-medium text-[#8a5d52]">{item.name}</div>
-                    <ul className="secondary-text mt-0.5 text-[#a26660]">
+                    <ul className="secondary-text mt-0.5 text-[#985d58]">
                       {item.items.map((flag) => (
                         <li key={flag}>• {flag}</li>
                       ))}
@@ -5727,7 +5727,7 @@ function CompletionSummary({
           ) : null}
 
           <div className="rounded-2xl bg-[#edf9f3] p-3">
-            <div className="form-label uppercase tracking-normal text-[#8b7b77]">다음 수업</div>
+            <div className="form-label uppercase tracking-normal text-[#746d68]">다음 수업</div>
             <div className="mt-1 whitespace-pre-line font-medium text-[#2b2323]">
               {nextLessonPlan.trim() || "입력된 계획이 없어요."}
             </div>
@@ -5740,7 +5740,7 @@ function CompletionSummary({
                   <span aria-hidden>•</span> {reminder}
                 </div>
               ))}
-              <div className="secondary-text mt-1 text-[#a08883]">그래도 그대로 완료할 수 있어요.</div>
+              <div className="secondary-text mt-1 text-[#806964]">그래도 그대로 완료할 수 있어요.</div>
             </div>
           ) : null}
         </div>

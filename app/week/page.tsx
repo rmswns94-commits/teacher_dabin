@@ -105,36 +105,37 @@ export default async function WeekPage({
           />
 
           {/* 주간 이동 — URL(?date=)이 상태라 새로고침/뒤로가기/링크 공유에도 유지된다 */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <Button variant="secondary" size="sm" className="gap-1" asChild>
-              <Link href={`/week?date=${addDaysStr(week.start, -7)}`}>
-                <ChevronLeft className="h-4 w-4" aria-hidden /> 이전 주
+          {/* 폰에서도 한 줄: 양 끝 화살표 + 가운데 기간·오늘로 이동 (화살표 글자는 sm부터) */}
+          <div className="mb-5 flex items-center justify-between gap-2 sm:gap-3">
+            <Button variant="secondary" size="sm" className="shrink-0 gap-1 max-sm:px-2.5" asChild>
+              <Link href={`/week?date=${addDaysStr(week.start, -7)}`} aria-label="이전 주">
+                <ChevronLeft className="h-4 w-4" aria-hidden /> <span className="max-sm:sr-only">이전 주</span>
               </Link>
             </Button>
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-center">
               <span className="card-title tabular-nums text-[#2a2323]">
                 {formatKoreanDate(week.start)} ~ {formatKoreanDate(week.end)}
               </span>
               <WeekTodayButton isCurrentWeek={isCurrentWeek} today={today} />
             </div>
-            <Button variant="secondary" size="sm" className="gap-1" asChild>
-              <Link href={`/week?date=${addDaysStr(week.start, 7)}`}>
-                다음 주 <ChevronRight className="h-4 w-4" aria-hidden />
+            <Button variant="secondary" size="sm" className="shrink-0 gap-1 max-sm:px-2.5" asChild>
+              <Link href={`/week?date=${addDaysStr(week.start, 7)}`} aria-label="다음 주">
+                <span className="max-sm:sr-only">다음 주</span> <ChevronRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>
           </div>
 
           {weekTotal === 0 ? (
             <Card>
-              <CardContent className="secondary-text flex items-center gap-2 p-6 text-[#7f6f68]">
-                <CalendarDays className="h-4 w-4 text-[#9b8bc9]" aria-hidden /> 이번 주 일정이
+              <CardContent className="secondary-text flex items-center gap-2 p-6 text-[#746d68]">
+                <CalendarDays className="h-4 w-4 text-[#74649f]" aria-hidden /> 이번 주 일정이
                 없어요.
               </CardContent>
             </Card>
           ) : null}
 
-          {/* 넓은 화면 7-column, 좁은 화면은 요일별 vertical sections (viewport 기준 — sniffing 없음) */}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-7">
+          {/* 요일 칸이 160px 아래로 좁아지지 않게: 폰 1열 → 2열 → 4열(월~목/금~일) → 아주 넓은 화면만 7열 */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
             {week.days.map((date) => {
               const dayMakeups = makeupsByDate.get(date) ?? [];
               const dayExams = examsByDate.get(date) ?? [];
@@ -157,7 +158,7 @@ export default async function WeekPage({
                       {DAY_LABELS[dayOfWeekOf(date)]}{" "}
                       <span className="tabular-nums">{Number(date.slice(8, 10))}일</span>
                     </span>
-                    <span className="caption-text text-[#a79996]">{date.slice(5, 7)}월</span>
+                    <span className="caption-text text-[#746d68]">{date.slice(5, 7)}월</span>
                     {isToday ? (
                       <span className="shrink-0 rounded-full bg-[#efe8fb] px-2 py-0.5 text-xs font-semibold text-[#5d4ba5]">
                         오늘
@@ -166,7 +167,7 @@ export default async function WeekPage({
                   </h2>
 
                   {empty ? (
-                    <p className="caption-text mt-2 text-[#b5a9a4]">일정 없음</p>
+                    <p className="caption-text mt-2 text-[#746d68]">일정 없음</p>
                   ) : (
                     <div className="mt-2 space-y-1.5">
                       {/* 시간 일정 — 보충만, 시작 시간 ASC (시간 없는 보충은 뒤로).
@@ -181,7 +182,7 @@ export default async function WeekPage({
                               className="block min-w-0 rounded-xl border border-[#efe4dc] bg-white px-2.5 py-2 transition hover:bg-[#fdf7f1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e0b28c]"
                             >
                               {makeup.startTime ? (
-                                <div className="caption-text tabular-nums text-[#7f6f68]">
+                                <div className="caption-text tabular-nums text-[#746d68]">
                                   {makeup.startTime}
                                   {makeup.endTime ? ` ~ ${makeup.endTime}` : ""}
                                 </div>
@@ -189,19 +190,19 @@ export default async function WeekPage({
                               <div
                                 className={`secondary-text flex flex-wrap items-center gap-1 font-medium ${
                                   makeup.status === "completed"
-                                    ? "text-[#a79996]"
+                                    ? "text-[#746d68]"
                                     : "text-[#2d2928]"
                                 }`}
                               >
-                                {typeBadge("보충", "bg-[#fdf1e6] text-[#a2643c]")}
+                                {typeBadge("보충", "bg-[#fdf1e6] text-[#9c5e36]")}
                                 <span className="min-w-0 break-words">{makeup.studentName}</span>
                                 {makeup.groupName ? (
-                                  <span className="caption-text text-[#a79996]">
+                                  <span className="caption-text text-[#746d68]">
                                     {makeup.groupName}
                                   </span>
                                 ) : null}
                                 {makeup.status === "completed" ? (
-                                  <span className="caption-text text-[#3e7d6b]">완료</span>
+                                  <span className="caption-text text-[#397967]">완료</span>
                                 ) : null}
                               </div>
                             </Link>
@@ -232,7 +233,7 @@ export default async function WeekPage({
                                 <span className="min-w-0 break-words">{event.title}</span>
                               </div>
                               {event.group?.name ? (
-                                <div className="caption-text text-[#a79996]">
+                                <div className="caption-text text-[#746d68]">
                                   {event.group.name}
                                 </div>
                               ) : null}
@@ -247,17 +248,17 @@ export default async function WeekPage({
                               <div className="secondary-text flex flex-wrap items-center gap-1 font-medium text-[#2d2928]">
                                 {typeBadge("숙제", "bg-[#f5f2ff] text-[#6652b9]")}
                                 {hw.completed ? (
-                                  <span className="caption-text text-[#3e7d6b]">완료</span>
+                                  <span className="caption-text text-[#397967]">완료</span>
                                 ) : null}
                                 {hw.groupId && groupNameById.get(hw.groupId) ? (
-                                  <span className="caption-text text-[#a79996]">
+                                  <span className="caption-text text-[#746d68]">
                                     {groupNameById.get(hw.groupId)}
                                   </span>
                                 ) : null}
                               </div>
                               <div
                                 className={`secondary-text mt-0.5 line-clamp-2 whitespace-pre-line break-words ${
-                                  hw.completed ? "text-[#a79996] line-through" : "text-[#564d4d]"
+                                  hw.completed ? "text-[#746d68] line-through" : "text-[#564d4d]"
                                 }`}
                               >
                                 {formatHomeworkDisplay({
@@ -275,15 +276,15 @@ export default async function WeekPage({
                               className="block min-w-0 rounded-xl border border-[#efe4dc] bg-white px-2.5 py-2 transition hover:bg-[#faf7ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9b9e8]"
                             >
                               <div className="secondary-text flex flex-wrap items-center gap-1 font-medium text-[#2d2928]">
-                                {typeBadge("할 일", "bg-[#f0f7f3] text-[#3e7d6b]")}
+                                {typeBadge("할 일", "bg-[#f0f7f3] text-[#397967]")}
                                 {item.completed ? (
-                                  <span className="caption-text text-[#3e7d6b]">완료</span>
+                                  <span className="caption-text text-[#397967]">완료</span>
                                 ) : null}
-                                <span className="caption-text text-[#a79996]">{group.name}</span>
+                                <span className="caption-text text-[#746d68]">{group.name}</span>
                               </div>
                               <div
                                 className={`secondary-text mt-0.5 line-clamp-2 whitespace-pre-line break-words ${
-                                  item.completed ? "text-[#a79996] line-through" : "text-[#564d4d]"
+                                  item.completed ? "text-[#746d68] line-through" : "text-[#564d4d]"
                                 }`}
                               >
                                 {(() => {

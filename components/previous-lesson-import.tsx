@@ -21,10 +21,10 @@ import { DragGrip, dialogDragHandleClass, useDraggableDialog } from "@/component
 export type ImportSelection = { plan: boolean; homework: boolean; tasks: boolean; legacy: boolean };
 
 const statusStyle: Record<string, { mark: string; markClass: string }> = {
-  importable: { mark: "✓", markClass: "text-[#3e7d6b]" },
-  conflict: { mark: "!", markClass: "text-[#a2643c]" },
-  duplicate: { mark: "–", markClass: "text-[#a79996]" },
-  incompatible: { mark: "!", markClass: "text-[#a79996]" },
+  importable: { mark: "✓", markClass: "text-[#397967]" },
+  conflict: { mark: "!", markClass: "text-[#9c5e36]" },
+  duplicate: { mark: "–", markClass: "text-[#746d68]" },
+  incompatible: { mark: "!", markClass: "text-[#746d68]" },
 };
 
 // "9월 17일" — 저장된 YYYY-MM-DD에서 표시만 만든다 (라벨을 다시 파싱해 날짜를 판정하지 않는다)
@@ -55,19 +55,19 @@ function CandidateRow({
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`secondary-text block break-words font-medium ${excluded ? "text-[#a79996]" : "text-[#2d2928]"}`}
+          className={`secondary-text block break-words font-medium ${excluded ? "text-[#746d68]" : "text-[#2d2928]"}`}
         >
           {title}
         </span>
         {text ? (
           <span
-            className={`caption-text block whitespace-pre-line break-words ${excluded ? "text-[#c0b4b0]" : "text-[#7f6f68]"}`}
+            className={`caption-text block whitespace-pre-line break-words ${excluded ? "text-[#c0b4b0]" : "text-[#746d68]"}`}
           >
             {text}
           </span>
         ) : null}
-        {caption ? <span className="caption-text block text-[#a79996]">{caption}</span> : null}
-        {reason ? <span className="caption-text block text-[#a2643c]">{reason}</span> : null}
+        {caption ? <span className="caption-text block text-[#746d68]">{caption}</span> : null}
+        {reason ? <span className="caption-text block text-[#9c5e36]">{reason}</span> : null}
       </span>
     </li>
   );
@@ -131,7 +131,7 @@ export function PreviousLessonImportDialog({
         className="h-4.5 w-4.5 shrink-0 accent-[#6d5aa8]"
       />
       <span className="body-text min-w-0 flex-1 font-medium text-[#2d2928]">{label}</span>
-      <span className="caption-text shrink-0 tabular-nums text-[#a79996]">
+      <span className="caption-text shrink-0 tabular-nums text-[#746d68]">
         {importableCount(list)}/{list.length}개 가능
       </span>
     </label>
@@ -179,11 +179,11 @@ export function PreviousLessonImportDialog({
         </div>
 
         {loading ? (
-          <div className="secondary-text mt-3 rounded-2xl bg-[#f8f3ef] px-3 py-3 text-[#7f6f68]" role="status">
+          <div className="secondary-text mt-3 rounded-2xl bg-[#f8f3ef] px-3 py-3 text-[#746d68]" role="status">
             {dateLabel}로 예정된 항목을 찾는 중...
           </div>
         ) : error ? (
-          <div className="secondary-text mt-3 rounded-2xl bg-[#fff0ef] px-3 py-3 text-[#a26660]" role="alert">
+          <div className="secondary-text mt-3 rounded-2xl bg-[#fff0ef] px-3 py-3 text-[#985d58]" role="alert">
             {error}
           </div>
         ) : (
@@ -202,7 +202,7 @@ export function PreviousLessonImportDialog({
                   {plans.length > 0 ? (
                     planRows(plans)
                   ) : (
-                    <p className="caption-text px-1 pb-1 text-[#a79996]">이 날짜로 적어둔 다음 수업 계획이 없어요.</p>
+                    <p className="caption-text px-1 pb-1 text-[#746d68]">이 날짜로 적어둔 다음 수업 계획이 없어요.</p>
                   )}
                 </div>
 
@@ -224,7 +224,7 @@ export function PreviousLessonImportDialog({
                       ))}
                     </ul>
                   ) : (
-                    <p className="caption-text px-1 pb-1 text-[#a79996]">이 날짜가 마감인 지난 숙제가 없어요.</p>
+                    <p className="caption-text px-1 pb-1 text-[#746d68]">이 날짜가 마감인 지난 숙제가 없어요.</p>
                   )}
                 </div>
 
@@ -244,7 +244,7 @@ export function PreviousLessonImportDialog({
                       ))}
                     </ul>
                   ) : (
-                    <p className="caption-text px-1 pb-1 text-[#a79996]">이 날짜로 적어둔 지난 해야 할 일이 없어요.</p>
+                    <p className="caption-text px-1 pb-1 text-[#746d68]">이 날짜로 적어둔 지난 해야 할 일이 없어요.</p>
                   )}
                 </div>
               </div>
@@ -263,7 +263,7 @@ export function PreviousLessonImportDialog({
             ) : null}
 
             {!nothingToImport ? (
-              <p className="caption-text mt-2 text-[#a79996]">
+              <p className="caption-text mt-2 text-[#746d68]">
                 이미 작성된 내용은 덮어쓰지 않고, 같은 항목은 다시 가져오지 않아요.
               </p>
             ) : null}

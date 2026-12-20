@@ -22,9 +22,9 @@ const categoryChipActiveClass: Record<string, string> = {
   vocabulary: "border-[#ecd9b4] bg-[#fdf3e4] text-[#8a6828]",
   reading: "border-[#c9dcec] bg-[#eef6fb] text-[#3c6478]",
   listening: "border-[#cbe0d3] bg-[#e9f6ef] text-[#2f6d54]",
-  writing: "border-[#f0d3dd] bg-[#fbeef3] text-[#a05a7c]",
+  writing: "border-[#f0d3dd] bg-[#fbeef3] text-[#9d5779]",
   pronunciation: "border-[#ddd0ec] bg-[#f6effa] text-[#7a5a92]",
-  homework: "border-[#e8ddd3] bg-[#faf5ee] text-[#8a6f56]",
+  homework: "border-[#e8ddd3] bg-[#faf5ee] text-[#846950]",
   other: "border-[#dcdce2] bg-[#f4f4f6] text-[#6b6b74]",
 };
 
@@ -103,7 +103,7 @@ export function WeaknessFormDialog({
     >
       <div ref={attachDialogPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.25)]">
         <div {...dialogHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />{heading}</div>
-        <p className="mt-1 text-sm text-[#8a7b77]">
+        <p className="mt-1 text-sm text-[#746d68]">
           {studentName} 학생이 자주 헷갈리는 부분을 적어두고, 다음에 다시 확인해요.
         </p>
 
@@ -120,7 +120,7 @@ export function WeaknessFormDialog({
                   "min-h-[38px] rounded-xl border px-2 py-1.5 text-sm font-medium transition",
                   category === value
                     ? categoryChipActiveClass[value]
-                    : "border-[#ece0db] bg-white text-[#7c6d69] hover:bg-[#faf6f3]",
+                    : "border-[#ece0db] bg-white text-[#746d68] hover:bg-[#faf6f3]",
                 )}
               >
                 {weaknessCategoryLabels[value]}
@@ -161,7 +161,7 @@ export function WeaknessFormDialog({
             className="w-full min-w-0 max-w-full rounded-2xl border border-[#ece0db] bg-white px-3 py-2.5 text-base outline-none"
           />
           {dueDateHint && reviewDueDate && reviewDueDate === defaultReviewDueDate ? (
-            <span className="mt-1 block text-sm text-[#8a7b77]">
+            <span className="mt-1 block text-sm text-[#746d68]">
               {dueDateHint} ({formatKoreanDate(reviewDueDate, true)}) — 바꿀 수 있어요.
             </span>
           ) : null}

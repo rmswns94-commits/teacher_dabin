@@ -50,7 +50,7 @@ const inputClass =
   "w-full min-w-0 rounded-xl border border-[#dcdce2] bg-white px-3 py-2 text-base text-[#232327] outline-none transition focus:border-[#9a9aa3]";
 
 const iconButtonClass =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#7a7a84] transition hover:bg-[#f4f4f6] hover:text-[#33333b] disabled:pointer-events-none disabled:opacity-30";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#6b6b74] transition hover:bg-[#f4f4f6] hover:text-[#33333b] disabled:pointer-events-none disabled:opacity-30";
 
 function moveItem<T>(items: T[], index: number, delta: number) {
   const target = index + delta;
@@ -95,7 +95,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         }
       }}
     >
-      {copied ? <Check className="h-4 w-4 text-[#3f7d54]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+      {copied ? <Check className="h-4 w-4 text-[#3c7a51]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
     </button>
   );
 }
@@ -116,7 +116,7 @@ function SecretValue({ value, label }: { value: string; label: string }) {
 
 function EmptyNote({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl bg-[#f7f7f9] px-4 py-5 text-center text-sm text-[#8a8a93]">{children}</div>
+    <div className="rounded-xl bg-[#f7f7f9] px-4 py-5 text-center text-sm text-[#6b6b74]">{children}</div>
   );
 }
 
@@ -393,7 +393,7 @@ function KeyValueEditor({
         label="항목 추가"
         onClick={() => onChange([...rows, { label: "", value: "", secret: false }])}
       />
-      <p className="mt-1 text-xs text-[#8a8a93]">
+      <p className="mt-1 text-xs text-[#6b6b74]">
         비어 있는 줄은 저장할 때 빠져요.
       </p>
     </div>

@@ -21,7 +21,7 @@ export function WelcomeHero() {
           </div>
           <div>
             <div className="card-title">강사 일지</div>
-            <div className="text-sm text-[#7c6f6d]">수업 준비부터 학생 관리까지, 선생님의 하루를 더 가볍게.</div>
+            <div className="text-sm text-[#746d68]">수업 준비부터 학생 관리까지, 선생님의 하루를 더 가볍게.</div>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export function WelcomeHero() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="card-title text-[#2b2323]">주요 기능 미리보기</h2>
-          <span className="text-sm text-[#8a7c7a]">선생님 하루를 더 편하게</span>
+          <span className="text-sm text-[#746d68]">선생님 하루를 더 편하게</span>
         </div>
         <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
           {features.map(({ icon: Icon, label }) => (

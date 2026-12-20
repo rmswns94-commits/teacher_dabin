@@ -18,11 +18,11 @@ export const calendarEventMeta: Record<
   { label: string; badge: string; bar: string }
 > = {
   exam: { label: "시험", badge: "bg-[#efe8fb] text-[#5d4ba5]", bar: "bg-[#b3a5ec]" },
-  holiday: { label: "휴무", badge: "bg-[#fdeee3] text-[#a2643c]", bar: "bg-[#eebfa0]" },
-  makeup: { label: "보강", badge: "bg-[#e4f4ec] text-[#3d7f64]", bar: "bg-[#8fc7ab]" },
+  holiday: { label: "휴무", badge: "bg-[#fdeee3] text-[#9c5e36]", bar: "bg-[#eebfa0]" },
+  makeup: { label: "보강", badge: "bg-[#e4f4ec] text-[#37795e]", bar: "bg-[#8fc7ab]" },
   special_class: { label: "특강", badge: "bg-[#e8ecfa] text-[#4d5ba5]", bar: "bg-[#a8b3e6]" },
-  consultation: { label: "상담", badge: "bg-[#fdf3e4] text-[#94702f]", bar: "bg-[#e3c98a]" },
-  personal: { label: "개인 일정", badge: "bg-[#fbe9f0] text-[#a05a7c]", bar: "bg-[#e6a8c0]" },
+  consultation: { label: "상담", badge: "bg-[#fdf3e4] text-[#8b6725]", bar: "bg-[#e3c98a]" },
+  personal: { label: "개인 일정", badge: "bg-[#fbe9f0] text-[#9d5779]", bar: "bg-[#e6a8c0]" },
   other: { label: "기타", badge: "bg-[#f1ece9] text-[#6f6157]", bar: "bg-[#c9bcb4]" },
 };
 

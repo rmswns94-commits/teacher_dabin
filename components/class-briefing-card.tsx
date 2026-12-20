@@ -109,7 +109,7 @@ export function ClassBriefingCard({
             {/* 시험 기간 표시 — 브리핑/마무리 어느 mode든 그룹 상태 그대로 (ExamPeriodMark 공용) */}
             <ExamPeriodMark show={viewed.examPeriod} className="text-sm" />
             {viewed.supplement ? (
-              <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#3d7f64]">
+              <span className="shrink-0 rounded-full bg-[#e4f4ec] px-2 py-0.5 text-xs font-semibold text-[#37795e]">
                 보강
               </span>
             ) : null}
@@ -118,7 +118,7 @@ export function ClassBriefingCard({
             className={
               mode === "briefing"
                 ? "rounded-full bg-[#efe8fb] px-2.5 py-1 text-sm font-medium tabular-nums text-[#5d4ba5]"
-                : "rounded-full bg-[#f6f1ec] px-2.5 py-1 text-sm font-medium tabular-nums text-[#7b6f6a]"
+                : "rounded-full bg-[#f6f1ec] px-2.5 py-1 text-sm font-medium tabular-nums text-[#746d68]"
             }
             data-class-card-pill
           >
@@ -129,7 +129,7 @@ export function ClassBriefingCard({
               : `수업 종료 · ${viewed.startTime}~${viewed.endTime}`}
           </span>
         </div>
-        <p className="secondary-text mt-1 text-[#8a7b77]">
+        <p className="secondary-text mt-1 text-[#746d68]">
           {mode === "briefing"
             ? "오늘 체크할 것"
             : mode === "wrap_up_complete"
@@ -153,7 +153,7 @@ export function ClassBriefingCard({
               <ChevronLeft className="h-4 w-4" aria-hidden /> 이전
             </Button>
             <span
-              className="secondary-text flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 tabular-nums text-[#8a7b77]"
+              className="secondary-text flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 tabular-nums text-[#746d68]"
               aria-live="polite"
             >
               <span>

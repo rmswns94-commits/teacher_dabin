@@ -69,12 +69,12 @@ export function DailyLogExamPreview({
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
-            <GraduationCap className="h-4 w-4 text-[#a2643c]" /> 시험 대비
+            <GraduationCap className="h-4 w-4 text-[#9c5e36]" /> 시험 대비
           </CardTitle>
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 text-sm font-medium text-[#a2643c] transition hover:bg-[#fdf1e6]"
+            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 text-sm font-medium text-[#9c5e36] transition hover:bg-[#fdf1e6]"
           >
             {collapsed ? (
               <>
@@ -91,11 +91,11 @@ export function DailyLogExamPreview({
 
       {!collapsed ? (
         <CardContent className="space-y-3">
-          <label className="flex max-w-[420px] items-center gap-2 text-sm font-medium text-[#7c6d69]">
+          <label className="flex max-w-[420px] items-center gap-2 text-sm font-medium text-[#746d68]">
             <span className="shrink-0">대상</span>
             {options.length === 1 ? (
               // 학교명만 말줄임, 학년은 항상 표시 (긴 학교명이 학년을 가리지 않게)
-              <span className="flex min-h-[40px] w-full min-w-0 items-center gap-1 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-3 text-sm font-medium text-[#a2643c]">
+              <span className="flex min-h-[40px] w-full min-w-0 items-center gap-1 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-3 text-sm font-medium text-[#9c5e36]">
                 <span className="min-w-0 truncate">{options[0].entry.school}</span>
                 {options[0].entry.grade ? (
                   <span className="shrink-0">· {formatGrade(options[0].entry.grade)}</span>
@@ -106,7 +106,7 @@ export function DailyLogExamPreview({
                 value={selectedToken}
                 onChange={(event) => setSelectedToken(event.target.value)}
                 aria-label="시험 대비 대상(학교·학년) 선택"
-                className="min-h-[40px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-3 text-base font-medium text-[#a2643c] outline-none"
+                className="min-h-[40px] w-full min-w-0 rounded-xl border border-[#e8c9b0] bg-[#fdf1e6] px-3 text-base font-medium text-[#9c5e36] outline-none"
               >
                 <option value="">학교 · 학년 선택</option>
                 {options.map((option) => (
@@ -119,7 +119,7 @@ export function DailyLogExamPreview({
           </label>
 
           {!selected ? (
-            <p className="rounded-2xl bg-[#fdf1e6] px-4 py-3 text-sm text-[#8a6a4f]">
+            <p className="rounded-2xl bg-[#fdf1e6] px-4 py-3 text-sm text-[#87674c]">
               학교·학년을 선택하면 그 대상의 시험 대비 일정을 볼 수 있어요.
             </p>
           ) : exam ? (
@@ -130,7 +130,7 @@ export function DailyLogExamPreview({
                   {gradeDisplay[exam.grade]} · {exam.examYear}년 {semesterLabels[exam.semester]}{" "}
                   {examTypeLabels[exam.examType]}
                 </span>
-                <span className="text-sm tabular-nums text-[#8a7b77]">
+                <span className="text-sm tabular-nums text-[#746d68]">
                   {formatExamPeriod(exam.startDate, exam.endDate)}
                 </span>
                 {dday ? (
@@ -160,11 +160,11 @@ export function DailyLogExamPreview({
                 plansFailed={exam.plansFailed}
               />
               {exam.plans.length === 0 && !exam.plansFailed ? (
-                <p className="text-sm text-[#8a7b77]">아직 등록된 준비 일정이 없어요.</p>
+                <p className="text-sm text-[#746d68]">아직 등록된 준비 일정이 없어요.</p>
               ) : null}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#fdf1e6] px-4 py-3 text-sm text-[#8a6a4f]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#fdf1e6] px-4 py-3 text-sm text-[#87674c]">
               <span>
                 {selectedLabel}에 등록된 시험 대비 일정이 없어요. (수업일지 작성은 그대로 가능해요)
               </span>

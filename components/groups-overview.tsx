@@ -116,7 +116,7 @@ function GroupCard({ group }: { group: GroupCardData }) {
                 ))}
               </div>
             ) : (
-              <div className="mt-1 text-sm text-[#9a9aa3]">수업 시간 미등록</div>
+              <div className="mt-1 text-sm text-[#6b6b74]">수업 시간 미등록</div>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-sm text-[#6b6b74]">
@@ -129,7 +129,7 @@ function GroupCard({ group }: { group: GroupCardData }) {
         <div className="mt-3 grid gap-3 border-t border-[#ececf0] pt-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.4fr)]">
           {/* 다음 수업 — 라벤더 포인트 */}
           <div className="rounded-2xl bg-[#f5f2ff] px-3.5 py-3">
-            <div className="flex items-center gap-1.5 section-title text-[#7565d4]">
+            <div className="flex items-center gap-1.5 section-title text-[#6e5dcc]">
               <Clock3 className="h-3.5 w-3.5" aria-hidden /> 다음 수업
             </div>
             {group.nextLabel ? (
@@ -138,17 +138,17 @@ function GroupCard({ group }: { group: GroupCardData }) {
                   {group.nextLabel}
                 </span>
                 {group.nextSub ? (
-                  <span className="ml-1.5 text-sm tabular-nums text-[#8a7fb8]">{group.nextSub}</span>
+                  <span className="ml-1.5 text-sm tabular-nums text-[#71669d]">{group.nextSub}</span>
                 ) : null}
               </div>
             ) : (
-              <div className="mt-1 text-sm text-[#9a94b8]">일정 없음</div>
+              <div className="mt-1 text-sm text-[#706a8c]">일정 없음</div>
             )}
           </div>
 
           {/* 교재 */}
           <div className="rounded-2xl border border-[#f0f0f3] px-3.5 py-3">
-            <div className="flex items-center gap-1.5 section-title text-[#9a9aa3]">
+            <div className="flex items-center gap-1.5 section-title text-[#6b6b74]">
               <BookOpen className="h-3.5 w-3.5" aria-hidden /> 교재
             </div>
             {group.textbooks.length > 0 ? (
@@ -156,13 +156,13 @@ function GroupCard({ group }: { group: GroupCardData }) {
                 {group.textbooks.join(" · ")}
               </div>
             ) : (
-              <div className="mt-1 text-sm text-[#b4b4bd]">교재 미등록</div>
+              <div className="mt-1 text-sm text-[#6b6b74]">교재 미등록</div>
             )}
           </div>
 
           {/* 현재 진도 — inset panel */}
           <div className="rounded-2xl bg-[#f7f7f9] px-3.5 py-3">
-            <div className="section-title text-[#9a9aa3]">
+            <div className="section-title text-[#6b6b74]">
               현재 진도
             </div>
             {group.progressMain ? (
@@ -177,7 +177,7 @@ function GroupCard({ group }: { group: GroupCardData }) {
                 ) : null}
               </>
             ) : (
-              <div className="mt-1 text-sm text-[#9a9aa3]">아직 기록된 진도가 없어요.</div>
+              <div className="mt-1 text-sm text-[#6b6b74]">아직 기록된 진도가 없어요.</div>
             )}
           </div>
         </div>
@@ -191,12 +191,12 @@ function GroupCard({ group }: { group: GroupCardData }) {
               </span>
             ) : null}
             {group.prepCount > 0 ? (
-              <span className="rounded-full bg-[#fdeee3] px-2 py-0.5 text-xs font-medium text-[#a2643c]">
+              <span className="rounded-full bg-[#fdeee3] px-2 py-0.5 text-xs font-medium text-[#9c5e36]">
                 준비할 일 {group.prepCount}
               </span>
             ) : null}
             {group.latestStatus === "draft" ? (
-              <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#94702f]">
+              <span className="rounded-full bg-[#fdf3e4] px-2 py-0.5 text-xs font-medium text-[#8b6725]">
                 일지 작성 중
               </span>
             ) : null}
@@ -209,13 +209,13 @@ function GroupCard({ group }: { group: GroupCardData }) {
                 <span className="tabular-nums">· {group.attendanceLabel}</span>
               ) : null}
               {group.latestStatus === "completed" ? (
-                <span className="rounded-full bg-[#e4f4ec] px-1.5 py-0.5 text-xs font-medium text-[#3d7f64]">
+                <span className="rounded-full bg-[#e4f4ec] px-1.5 py-0.5 text-xs font-medium text-[#37795e]">
                   작성 완료
                 </span>
               ) : null}
             </div>
           ) : (
-            <div className="text-sm text-[#9a9aa3]">최근 수업 기록 없음</div>
+            <div className="text-sm text-[#6b6b74]">최근 수업 기록 없음</div>
           )}
         </div>
       </Card>
@@ -259,7 +259,7 @@ export function GroupsOverview({ groups }: { groups: GroupCardData[] }) {
     <div>
       {/* 검색 */}
       <div className="flex items-center gap-2.5 rounded-2xl border border-[#e6e6ea] bg-white px-4 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-        <Search className="h-4 w-4 shrink-0 text-[#8a8a93]" aria-hidden />
+        <Search className="h-4 w-4 shrink-0 text-[#6b6b74]" aria-hidden />
         <input
           value={q}
           onChange={(event) => setQ(event.target.value)}
@@ -271,7 +271,7 @@ export function GroupsOverview({ groups }: { groups: GroupCardData[] }) {
           <button
             type="button"
             onClick={() => setQ("")}
-            className="shrink-0 text-sm text-[#8a8a93] hover:text-[#4c4c55]"
+            className="shrink-0 text-sm text-[#6b6b74] hover:text-[#4c4c55]"
           >
             지우기
           </button>
@@ -296,7 +296,7 @@ export function GroupsOverview({ groups }: { groups: GroupCardData[] }) {
               }`}
             >
               {FILTER_LABELS[key]}
-              <span className={`ml-1 tabular-nums ${active ? "text-[#7565d4]" : "text-[#9a9aa3]"}`}>
+              <span className={`ml-1 tabular-nums ${active ? "text-[#6e5dcc]" : "text-[#6b6b74]"}`}>
                 {counts[key]}
               </span>
             </button>
@@ -314,17 +314,17 @@ export function GroupsOverview({ groups }: { groups: GroupCardData[] }) {
           <div className="mt-6">
             <div className="mb-3 flex items-center justify-between border-b border-[#ececf0] pb-2">
               <h2 className="card-title flex items-center gap-1.5 text-[#232327]">
-                <CalendarDays className="h-4 w-4 text-[#8b7ae6]" aria-hidden />
+                <CalendarDays className="h-4 w-4 text-[#715ec8]" aria-hidden />
                 오늘 수업
               </h2>
               {todayGroups.length > 0 ? (
-                <span className="text-sm tabular-nums text-[#8a8a93]">{todayGroups.length}개</span>
+                <span className="text-sm tabular-nums text-[#6b6b74]">{todayGroups.length}개</span>
               ) : null}
             </div>
             {todayGroups.length > 0 ? (
               <CardGrid groups={todayGroups} />
             ) : (
-              <p className="text-sm text-[#8a8a93]">오늘은 예정된 수업이 없어요.</p>
+              <p className="text-sm text-[#6b6b74]">오늘은 예정된 수업이 없어요.</p>
             )}
           </div>
 

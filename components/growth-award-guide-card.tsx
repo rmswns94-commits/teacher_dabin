@@ -38,8 +38,8 @@ function GuideItem({
         {label}
       </dt>
       <dd className="mt-1 text-sm leading-6 text-[#5a5060]">{primary}</dd>
-      <dd className="mt-0.5 text-sm leading-6 text-[#8a7b77]">{secondary}</dd>
-      <dd className="caption-text mt-1 text-[#9d8fb6]" data-guide-minimum>
+      <dd className="mt-0.5 text-sm leading-6 text-[#746d68]">{secondary}</dd>
+      <dd className="caption-text mt-1 text-[#75678c]" data-guide-minimum>
         기준 · {minimum}
       </dd>
     </div>
@@ -50,7 +50,7 @@ function SectionHeading({ title, subtitle }: { title: string; subtitle: string }
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
       <h3 className="section-title text-[#4e3f8a]">{title}</h3>
-      <p className="text-sm text-[#8a7b77]">{subtitle}</p>
+      <p className="text-sm text-[#746d68]">{subtitle}</p>
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function GrowthAwardGuideCard({ mode }: { mode: GrowthViewMode }) {
             <span aria-hidden>🏆</span>
             왕은 어떻게 선정되나요?
           </h2>
-          <p className="mt-1 text-sm leading-6 text-[#7b6f8d]" data-growth-award-guide-intro>
+          <p className="mt-1 text-sm leading-6 text-[#756987]" data-growth-award-guide-intro>
             {guide.intro}
           </p>
         </div>
@@ -113,7 +113,7 @@ export function GrowthAwardGuideCard({ mode }: { mode: GrowthViewMode }) {
                 <div key={group.shape} data-guide-badge-group={group.shape}>
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl bg-white/70 px-3 py-1.5">
                     <span className="text-sm font-bold text-[#5d4ba5]">{group.title}</span>
-                    <span className="text-sm text-[#7b6f8d]" data-guide-group-rule>
+                    <span className="text-sm text-[#756987]" data-guide-group-rule>
                       {group.rule}
                     </span>
                   </div>
@@ -164,7 +164,7 @@ export function GrowthAwardGuideCard({ mode }: { mode: GrowthViewMode }) {
                   </span>
                 ))}
               </div>
-              <p className="mt-1.5 text-sm leading-6 text-[#7b6f8d]">{guide.rankBadges.text}</p>
+              <p className="mt-1.5 text-sm leading-6 text-[#756987]">{guide.rankBadges.text}</p>
             </div>
           ) : null}
 
@@ -178,7 +178,7 @@ export function GrowthAwardGuideCard({ mode }: { mode: GrowthViewMode }) {
           </div>
 
           <div className="rounded-2xl bg-white/60 px-3.5 py-3" data-guide-notes>
-            <div className="caption-text text-[#8a7b77]">선정 원칙</div>
+            <div className="caption-text text-[#746d68]">선정 원칙</div>
             <ul className="mt-1 space-y-1 text-sm leading-6 text-[#6b5f70]">
               {guide.notes.map((note) => (
                 <li key={note} className="flex gap-1.5">

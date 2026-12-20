@@ -301,11 +301,11 @@ function BriefingBody({
     <div className="space-y-4">
       {/* 준비할 일 → 오늘 진도 → 지난 숙제: 모든 화면에서 full-width 세로 배치. */}
       <div className="space-y-4">
-        <BriefingSection icon="✅" title="준비할 일" titleClass="text-[#3e7d6b]">
+        <BriefingSection icon="✅" title="준비할 일" titleClass="text-[#397967]">
           {todoLines.length > 0 ? (
             <BriefingLines lines={todoLines} />
           ) : (
-            <p className="secondary-text text-[#a79996]">준비할 일이 없어요</p>
+            <p className="secondary-text text-[#746d68]">준비할 일이 없어요</p>
           )}
         </BriefingSection>
 
@@ -313,7 +313,7 @@ function BriefingBody({
           {hasPlan ? (
             <SavedLessonSections school={lastLog?.school_plans} textbook={lastLog?.textbook_plans} raw={planText} />
           ) : (
-            <p className="secondary-text text-[#a79996]">적어둔 계획이 없어요</p>
+            <p className="secondary-text text-[#746d68]">적어둔 계획이 없어요</p>
           )}
         </BriefingSection>
 
@@ -325,11 +325,11 @@ function BriefingBody({
               )} />
               {homeworkRaw ? <div className="body-text min-w-0 whitespace-pre-wrap break-words text-[#453b3b]">{homeworkRaw}</div> : null}
               {homeworkStatusText ? (
-                <p className="caption-text mt-1 text-[#8a7b77]">{homeworkStatusText}</p>
+                <p className="caption-text mt-1 text-[#746d68]">{homeworkStatusText}</p>
               ) : null}
             </>
           ) : (
-            <p className="secondary-text text-[#a79996]">지난 숙제가 없어요</p>
+            <p className="secondary-text text-[#746d68]">지난 숙제가 없어요</p>
           )}
         </BriefingSection>
 
@@ -363,7 +363,7 @@ function BriefingBody({
                     </div>
                   ) : null}
                   {row.signals.some((signal) => signal.tone !== "celebrate") ? (
-                    <div className="secondary-text flex flex-wrap gap-x-1.5 text-[#7f6f68]">
+                    <div className="secondary-text flex flex-wrap gap-x-1.5 text-[#746d68]">
                       {row.signals
                         .filter((signal) => signal.tone !== "celebrate")
                         .map((signal, index) => (
@@ -385,7 +385,7 @@ function BriefingBody({
       {extraSections ? (
         <div className="grid gap-x-8 gap-y-4 border-t border-dashed border-[#f0e7e2] pt-3 md:grid-cols-2 xl:grid-cols-3">
           {weaknessLines.length > 0 ? (
-            <BriefingSection icon="⚠️" title="복습 필요" titleClass="text-[#94702f]">
+            <BriefingSection icon="⚠️" title="복습 필요" titleClass="text-[#8b6725]">
               <BriefingLines lines={weaknessLines} />
             </BriefingSection>
           ) : null}
@@ -400,14 +400,14 @@ function BriefingBody({
             <BriefingSection
               icon="🚫"
               title={`지난 수업 결석 (${formatKoreanDate(lastLog?.class_date)})`}
-              titleClass="text-[#a26660]"
+              titleClass="text-[#985d58]"
             >
               <BriefingLines lines={absentNames} />
             </BriefingSection>
           ) : null}
 
           {examLines.length > 0 ? (
-            <BriefingSection icon="🗓️" title="시험" titleClass="text-[#a05a7c]">
+            <BriefingSection icon="🗓️" title="시험" titleClass="text-[#9d5779]">
               <BriefingLines lines={examLines} />
             </BriefingSection>
           ) : null}
@@ -418,9 +418,9 @@ function BriefingBody({
 }
 
 const CHECK_SYMBOL: Record<ChecklistItem["state"], { mark: string; className: string }> = {
-  done: { mark: "✓", className: "text-[#3d7f64]" },
-  review: { mark: "!", className: "text-[#a2643c]" },
-  optional: { mark: "–", className: "text-[#a79996]" },
+  done: { mark: "✓", className: "text-[#37795e]" },
+  review: { mark: "!", className: "text-[#9c5e36]" },
+  optional: { mark: "–", className: "text-[#746d68]" },
 };
 
 function ChecklistRow({ item }: { item: ChecklistItem }) {
@@ -436,7 +436,7 @@ function ChecklistRow({ item }: { item: ChecklistItem }) {
         {symbol.mark}
       </span>
       <span className="body-text font-medium text-[#2d2928]">{item.label}</span>
-      <span className="secondary-text min-w-0 break-words text-[#8a7b77]">{item.detail}</span>
+      <span className="secondary-text min-w-0 break-words text-[#746d68]">{item.detail}</span>
     </li>
   );
 }
@@ -504,7 +504,7 @@ function WrapUpBody({
           <div className="section-title flex items-center gap-1.5 text-[#2f6d54]">
             <CheckCheck className="h-4 w-4 shrink-0" aria-hidden /> 수업 일지 작성이 완료 되었어요.
           </div>
-          <p className="secondary-text mt-1 text-[#5f7d70]">출결 · 진도 · 숙제 등 오늘 수업 기록이 저장되었어요.</p>
+          <p className="secondary-text mt-1 text-[#567467]">출결 · 진도 · 숙제 등 오늘 수업 기록이 저장되었어요.</p>
         </div>
         {todayStreaks.length > 0 ? (
           <div className="rounded-2xl bg-[#f6f1fd] p-3" data-wrapup-streaks>
@@ -572,7 +572,7 @@ function WrapUpBody({
           </Link>
         </Button>
       </div>
-      <p className="caption-text text-[#a79996]">
+      <p className="caption-text text-[#746d68]">
         확인 권장 항목은 완료를 막지 않아요. [수업 일지 완료]는 기존 수업 기록 완료 화면에서 저장돼요.
       </p>
     </div>
@@ -651,7 +651,7 @@ export async function ClassBriefing({
 export function ClassBriefingSkeleton() {
   return (
     <Card className="mt-4 rounded-3xl border-[#e8ddf3] bg-[#fdfbf8] shadow-[0_2px_12px_rgba(90,70,120,0.06)]">
-      <CardContent className="p-5 text-sm text-[#a79996]">수업 브리핑 준비 중...</CardContent>
+      <CardContent className="p-5 text-sm text-[#746d68]">수업 브리핑 준비 중...</CardContent>
     </Card>
   );
 }

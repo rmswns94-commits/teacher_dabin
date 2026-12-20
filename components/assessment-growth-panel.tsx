@@ -62,7 +62,7 @@ const toggleClass = (active: boolean) =>
     "min-h-10 rounded-xl border px-3 text-sm font-semibold transition",
     active
       ? "border-[#d8cdf0] bg-[#f3eefc] text-[#5d4ba5]"
-      : "border-[#ebe5f5] bg-white text-[#7d7397] hover:bg-[#f8f5fd]",
+      : "border-[#ebe5f5] bg-white text-[#73698c] hover:bg-[#f8f5fd]",
   );
 
 const navButtonClass =
@@ -199,7 +199,7 @@ export function AssessmentGrowthPanel({
       <h2 id="assessment-growth-title" className="section-title text-[#54479c]">
         📈 나의 시험 성장 그래프
       </h2>
-      <p className="mt-1 text-xs leading-5 text-[#8a7fa8]">
+      <p className="mt-1 text-xs leading-5 text-[#72688f]">
         다른 친구가 아니라 지난 나와 비교해요 · 학생의 전체 수업 기록(확정된 수업일지) 기준
       </p>
 
@@ -266,7 +266,7 @@ export function AssessmentGrowthPanel({
         <div className="min-w-0 text-center">
           <div className="text-sm font-semibold tabular-nums text-[#3a2f2c]">{periodTitle}</div>
           {period.isCurrent ? (
-            <div className="text-xs text-[#8a7fa8]">현재까지 ({rangeLabel({ start: period.range.start, end: today })})</div>
+            <div className="text-xs text-[#72688f]">현재까지 ({rangeLabel({ start: period.range.start, end: today })})</div>
           ) : null}
         </div>
         <button
@@ -281,7 +281,7 @@ export function AssessmentGrowthPanel({
       </div>
 
       {data.complete && excludedCount > 0 ? (
-        <p className="mt-2 text-xs leading-5 text-[#8a7fa8]">
+        <p className="mt-2 text-xs leading-5 text-[#72688f]">
           일부 성적 기록은 확인이 필요하여 그래프에서 제외되었어요.
         </p>
       ) : null}
@@ -291,9 +291,9 @@ export function AssessmentGrowthPanel({
           시험 기록을 모두 불러오지 못했어요. 잠시 후 새로고침해 주세요. (일부 기록만으로는 그래프를 그리지 않아요)
         </p>
       ) : categoryTests.length === 0 ? (
-        <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#8a7fa8]">아직 {testLabel} 기록이 없어요.</p>
+        <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#72688f]">아직 {testLabel} 기록이 없어요.</p>
       ) : periodTests.length === 0 ? (
-        <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#8a7fa8]">
+        <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#72688f]">
           {period.isCurrent
             ? `${annual ? "올해" : `이번 ${periodNoun}`}에는 아직 ${testLabel} 기록이 없어요.`
             : `이 ${periodNoun}에는 ${testLabel} 기록이 없어요.`}
@@ -316,7 +316,7 @@ export function AssessmentGrowthPanel({
               <SummaryItem label="첫 시험 → 최근 시험" value={signedPoints(firstToLatest.delta)} />
             ) : null}
           </dl>
-          <p className="mt-1.5 text-xs leading-5 text-[#8a7fa8]">
+          <p className="mt-1.5 text-xs leading-5 text-[#72688f]">
             {comparison && comparison.previous.count > 0
               ? `비교: ${comparisonRangeText(comparison.ranges.current, annual)} ${comparison.current.count}회 · ${comparisonRangeText(comparison.ranges.previous, annual)} ${comparison.previous.count}회 (각 시험 ${rateLabel}의 평균)`
               : "비교할 이전 기록이 없어요."}
@@ -337,7 +337,7 @@ export function AssessmentGrowthPanel({
                 <span>3연속 {vocabulary.threes}번</span>
                 <span>5연속 {vocabulary.fives}번</span>
               </div>
-              <p className="mt-1 text-xs leading-5 text-[#8a7fa8]">
+              <p className="mt-1 text-xs leading-5 text-[#72688f]">
                 통과율은 [재시험 필요] 표시가 없는 시험의 비율이에요 (평균 정답률과 다른 지표).
               </p>
             </div>
@@ -350,7 +350,7 @@ export function AssessmentGrowthPanel({
                 재시험 기록을 불러오지 못했어요. 지금은 정규 시험만 표시했어요 — 잠시 후 새로고침해 주세요.
               </p>
             ) : (
-              <div className="mt-3 text-xs leading-5 text-[#8a7fa8]">
+              <div className="mt-3 text-xs leading-5 text-[#72688f]">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <button
                     type="button"
@@ -362,11 +362,11 @@ export function AssessmentGrowthPanel({
                   </button>
                   <span className="flex items-center gap-3" aria-hidden>
                     <span className="flex items-center gap-1">
-                      <span className="text-[#7b68c4]">●</span> 정규 시험
+                      <span className="text-[#725fba]">●</span> 정규 시험
                     </span>
                     {showRetests ? (
                       <span className="flex items-center gap-1">
-                        <span className="text-[#3c9f8d]">◆</span> 재시험 (점선)
+                        <span className="text-[#017c6b]">◆</span> 재시험 (점선)
                       </span>
                     ) : null}
                   </span>
@@ -374,7 +374,7 @@ export function AssessmentGrowthPanel({
                 {showRetests ? (
                   <>
                     <p className="mt-1.5">재시험 성적은 최초 시험 날짜를 기준으로 표시돼요.</p>
-                    <p className="tabular-nums text-[#2f8a78]" data-growth-retest-summary>
+                    <p className="tabular-nums text-[#1a7b6a]" data-growth-retest-summary>
                       {periodRetestSummary
                         ? `재시험 성적이 있는 시험 ${periodRetestSummary.count}개 · 그 시험들의 최초 평균 ${formatPercent(periodRetestSummary.originalAverage)}% → 재시험 평균 ${formatPercent(periodRetestSummary.retestAverage)}% (${signedPoints(periodRetestSummary.delta)})`
                         : `이 ${periodNoun}에는 기록된 재시험 성적이 없어요.`}
@@ -409,7 +409,7 @@ export function AssessmentGrowthPanel({
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden /> 이전
                 </button>
-                <span className="text-xs tabular-nums text-[#8a7fa8]">
+                <span className="text-xs tabular-nums text-[#72688f]">
                   {selectedIndex >= 0 ? `${selectedIndex + 1} / ${chartData.length}` : `${stepLabel} ${chartData.length}개`}
                 </span>
                 <button
@@ -484,7 +484,7 @@ function signedPoints(delta: number) {
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-[#ece6f5] bg-white px-3 py-2">
-      <dt className="text-xs text-[#8a7fa8]">{label}</dt>
+      <dt className="text-xs text-[#72688f]">{label}</dt>
       <dd className="text-lg font-bold tabular-nums text-[#54479c]">{value}</dd>
     </div>
   );
@@ -526,7 +526,7 @@ function TestRow({ test, showPass, retest }: { test: GrowthTest; showPass: boole
       </span>
       <span className="tabular-nums text-[#6d5fae]">
         {resultLine(test, showPass)}
-        {retest ? <span className="text-[#2f8a78]">{retestSuffix(retest)}</span> : null}
+        {retest ? <span className="text-[#1a7b6a]">{retestSuffix(retest)}</span> : null}
       </span>
     </li>
   );
@@ -542,7 +542,7 @@ function TestDetail({
   retests: ReadonlyMap<string, RetestOverlay>;
 }) {
   if (!test) {
-    return <p className="text-[#8a7fa8]">그래프를 누르거나 [이전]/[다음]으로 시험을 고르면 실제 결과를 볼 수 있어요.</p>;
+    return <p className="text-[#72688f]">그래프를 누르거나 [이전]/[다음]으로 시험을 고르면 실제 결과를 볼 수 있어요.</p>;
   }
   const retest = retests.get(test.key);
   return (
@@ -563,22 +563,22 @@ function RetestDetail({ test, overlay }: { test: GrowthTest; overlay: RetestOver
   const showAttempts = overlay.attempts.length > (representative ? 1 : 0);
   return (
     <div className="mt-2 rounded-xl border border-[#cdeee6] bg-[#f4fbf9] px-3 py-2" data-growth-retest-detail={overlay.key}>
-      <p className="text-xs font-semibold text-[#2f8a78]">◆ 재시험</p>
+      <p className="text-xs font-semibold text-[#1a7b6a]">◆ 재시험</p>
       {representative ? (
         <>
           <p className="tabular-nums">
             {representative.no}차 재시험 {representative.correct}/{representative.total} · 정답률{" "}
             {formatPercent(representative.percent)}% · {attemptResultLabel(representative)}
           </p>
-          <p className="tabular-nums text-[#2f8a78]">최초 시험 대비 {signedPoints(representative.percent - test.percent)}</p>
-          <p className="text-xs text-[#8a7fa8]">실제 재시험일 {longDate(representative.date)}</p>
+          <p className="tabular-nums text-[#1a7b6a]">최초 시험 대비 {signedPoints(representative.percent - test.percent)}</p>
+          <p className="text-xs text-[#72688f]">실제 재시험일 {longDate(representative.date)}</p>
         </>
       ) : overlay.status === "passed" ? (
         <p>
           통과 (성적 미기록){overlay.passedDate ? ` · ${longDate(overlay.passedDate)}` : ""}
         </p>
       ) : (
-        <p className="text-[#8a7fa8]">
+        <p className="text-[#72688f]">
           {overlay.status === "failed" ? "미통과 (기록된 재시험 성적 없음)" : "재시험 대기 중 — 아직 기록된 재시험 성적이 없어요."}
         </p>
       )}
@@ -618,7 +618,7 @@ function SlotDetail({
 }) {
   if (!slot) {
     return (
-      <p className="text-[#8a7fa8]">
+      <p className="text-[#72688f]">
         {kind === "month" ? "달을" : "주차를"} 누르거나 [이전]/[다음]으로 고르면 그 {kind === "month" ? "달" : "주"}의 실제 시험 결과를 볼 수 있어요.
       </p>
     );
@@ -646,14 +646,14 @@ function SlotDetail({
     <>
       <p className="font-semibold text-[#3a2f2c]">{title}</p>
       {average === null ? (
-        <p className="text-[#8a7fa8]">{emptyText}</p>
+        <p className="text-[#72688f]">{emptyText}</p>
       ) : (
         <>
           <p className="tabular-nums">
             평균 {rateLabel} {formatPercent(average)}% · 시험 {inSlot.length}회{slot.status === "current" ? " (진행 중)" : ""}
           </p>
           {slotRetests ? (
-            <p className="tabular-nums text-[#2f8a78]">
+            <p className="tabular-nums text-[#1a7b6a]">
               ◆ 재시험 평균 {formatPercent(slotRetests.retestAverage)}% · 재시험 성적이 있는 시험 {slotRetests.count}개 (그 시험들의 최초
               평균 {formatPercent(slotRetests.originalAverage)}% 대비 {signedPoints(slotRetests.delta)})
             </p>
@@ -662,7 +662,7 @@ function SlotDetail({
             {inSlot.map((test) => (
               <li key={test.key} className="tabular-nums">
                 {shortDate(test.date)} {test.name} — {resultLine(test, showPass)}
-                {retests.has(test.key) ? <span className="text-[#2f8a78]">{retestSuffix(retests.get(test.key))}</span> : null}
+                {retests.has(test.key) ? <span className="text-[#1a7b6a]">{retestSuffix(retests.get(test.key))}</span> : null}
               </li>
             ))}
           </ul>

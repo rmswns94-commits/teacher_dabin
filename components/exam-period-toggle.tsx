@@ -98,7 +98,7 @@ export function ExamPeriodToggle({
         aria-label={isOn ? "시험 기간 끄기" : "시험 기간 켜기"}
         className={
           isOn
-            ? "flex min-h-10 items-center gap-1.5 rounded-2xl border border-[#e8c9b0] bg-[#fdf1e6] px-3.5 py-2 text-sm font-semibold text-[#a2643c] transition hover:bg-[#fbe8d8] disabled:opacity-60"
+            ? "flex min-h-10 items-center gap-1.5 rounded-2xl border border-[#e8c9b0] bg-[#fdf1e6] px-3.5 py-2 text-sm font-semibold text-[#9c5e36] transition hover:bg-[#fbe8d8] disabled:opacity-60"
             : "flex min-h-10 items-center gap-1.5 rounded-2xl border border-[#e6e6ea] bg-white px-3.5 py-2 text-sm font-medium text-[#6b6b74] transition hover:bg-[#f4f4f6] disabled:opacity-60"
         }
       >
@@ -106,7 +106,7 @@ export function ExamPeriodToggle({
         {isPending && !confirmOpen ? "저장 중..." : isOn ? "✓ 시험 기간 ON" : "시험 기간 OFF"}
       </button>
       {error && !confirmOpen && !startOpen ? (
-        <span className="text-sm text-[#a26660]">{error}</span>
+        <span className="text-sm text-[#985d58]">{error}</span>
       ) : null}
 
       {startOpen ? (

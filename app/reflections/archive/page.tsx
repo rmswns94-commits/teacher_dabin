@@ -23,7 +23,7 @@ const SECTIONS = [
     key: "good",
     icon: "✨",
     title: "꾸준히 잘된 점",
-    labelClass: "text-[#3e7d6b]",
+    labelClass: "text-[#397967]",
     boxClass: "border-[#dcebe2] bg-[#f6fbf8]",
   },
   {
@@ -86,7 +86,7 @@ export default async function AllTimeReflectionsPage() {
                 <span className="rounded-full bg-[#efe8fb] px-2.5 py-1 text-xs font-medium tabular-nums text-[#5d4ba5]">
                   회고 작성일 {dateCount}일
                 </span>
-                <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#3d7f64]">
+                <span className="rounded-full bg-[#e4f4ec] px-2.5 py-1 text-xs font-medium tabular-nums text-[#37795e]">
                   회고 수업 {logCount}개
                 </span>
               </div>
@@ -114,7 +114,7 @@ export default async function AllTimeReflectionsPage() {
                           <span className="min-w-0">
                             {bullet.text}
                             {bullet.count > 1 ? (
-                              <span className="ml-1.5 rounded-full bg-white/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-[#8a7b77]">
+                              <span className="ml-1.5 rounded-full bg-white/70 px-1.5 py-0.5 text-xs font-medium tabular-nums text-[#746d68]">
                                 ×{bullet.count}회
                               </span>
                             ) : null}
@@ -122,7 +122,7 @@ export default async function AllTimeReflectionsPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-2.5 text-sm text-[#a79996]">
+                    <p className="mt-2.5 text-sm text-[#746d68]">
                       자주 적은 내용부터 최대 8개 — 전체 원문은 아래 월별 기록에서 볼 수 있어요.
                     </p>
                   </Card>
@@ -143,7 +143,7 @@ export default async function AllTimeReflectionsPage() {
                         <span className="block font-semibold text-[#2d2928]">
                           {monthLabel(entry.month)}
                         </span>
-                        <span className="mt-0.5 block text-sm tabular-nums text-[#8a7b77]">
+                        <span className="mt-0.5 block text-sm tabular-nums text-[#746d68]">
                           {entry.dateCount}일 · {entry.logCount}개 수업
                         </span>
                       </span>

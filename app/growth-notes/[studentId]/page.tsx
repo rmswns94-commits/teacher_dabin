@@ -218,7 +218,7 @@ export default async function GrowthNoteDetailPage({
             <section className="rounded-3xl border border-[#e5efe8] bg-[#f6fbf8] p-5">
               <h2 className="section-title text-[#2f6d54]">이번 주의 성장 배지</h2>
               {note.badges.length === 0 ? (
-                <p className="body-text mt-3 text-[#3d7f64]">
+                <p className="body-text mt-3 text-[#37795e]">
                   이번 주에도 새로운 성장 기록이 차곡차곡 쌓이고 있어요 🌱
                 </p>
               ) : (
@@ -230,9 +230,9 @@ export default async function GrowthNoteDetailPage({
                       </span>
                       <div>
                         <div className="card-title text-[#2f6d54]">{badge.label}</div>
-                        <div className="text-sm leading-5 text-[#3d7f64]">{badge.sentence}</div>
+                        <div className="text-sm leading-5 text-[#37795e]">{badge.sentence}</div>
                         {badge.detail ? (
-                          <div className="mt-0.5 text-xs tabular-nums text-[#5f8d7a]">{badge.detail}</div>
+                          <div className="mt-0.5 text-xs tabular-nums text-[#497764]">{badge.detail}</div>
                         ) : null}
                       </div>
                     </li>
@@ -245,7 +245,7 @@ export default async function GrowthNoteDetailPage({
             {note.cheers.length > 0 ? (
               <section data-growth-cheers className="rounded-3xl border border-[#f3e6c4] bg-[#fffbef] p-5">
                 <h2 className="section-title text-[#8a6418]">🌟 조금만 더!</h2>
-                <p className="mt-1 text-sm text-[#a08446]">
+                <p className="mt-1 text-sm text-[#85692a]">
                   {note.cheersOngoing ? "이번 주가 끝나기 전에 도전해 봐요" : "다음 주에 다시 도전해 봐요"}
                 </p>
                 <ul className="mt-3 space-y-2">
@@ -323,7 +323,7 @@ export default async function GrowthNoteDetailPage({
                   {note.attendance.attended} / {note.attendance.total}
                 </div>
                 {note.attendance.sentence ? (
-                  <p className="mt-1 text-sm leading-5 text-[#3d7f64]">{note.attendance.sentence}</p>
+                  <p className="mt-1 text-sm leading-5 text-[#37795e]">{note.attendance.sentence}</p>
                 ) : null}
               </section>
             ) : null}
@@ -355,7 +355,7 @@ export default async function GrowthNoteDetailPage({
             ) : null}
 
             {!note.hasWeekRecords ? (
-              <p className="pb-4 text-center text-sm text-[#8a7b77]">
+              <p className="pb-4 text-center text-sm text-[#746d68]">
                 이번 주 기록이 조금씩 쌓이고 있어요 🌱
               </p>
             ) : null}

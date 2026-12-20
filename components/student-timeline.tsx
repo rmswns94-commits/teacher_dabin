@@ -57,11 +57,11 @@ import { cn } from "@/lib/utils";
 
 const TYPE_META = {
   lesson: { icon: BookOpen, label: "수업", tint: "bg-[#f3eefa] text-[#6d5aa8]" },
-  homework: { icon: ClipboardList, label: "숙제", tint: "bg-[#fdf3e4] text-[#94702f]" },
-  makeup: { icon: RotateCcw, label: "보충 수업", tint: "bg-[#e4f4ec] text-[#3d7f64]" },
-  praise: { icon: Sparkles, label: "칭찬", tint: "bg-[#fdeef0] text-[#b05a63]" },
+  homework: { icon: ClipboardList, label: "숙제", tint: "bg-[#fdf3e4] text-[#8b6725]" },
+  makeup: { icon: RotateCcw, label: "보충 수업", tint: "bg-[#e4f4ec] text-[#37795e]" },
+  praise: { icon: Sparkles, label: "칭찬", tint: "bg-[#fdeef0] text-[#a9545d]" },
   exam: { icon: GraduationCap, label: "시험", tint: "bg-[#e7eefb] text-[#4a5f96]" },
-  consultation: { icon: MessageCircle, label: "상담", tint: "bg-[#eef3ea] text-[#5b7a54]" },
+  consultation: { icon: MessageCircle, label: "상담", tint: "bg-[#eef3ea] text-[#577650]" },
 } as const;
 
 function homeworkOf(row: {
@@ -96,13 +96,13 @@ function HomeworkLine({ item }: { item: TimelineHomework }) {
         {item.contextLabel ? `${item.contextLabel} - ` : ""}
         {item.content}
       </span>
-      <span className="secondary-text tabular-nums text-[#8a7b77]">
+      <span className="secondary-text tabular-nums text-[#746d68]">
         마감 {formatKoreanDate(item.dueDate)}
       </span>
       <span
         className={cn(
           "rounded-full px-1.5 py-0.5 text-xs font-semibold",
-          item.completed ? "bg-[#e4f4ec] text-[#3d7f64]" : "bg-[#f5f1eb] text-[#8a7b77]",
+          item.completed ? "bg-[#e4f4ec] text-[#37795e]" : "bg-[#f5f1eb] text-[#746d68]",
         )}
       >
         {item.completed
@@ -138,7 +138,7 @@ function LessonCard({ item, category }: { item: LessonTimelineItem; category: Ti
       {/* 출결 사유 — 지각/조퇴/결석에 사유가 있을 때만 (없으면 줄 자체를 만들지 않는다) */}
       {item.attendance !== "present" && item.attendanceReason ? (
         <p className="whitespace-pre-wrap break-words text-sm text-[#564d4d]">
-          <span className="secondary-text font-semibold text-[#8a7b77]">사유 </span>
+          <span className="secondary-text font-semibold text-[#746d68]">사유 </span>
           {item.attendanceReason}
         </p>
       ) : null}
@@ -147,7 +147,7 @@ function LessonCard({ item, category }: { item: LessonTimelineItem; category: Ti
 
       {showProgress && item.progress ? (
         <div>
-          <div className="secondary-text font-semibold text-[#8a7b77]">
+          <div className="secondary-text font-semibold text-[#746d68]">
             {item.progressIsCommon ? "진도 (반 공통)" : "진도"}
           </div>
           <p className="whitespace-pre-wrap break-words text-sm text-[#33333b]">{item.progress}</p>
@@ -156,7 +156,7 @@ function LessonCard({ item, category }: { item: LessonTimelineItem; category: Ti
 
       {showEvaluation && item.evaluation ? (
         <div>
-          <div className="secondary-text font-semibold text-[#8a7b77]">학생 평가</div>
+          <div className="secondary-text font-semibold text-[#746d68]">학생 평가</div>
           <p className="whitespace-pre-wrap break-words text-sm text-[#33333b]">{item.evaluation}</p>
         </div>
       ) : null}
@@ -164,11 +164,11 @@ function LessonCard({ item, category }: { item: LessonTimelineItem; category: Ti
       {/* 온라인 복습은 3-state 그대로 — 기록이 없으면(null) 아무것도 표시하지 않는다 */}
       {showEvaluation && item.onlineReviewCompleted !== null ? (
         <div className="secondary-text flex items-center gap-1.5 text-[#655d5d]">
-          <span className="font-semibold text-[#8a7b77]">온라인 복습</span>
+          <span className="font-semibold text-[#746d68]">온라인 복습</span>
           <span
             className={cn(
               "rounded-full px-1.5 py-0.5 text-xs font-semibold",
-              item.onlineReviewCompleted ? "bg-[#e4f4ec] text-[#3d7f64]" : "bg-[#f5f1eb] text-[#8a7b77]",
+              item.onlineReviewCompleted ? "bg-[#e4f4ec] text-[#37795e]" : "bg-[#f5f1eb] text-[#746d68]",
             )}
           >
             {item.onlineReviewCompleted ? "완료" : "미완료"}
@@ -178,7 +178,7 @@ function LessonCard({ item, category }: { item: LessonTimelineItem; category: Ti
 
       {showHomework && item.homework.length > 0 ? (
         <div>
-          <div className="secondary-text font-semibold text-[#8a7b77]">숙제</div>
+          <div className="secondary-text font-semibold text-[#746d68]">숙제</div>
           <ul className="mt-0.5 space-y-1 text-sm">
             {item.homework.map((homework) => (
               <HomeworkLine key={homework.id} item={homework} />
@@ -221,7 +221,7 @@ function TimelineCard({
       </span>
 
       <div className="min-w-0 flex-1 rounded-2xl border border-[#f0e8e4] bg-white/90 px-3.5 py-3">
-        <div className="secondary-text mb-1 font-semibold text-[#8a7b77]">{meta.label}</div>
+        <div className="secondary-text mb-1 font-semibold text-[#746d68]">{meta.label}</div>
 
         {item.type === "lesson" ? <LessonCard item={item} category={category} /> : null}
 
@@ -260,18 +260,18 @@ function TimelineCard({
               ) : null}
               <MakeupStatusBadge status={item.status} />
             </div>
-            <div className="secondary-text tabular-nums text-[#8a7b77]">
+            <div className="secondary-text tabular-nums text-[#746d68]">
               원래 결석일 {formatKoreanDate(item.originalClassDate)}
             </div>
             {item.missedProgress ? (
               <p className="whitespace-pre-wrap break-words text-[#33333b]">
-                <span className="secondary-text font-semibold text-[#8a7b77]">미진도 </span>
+                <span className="secondary-text font-semibold text-[#746d68]">미진도 </span>
                 {item.missedProgress}
               </p>
             ) : null}
             {item.completedProgress ? (
               <p className="whitespace-pre-wrap break-words text-[#33333b]">
-                <span className="secondary-text font-semibold text-[#8a7b77]">보충 진도 </span>
+                <span className="secondary-text font-semibold text-[#746d68]">보충 진도 </span>
                 {item.completedProgress}
               </p>
             ) : null}
@@ -283,7 +283,7 @@ function TimelineCard({
 
         {item.type === "praise" ? (
           <div className="min-w-0 space-y-1 text-sm">
-            <span className="rounded-full bg-[#fdeef0] px-2 py-0.5 text-xs font-semibold text-[#b05a63]">
+            <span className="rounded-full bg-[#fdeef0] px-2 py-0.5 text-xs font-semibold text-[#a9545d]">
               {praiseCategoryLabels[item.category] ?? "칭찬"}
             </span>
             {item.comment ? (
@@ -305,7 +305,7 @@ function TimelineCard({
             <p className="whitespace-pre-wrap break-words font-medium text-[#2b2323]">{item.summary}</p>
             {item.followUpNote ? (
               <p className="whitespace-pre-wrap break-words text-[#33333b]">
-                <span className="secondary-text font-semibold text-[#8a7b77]">후속 메모 </span>
+                <span className="secondary-text font-semibold text-[#746d68]">후속 메모 </span>
                 {item.followUpNote}
               </p>
             ) : null}
@@ -529,7 +529,7 @@ export async function StudentTimeline({
 
   if (sorted.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#f0e8e4] bg-[#fdfbf8] px-4 py-8 text-center text-sm text-[#8a7b77]">
+      <div className="rounded-2xl border border-[#f0e8e4] bg-[#fdfbf8] px-4 py-8 text-center text-sm text-[#746d68]">
         {category === "all"
           ? "아직 기록이 없어요."
           : `이 기간에는 ${

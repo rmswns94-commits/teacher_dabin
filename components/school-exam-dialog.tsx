@@ -66,7 +66,7 @@ function StudentCheckRow({
       <span className={cn("min-w-0 truncate", checked ? "text-[#2d2928]" : "text-[#655d5d]")}>
         {student.name}
       </span>
-      {subLabel ? <span className="ml-auto shrink-0 text-sm text-[#a79996]">{subLabel}</span> : null}
+      {subLabel ? <span className="ml-auto shrink-0 text-sm text-[#746d68]">{subLabel}</span> : null}
     </button>
   );
 }
@@ -182,7 +182,7 @@ function SchoolExamFormDialog({
     >
       <div ref={attachDialogPanel} className="max-h-[calc(100dvh-3rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-[#efe4dc] bg-[#fffdfb] p-5 shadow-[0_22px_60px_rgba(60,48,90,0.25)]">
         <div {...dialogHandleProps} className={`card-title text-[#2a2323] flex items-center gap-2 ${dialogDragHandleClass}`}><DragGrip />{heading}</div>
-        <p className="mt-1 text-sm text-[#8a7b77]">
+        <p className="mt-1 text-sm text-[#746d68]">
           학교별 시험 일정과 대상 학생을 정리해요. 등록한 시험은 캘린더와 대시보드에도 함께 보여요.
         </p>
 
@@ -291,7 +291,7 @@ function SchoolExamFormDialog({
         <div className="mt-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-[#4d3a3a]">
-              대상 학생 <span className="text-sm text-[#8a7b77]">· {selectedCount}명 선택</span>
+              대상 학생 <span className="text-sm text-[#746d68]">· {selectedCount}명 선택</span>
             </span>
             {candidates.length > 0 ? (
               <button
@@ -318,7 +318,7 @@ function SchoolExamFormDialog({
               ))}
             </div>
           ) : (
-            <p className="mt-1.5 text-sm text-[#a79996]">
+            <p className="mt-1.5 text-sm text-[#746d68]">
               {trimmedSchool
                 ? "이 학교/학년으로 등록된 학생이 없어요. 아래에서 직접 선택할 수 있어요."
                 : "학교와 학년을 고르면 해당 학생을 먼저 보여드려요."}
@@ -327,7 +327,7 @@ function SchoolExamFormDialog({
 
           {others.length > 0 ? (
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-[#8a8a93] hover:text-[#564d4d]">
+              <summary className="cursor-pointer text-sm text-[#6b6b74] hover:text-[#564d4d]">
                 다른 학생 직접 선택 ({others.length}명)
               </summary>
               <div className="mt-1.5 max-h-40 space-y-0.5 overflow-y-auto rounded-2xl border border-[#ece0db] bg-white p-2">

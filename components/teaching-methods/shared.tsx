@@ -11,7 +11,7 @@ export const inputClass =
   "w-full min-w-0 rounded-xl border border-[#dcdce2] bg-white px-3 py-2 text-base text-[#232327] outline-none transition focus:border-[#9a9aa3]";
 
 export const iconButtonClass =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#7a7a84] transition hover:bg-[#f4f4f6] hover:text-[#33333b] disabled:pointer-events-none disabled:opacity-30";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#6b6b74] transition hover:bg-[#f4f4f6] hover:text-[#33333b] disabled:pointer-events-none disabled:opacity-30";
 
 export const calloutToneClass: Record<CalloutTone, string> = {
   gray: "border-[#ececf0] bg-[#f7f7f9]",

@@ -88,7 +88,7 @@ export function EncouragementCard() {
         <CardContent className="relative p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#7a6455]">
-              <Sprout className="h-4 w-4 text-[#5f8d6f]" aria-hidden />
+              <Sprout className="h-4 w-4 text-[#4b785b]" aria-hidden />
               오늘의 한마디
             </div>
             <button
@@ -96,7 +96,7 @@ export function EncouragementCard() {
               onClick={refreshMessage}
               disabled={!entry}
               aria-label="다른 한마디 보기"
-              className="flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 text-sm text-[#a2886f] transition hover:bg-white/70 hover:text-[#7a6455] disabled:opacity-40"
+              className="flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 text-sm text-[#826951] transition hover:bg-white/70 hover:text-[#7a6455] disabled:opacity-40"
             >
               다른 한마디 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
             </button>

@@ -129,11 +129,11 @@ type RecordsData = { records: StudentLessonLogWithStudent[]; praises: DailyLogPr
 /* ------------------------------------------------------------------ */
 
 const zoneTones = {
-  progress: { box: "bg-[#edf9f3]", title: "text-[#3e7d6b]", meta: "text-[#5f9683]", body: "text-[#2a2323]" },
-  homework: { box: "bg-[#fdf6ec]", title: "text-[#94702f]", meta: "text-[#ad8c53]", body: "text-[#5c4a2e]" },
-  plan: { box: "bg-[#eef7f2]", title: "text-[#3e7d6b]", meta: "text-[#5f9683]", body: "text-[#33473f]" },
-  memo: { box: "bg-[#f8f3ef]", title: "text-[#6f5f5b]", meta: "text-[#8a7b77]", body: "text-[#564d4d]" },
-  reflection: { box: "bg-[#f5f2ff]", title: "text-[#6d5aa8]", meta: "text-[#8a7ba8]", body: "text-[#4a4160]" },
+  progress: { box: "bg-[#edf9f3]", title: "text-[#397967]", meta: "text-[#417866]", body: "text-[#2a2323]" },
+  homework: { box: "bg-[#fdf6ec]", title: "text-[#8b6725]", meta: "text-[#88682f]", body: "text-[#5c4a2e]" },
+  plan: { box: "bg-[#eef7f2]", title: "text-[#397967]", meta: "text-[#417866]", body: "text-[#33473f]" },
+  memo: { box: "bg-[#f8f3ef]", title: "text-[#6f5f5b]", meta: "text-[#746d68]", body: "text-[#564d4d]" },
+  reflection: { box: "bg-[#f5f2ff]", title: "text-[#6d5aa8]", meta: "text-[#756792]", body: "text-[#4a4160]" },
 } as const;
 
 function Zone({
@@ -249,7 +249,7 @@ function EditField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-[#7c6d69]">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-[#746d68]">{label}</span>
       {rows ? (
         <textarea
           value={value}
@@ -472,9 +472,9 @@ export function LessonHistoryWorkspace({
       <div className="flex shrink-0 items-start justify-between gap-2 border-b border-dashed border-[#eee3dc] pb-3">
         <div>
           <div className="card-title flex items-center gap-1.5 text-[#2a2323]">
-            <History className="h-4 w-4 text-[#8b7ae6]" aria-hidden /> 이전 수업 기록
+            <History className="h-4 w-4 text-[#715ec8]" aria-hidden /> 이전 수업 기록
           </div>
-          <div className="mt-0.5 text-sm text-[#8a7b77]">
+          <div className="mt-0.5 text-sm text-[#746d68]">
             {group ? group.name : "수업 그룹 미선택"}
           </div>
         </div>
@@ -482,7 +482,7 @@ export function LessonHistoryWorkspace({
           type="button"
           onClick={closeDrawer}
           aria-label="이전 수업 기록 닫기"
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8a7b77] transition hover:bg-[#faf0f2] xl:hidden"
+          className="flex h-8 w-8 items-center justify-center rounded-xl text-[#746d68] transition hover:bg-[#faf0f2] xl:hidden"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
@@ -490,7 +490,7 @@ export function LessonHistoryWorkspace({
 
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5" data-history-scroll>
         {!group ? (
-          <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#8a7b77]">
+          <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#746d68]">
             수업 그룹을 먼저 선택해주세요.
           </p>
         ) : mode === "list" ? (
@@ -501,7 +501,7 @@ export function LessonHistoryWorkspace({
               </p>
             ) : null}
             {rows.length === 0 && !listError ? (
-              <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#8a7b77]">
+              <p className="rounded-2xl bg-[#faf4ef] px-3 py-3 text-sm text-[#746d68]">
                 아직 이전 수업 기록이 없어요.
               </p>
             ) : (
@@ -530,7 +530,7 @@ export function LessonHistoryWorkspace({
                               {formatMonthDayWithWeekday(row.class_date)}
                             </span>
                             {time ? (
-                              <span className="secondary-text tabular-nums text-[#8a7b77]">{time}</span>
+                              <span className="secondary-text tabular-nums text-[#746d68]">{time}</span>
                             ) : null}
                           </span>
                           <DailyLogStatusBadge status={row.status} />
@@ -544,14 +544,14 @@ export function LessonHistoryWorkspace({
                         {/* 진도 미리보기: 교재/학교 칩 + 내용 (교재 정보 없는 옛 기록은 내용만) */}
                         <span className="mt-2 block space-y-1.5">
                           {items.length === 0 ? (
-                            <span className="secondary-text block text-[#a79996]">기록된 진도가 없어요.</span>
+                            <span className="secondary-text block text-[#746d68]">기록된 진도가 없어요.</span>
                           ) : (
                             items.slice(0, LIST_PREVIEW_SECTION_LIMIT).map((item) => (
                               <span key={item.key} className="block min-w-0">
                                 {item.context ? (
                                   <ContextChip item={item.context} />
                                 ) : items.length > 1 ? (
-                                  <span className="secondary-text block font-semibold text-[#8a7b77]">기타 메모</span>
+                                  <span className="secondary-text block font-semibold text-[#746d68]">기타 메모</span>
                                 ) : null}
                                 <span
                                   className={cn(
@@ -565,7 +565,7 @@ export function LessonHistoryWorkspace({
                             ))
                           )}
                           {items.length > LIST_PREVIEW_SECTION_LIMIT ? (
-                            <span className="caption-text block text-[#8a7b77]">
+                            <span className="caption-text block text-[#746d68]">
                               외 {items.length - LIST_PREVIEW_SECTION_LIMIT}개 더
                             </span>
                           ) : null}
@@ -625,7 +625,7 @@ export function LessonHistoryWorkspace({
             <button
               type="button"
               onClick={mode === "edit" ? () => withEditGuard(() => setMode("detail")) : backToList}
-              className="flex items-center gap-1.5 text-sm font-medium text-[#8a7b77] transition hover:text-[#564d4d]"
+              className="flex items-center gap-1.5 text-sm font-medium text-[#746d68] transition hover:text-[#564d4d]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
               {mode === "edit" ? "기록 보기로 돌아가기" : "이전 수업 기록"}
@@ -637,7 +637,7 @@ export function LessonHistoryWorkspace({
                   {formatKoreanDate(selected.class_date, true)}
                 </span>
                 {timeOf(selected.class_date) ? (
-                  <span className="secondary-text tabular-nums text-[#8a7b77]">
+                  <span className="secondary-text tabular-nums text-[#746d68]">
                     {timeOf(selected.class_date)}
                   </span>
                 ) : null}
@@ -682,7 +682,7 @@ export function LessonHistoryWorkspace({
                           items={detailView.assignments}
                           renderItem={(hw) => (
                             <div className="min-w-0">
-                              <div className="secondary-text font-semibold text-[#ad8c53]">
+                              <div className="secondary-text font-semibold text-[#88682f]">
                                 {formatKoreanDate(hw.due_date)}까지
                               </div>
                               <HomeworkItemBody item={hw} className="mt-1" />
@@ -692,7 +692,7 @@ export function LessonHistoryWorkspace({
                         {detailView.showHomeworkText ? (
                           <div className={cn(detailView.assignments.length > 0 && "mt-3")}>
                             {detailView.assignments.length > 0 ? (
-                              <div className="secondary-text font-semibold text-[#94702f]">
+                              <div className="secondary-text font-semibold text-[#8b6725]">
                                 숙제 메모
                                 {selected.homework_due_date
                                   ? ` · ${formatKoreanDate(selected.homework_due_date)}`
@@ -733,7 +733,7 @@ export function LessonHistoryWorkspace({
                         <div className="space-y-2.5">
                           <SubSection
                             label="잘된 점"
-                            labelClassName="text-[#3e7d6b]"
+                            labelClassName="text-[#397967]"
                             value={selected.reflection_good}
                           />
                           <SubSection
@@ -756,9 +756,9 @@ export function LessonHistoryWorkspace({
                 <div className="rounded-2xl border border-[#f0e6e0] bg-white px-3.5 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="section-title flex items-center gap-1.5 text-[#4d3a3a]">
-                      <Users className="h-4 w-4 shrink-0 text-[#8a7b77]" aria-hidden />
+                      <Users className="h-4 w-4 shrink-0 text-[#746d68]" aria-hidden />
                       학생 기록
-                      <span className="secondary-text font-normal text-[#8a7b77]">
+                      <span className="secondary-text font-normal text-[#746d68]">
                         · {selected.studentCount}명
                       </span>
                     </span>
@@ -781,7 +781,7 @@ export function LessonHistoryWorkspace({
                     recordsError ? (
                       <p className="mt-2 text-sm text-[#a05252]">{recordsError}</p>
                     ) : !recordsCache[selected.id] ? (
-                      <p className="mt-2 text-sm text-[#8a7b77]">불러오는 중...</p>
+                      <p className="mt-2 text-sm text-[#746d68]">불러오는 중...</p>
                     ) : (
                       <ul className="mt-2 space-y-2.5">
                         {recordsCache[selected.id].records.map((record) => {
@@ -876,7 +876,7 @@ export function LessonHistoryWorkspace({
                 {/* 현재 일지에 참고하기 — DB 저장 없이 현재 작성 폼에만 값 반영 */}
                 <div className="rounded-2xl border border-[#e8ddf3] bg-[#fbf8ff] px-3.5 py-3">
                   <div className="text-sm font-medium text-[#4d3a3a]">현재 일지에 참고하기</div>
-                  <p className="mt-0.5 text-sm leading-5 text-[#8a7b77]">
+                  <p className="mt-0.5 text-sm leading-5 text-[#746d68]">
                     교재·학교별 진도는 같은 교재·학교 칸에, 교재 정보가 없는 기록만 기타 진도 메모에
                     들어가요. 이미 쓴 내용은 지우지 않고 이어 붙여요. 저장 전까지 DB에는 반영되지 않아요.
                   </p>
@@ -930,7 +930,7 @@ export function LessonHistoryWorkspace({
                   onChange={(value) => setEditValues((prev) => prev && { ...prev, homework: value })}
                 />
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-[#7c6d69]">
+                  <span className="mb-1 block text-sm font-medium text-[#746d68]">
                     숙제 날짜 (선택)
                   </span>
                   <input
@@ -951,7 +951,7 @@ export function LessonHistoryWorkspace({
                   }
                 />
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-[#7c6d69]">
+                  <span className="mb-1 block text-sm font-medium text-[#746d68]">
                     다음 수업 계획 날짜
                   </span>
                   <input
@@ -996,7 +996,7 @@ export function LessonHistoryWorkspace({
                   </Button>
                 </div>
 
-                <p className="text-sm leading-5 text-[#8a7b77]">
+                <p className="text-sm leading-5 text-[#746d68]">
                   출결·학생 평가·칭찬 수정은{" "}
                   <Link
                     href={`/daily-logs/${selected.id}/edit`}

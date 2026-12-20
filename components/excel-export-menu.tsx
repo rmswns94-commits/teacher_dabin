@@ -163,13 +163,13 @@ export function ExcelExportMenu({
             >
               <span className="text-sm font-medium text-[#33333b]">{option.label}</span>
               {option.description ? (
-                <span className="text-xs text-[#8a8a93]">{option.description}</span>
+                <span className="text-xs text-[#6b6b74]">{option.description}</span>
               ) : null}
             </button>
           ))}
         </div>
       </details>
-      {error ? <span className="max-w-64 text-right text-sm text-[#a26660]">{error}</span> : null}
+      {error ? <span className="max-w-64 text-right text-sm text-[#985d58]">{error}</span> : null}
     </div>
   );
 }

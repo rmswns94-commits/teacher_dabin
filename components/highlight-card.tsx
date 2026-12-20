@@ -56,7 +56,7 @@ export function HighlightCard({
           <div className="flex items-center gap-2 section-title text-[#6d5aa8]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden /> 하이라이트
           </div>
-          {savedMessage ? <span className="text-sm text-[#3d7f64]">{savedMessage}</span> : null}
+          {savedMessage ? <span className="text-sm text-[#37795e]">{savedMessage}</span> : null}
         </div>
 
         {editing ? (
@@ -96,7 +96,7 @@ export function HighlightCard({
           </div>
         ) : (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm text-[#9a8db5]">아직 등록된 하이라이트가 없어요.</span>
+            <span className="text-sm text-[#75688e]">아직 등록된 하이라이트가 없어요.</span>
             <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={startEditing}>
               <Plus className="h-3.5 w-3.5" aria-hidden /> 하이라이트 등록
             </Button>
